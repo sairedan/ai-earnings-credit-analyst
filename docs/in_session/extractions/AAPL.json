@@ -1,0 +1,14 @@
+{"summary": "Record September-quarter revenue of $114.5 billion (+12% y/y) and diluted EPS of $2.10 (+14%), helped by tariff refunds; Services hit an all-time high. No numeric outlook in the release; $28 billion returned to shareholders.",
+ "figures": [
+  {"metric": "revenue", "label": "Revenue", "period": "current_quarter", "value": 114500000000, "basis": "gaap", "quote": "The Company posted quarterly revenue of $114.5 billion, up 12 percent year over year."},
+  {"metric": "eps_diluted", "label": "Diluted EPS", "period": "current_quarter", "value": 2.10, "basis": "gaap", "quote": "Diluted earnings per share was $2.10, up 14 percent year over year, and included a favorable impact of $0.05 from tariff refunds."},
+  {"metric": "operating_cash_flow", "label": "Operating cash flow", "period": "current_quarter", "value": 28000000000, "basis": "gaap", "quote": "We generated $28 billion in operating cash flow during the quarter, allowing us to return $28 billion to shareholders."}
+ ],
+ "guidance": [],
+ "credit": [
+  {"topic": "shareholder_returns", "assessment": "neutral", "summary": "Returned $28B to shareholders, fully funded by the quarter's operating cash flow; dividend of $0.27 declared.", "quote": "We generated $28 billion in operating cash flow during the quarter, allowing us to return $28 billion to shareholders."}
+ ],
+ "red_flags": [
+  {"summary": "Part of the margin and EPS beat is one-off: tariff refunds added about 1 point of gross margin and $0.05 of EPS.", "quote": "Company gross margin was 47.9 percent, including a favorable impact of approximately 1 percentage point from tariff refunds."}
+ ],
+ "tone": 0.8, "tone_quote": "Today, Apple is proud to report a September quarter revenue record of $114.5 billion", "uncertainty": 0.15, "text_surprise": 0.6}

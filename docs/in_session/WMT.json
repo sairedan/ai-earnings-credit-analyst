@@ -1,0 +1,191 @@
+{
+ "ticker": "WMT",
+ "company": "Walmart Inc.",
+ "filed": "2026-11-19 06:58:52-05:00",
+ "quarter_end": "2026-10-31 00:00:00",
+ "release_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/earningsreleasefy27q3.htm",
+ "prompt_version": "e57bdfac1dad",
+ "model": "claude-opus-5-5, in a chat session (no API)",
+ "extraction": {
+  "summary": "Revenue up 5.2% to $188.8 billion with eCommerce up 17% and operating income up 16.0%; GAAP EPS $0.62, adjusted $0.65. FY27 outlook raised, with adjusted EPS expected at $2.84 to $2.89; $6.5 billion of long-term debt issued.",
+  "figures": [
+   {
+    "metric": "revenue",
+    "label": "Revenue",
+    "period": "current_quarter",
+    "value": 188800000000.0,
+    "basis": "gaap",
+    "quote": "Revenue of $188.8 billion, up 5.2%, or 4.5% (cc)"
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "GAAP EPS",
+    "period": "current_quarter",
+    "value": 0.62,
+    "basis": "gaap",
+    "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65"
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "Adjusted EPS",
+    "period": "current_quarter",
+    "value": 0.65,
+    "basis": "non_gaap",
+    "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65"
+   }
+  ],
+  "guidance": [
+   {
+    "metric": "eps",
+    "period": "FY27 (adjusted EPS)",
+    "direction": "raised",
+    "low": 2.84,
+    "high": 2.89,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "Adjusted EPS 1 is expected to be $2.84 to $2.89 for FY27."
+   },
+   {
+    "metric": "revenue",
+    "period": "FY27 (net sales growth, cc)",
+    "direction": "raised",
+    "low": null,
+    "high": null,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "Net sales for FY27 are expected to grow 4.9% to 5.2% and adjusted operating income to grow 8.0% to 8.6%, all in constant currency"
+   }
+  ],
+  "credit": [
+   {
+    "topic": "debt_issuance",
+    "assessment": "neutral",
+    "summary": "Issued $6.5B of long-term debt for general corporate purposes.",
+    "quote": "Issued $6.5 billion in long-term debt at favorable rates for general corporate purposes"
+   }
+  ],
+  "red_flags": [
+   {
+    "summary": "Inventory grew 8.1%, faster than sales.",
+    "quote": "Global inventory up 8.1%, reflecting strategic initiatives, timing of seasonal events and cost inflation"
+   }
+  ],
+  "tone": 0.75,
+  "tone_quote": "We delivered strong results, growing our core business and gaining market share.",
+  "uncertainty": 0.2,
+  "text_surprise": 0.5
+ },
+ "checks": [
+  {
+   "kind": "figure",
+   "label": "Revenue",
+   "value": 188800000000.0,
+   "xbrl_value": 188835000000.0,
+   "status": "verified",
+   "quote": "Revenue of $188.8 billion, up 5.2%, or 4.5% (cc)",
+   "xbrl_concept": "Revenues",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "GAAP EPS",
+   "value": 0.62,
+   "xbrl_value": 0.62,
+   "status": "verified",
+   "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65",
+   "xbrl_concept": "EarningsPerShareDiluted",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Adjusted EPS",
+   "value": 0.65,
+   "xbrl_value": null,
+   "status": "non_gaap",
+   "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": "company-defined measure, no XBRL equivalent"
+  },
+  {
+   "kind": "guidance",
+   "label": "eps FY27 (adjusted EPS): raised",
+   "value": 2.89,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Adjusted EPS 1 is expected to be $2.84 to $2.89 for FY27.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "guidance",
+   "label": "revenue FY27 (net sales growth, cc): raised",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Net sales for FY27 are expected to grow 4.9% to 5.2% and adjusted operating income to grow 8.0% to 8.6%, all in constant currency",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "credit",
+   "label": "debt_issuance (neutral)",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Issued $6.5 billion in long-term debt at favorable rates for general corporate purposes",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "red_flag",
+   "label": "Inventory grew 8.1%, faster than sales.",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Global inventory up 8.1%, reflecting strategic initiatives, timing of seasonal events and cost inflation",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "tone",
+   "label": "tone +0.75",
+   "value": 0.75,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "We delivered strong results, growing our core business and gaining market share.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  }
+ ],
+ "credit": {
+  "period_end": "2026-10-31 00:00:00",
+  "debt": 57460000000.0,
+  "cash": 13432000000.0,
+  "net_debt": 44028000000.0,
+  "ebitda_ttm": 48858000000.0,
+  "leverage": 1.1760612386917189,
+  "net_leverage": 0.901142085226575,
+  "coverage": 17.15740740740741,
+  "leverage_yoy": 0.09297705668667344,
+  "coverage_yoy": 4.732021472587512,
+  "debt_due_12m": 3221000000.0
+ },
+ "credit_alerts": [],
+ "verification": {
+  "figures": 3,
+  "figures_checked_vs_xbrl": 2,
+  "figures_verified": 2,
+  "figures_mismatch": 0,
+  "items_quote_not_found": 0,
+  "items": 8
+ },
+ "warnings": []
+}

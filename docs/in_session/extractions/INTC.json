@@ -1,0 +1,17 @@
+{"summary": "Revenue up 21% to $16.5 billion with gross margin up 4.8 points, beating the company's own guidance; GAAP EPS fell to $0.60 from $0.90 while non-GAAP EPS rose to $0.52. Q4 guide of $15.0-16.0 billion revenue and $0.10 GAAP EPS implies a sequential decline as the PC slowdown continues.",
+ "figures": [
+  {"metric": "revenue", "label": "Revenue", "period": "current_quarter", "value": 16500000000, "basis": "gaap", "quote": "Third-quarter revenue was $16.5 billion, up 21% year-over-year (YoY)."},
+  {"metric": "eps_diluted", "label": "Diluted EPS attributable to Intel", "period": "current_quarter", "value": 0.60, "basis": "gaap", "quote": "Third-quarter earnings per share (EPS) attributable to Intel was $0.60; non-GAAP EPS attributable to Intel was $0.52."},
+  {"metric": "eps_diluted", "label": "Non-GAAP EPS", "period": "current_quarter", "value": 0.52, "basis": "non_gaap", "quote": "Third-quarter earnings per share (EPS) attributable to Intel was $0.60; non-GAAP EPS attributable to Intel was $0.52."},
+  {"metric": "operating_cash_flow", "label": "Cash from operations", "period": "current_quarter", "value": 5100000000, "basis": "gaap", "quote": "In the third quarter, the company generated $5.1 billion in cash from operations."}
+ ],
+ "guidance": [
+  {"metric": "revenue", "period": "Q4 2026", "direction": "initiated", "low": 15000000000, "high": 16000000000, "previous_low": null, "previous_high": null, "quote": "Forecasting fourth-quarter 2026 revenue of $15.0 billion to $16.0 billion; forecasting fourth-quarter EPS attributable to Intel of $0.10 and non-GAAP EPS attributable to Intel of $0.25."},
+  {"metric": "eps", "period": "Q4 2026", "direction": "initiated", "low": 0.10, "high": 0.10, "previous_low": null, "previous_high": null, "quote": "Forecasting fourth-quarter 2026 revenue of $15.0 billion to $16.0 billion; forecasting fourth-quarter EPS attributable to Intel of $0.10 and non-GAAP EPS attributable to Intel of $0.25."}
+ ],
+ "credit": [],
+ "red_flags": [
+  {"summary": "Management expects the PC slowdown to last at least through the first half of 2027.", "quote": "Looking ahead, we see the PC slowdown continuing at least through the first half of next year"},
+  {"summary": "Q4 guidance midpoint ($15.5B) is below Q3 revenue of $16.5B and GAAP EPS is guided down to $0.10.", "quote": "Forecasting fourth-quarter 2026 revenue of $15.0 billion to $16.0 billion"}
+ ],
+ "tone": 0.35, "tone_quote": "Revenue, gross margin and earnings per share exceeded guidance, including our strongest data center revenue growth in 15 years,", "uncertainty": 0.45, "text_surprise": 0.4}

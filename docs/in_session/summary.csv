@@ -1,0 +1,11 @@
+ticker,company,release,figures,figures_checked_vs_xbrl,figures_verified,figures_mismatch,items_quote_not_found,items,credit_alerts,release_url
+AAPL,Apple Inc.,2026-11-02,3,3,3,0,0,6,0,https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm
+CAT,CATERPILLAR INC,2026-10-29,5,3,3,0,0,7,0,https://www.sec.gov/Archives/edgar/data/18230/000001823026000052/ex991toformcat3q2026earnin.htm
+DUK,Duke Energy CORP,2026-11-04,2,0,0,0,0,7,0,https://www.sec.gov/Archives/edgar/data/1326160/000132616026000048/er-20260930xearningsreleas.htm
+F,FORD MOTOR CO,2026-10-28,4,3,3,0,0,10,1,https://www.sec.gov/Archives/edgar/data/37996/000003799626000190/exhibit99tooctober282026.htm
+GE,GENERAL ELECTRIC CO,2026-10-20,5,4,2,2,0,10,0,https://www.sec.gov/Archives/edgar/data/40545/000004054526000063/ge3q2026earningsrelease.htm
+INTC,INTEL CORP,2026-10-29,4,3,3,0,0,9,2,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm
+KO,COCA COLA CO,2026-10-27,4,2,2,0,0,9,0,https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/a2026q3earningsreleaseex-9.htm
+PFE,PFIZER INC,2026-11-03,1,1,1,0,0,7,0,https://www.sec.gov/Archives/edgar/data/78003/000007800326000125/pfe-9272026xex99.htm
+WMT,Walmart Inc.,2026-11-19,3,2,2,0,0,8,0,https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/earningsreleasefy27q3.htm
+XOM,ExxonMobil Holdings Corp,2026-10-30,6,4,4,0,0,9,0,https://www.sec.gov/Archives/edgar/data/2115436/000211543626000018/livef8k3q26991.htm

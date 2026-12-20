@@ -1,0 +1,17 @@
+{"summary": "Net revenues up 7% to $13.4 billion on 5% unit case volume growth, EPS up 8% to $0.93 (comparable $0.91, +11%), with operating margin up to 33.4%. Full-year guidance raised: organic revenue growth of at least 5% and comparable EPS growth of at least 11%.",
+ "figures": [
+  {"metric": "revenue", "label": "Net revenues", "period": "current_quarter", "value": 13400000000, "basis": "gaap", "quote": "Revenues: Net revenues grew 7% to $13.4 billion, and organic revenues (non-GAAP) grew 7%"},
+  {"metric": "eps_diluted", "label": "EPS", "period": "current_quarter", "value": 0.93, "basis": "gaap", "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91."},
+  {"metric": "eps_diluted", "label": "Comparable EPS", "period": "current_quarter", "value": 0.91, "basis": "non_gaap", "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91."},
+  {"metric": "operating_cash_flow", "label": "Cash flow from operations, year to date", "period": "current_year_to_date", "value": 12500000000, "basis": "gaap", "quote": "Cash flow: Year-to-date cash flow from operations and free cash flow (non-GAAP) were $12.5 billion and $11.4 billion, respectively."}
+ ],
+ "guidance": [
+  {"metric": "revenue", "period": "full year 2026 (organic growth)", "direction": "raised", "low": null, "high": null, "previous_low": null, "previous_high": null, "quote": "Organic revenues (non-GAAP) At least 5% growth Approx. 5% growth"},
+  {"metric": "eps", "period": "full year 2026 (comparable EPS growth)", "direction": "raised", "low": null, "high": null, "previous_low": null, "previous_high": null, "quote": "Comparable EPS (non-GAAP) At least 11% growth"},
+  {"metric": "cash_flow", "period": "full year 2026 (free cash flow)", "direction": "unclear", "low": 13000000000, "high": null, "previous_low": null, "previous_high": null, "quote": "Free cash flow (non-GAAP) At least $13.0 billion"}
+ ],
+ "credit": [],
+ "red_flags": [
+  {"summary": "Revenue growth was flattered by shipment timing: concentrate sales ran 2 points ahead of unit case volume.", "quote": "Concentrate sales were 2 points ahead of unit case volume due to the timing of concentrate shipments."}
+ ],
+ "tone": 0.75, "tone_quote": "Our results this quarter demonstrate our system’s sustained momentum, giving us confidence in our updated full year guidance,", "uncertainty": 0.2, "text_surprise": 0.6}

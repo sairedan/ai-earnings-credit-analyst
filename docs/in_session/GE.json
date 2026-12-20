@@ -1,0 +1,232 @@
+{
+ "ticker": "GE",
+ "company": "GENERAL ELECTRIC CO",
+ "filed": "2026-10-20 06:30:57-04:00",
+ "quarter_end": "2026-09-30 00:00:00",
+ "release_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000063/ge3q2026earningsrelease.htm",
+ "prompt_version": "e57bdfac1dad",
+ "model": "claude-opus-5-5, in a chat session (no API)",
+ "extraction": {
+  "summary": "Orders up 49% to $19.0 billion, GAAP revenue up 16% to $14.1 billion and continuing EPS up 14% to $2.32 (adjusted $2.25, +36%); operating cash flow fell 14% to $2.2 billion. Full-year guidance raised across the board, including adjusted EPS to $8.00-8.10 from $7.65-7.85.",
+  "figures": [
+   {
+    "metric": "revenue",
+    "label": "Total revenue",
+    "period": "current_quarter",
+    "value": 14100000000.0,
+    "basis": "gaap",
+    "quote": "Total revenue (GAAP) of $14.1B, +16%"
+   },
+   {
+    "metric": "net_income",
+    "label": "Profit",
+    "period": "current_quarter",
+    "value": 2800000000.0,
+    "basis": "gaap",
+    "quote": "Profit (GAAP) of $2.8B, +12%"
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "Continuing EPS",
+    "period": "current_quarter",
+    "value": 2.32,
+    "basis": "gaap",
+    "quote": "Continuing EPS (GAAP) of $2.32, +14%; adjusted EPS* $2.25, +36%"
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "Adjusted EPS",
+    "period": "current_quarter",
+    "value": 2.25,
+    "basis": "non_gaap",
+    "quote": "Continuing EPS (GAAP) of $2.32, +14%; adjusted EPS* $2.25, +36%"
+   },
+   {
+    "metric": "operating_cash_flow",
+    "label": "Cash from operating activities",
+    "period": "current_quarter",
+    "value": 2200000000.0,
+    "basis": "gaap",
+    "quote": "Cash from operating activities (GAAP) of $2.2B, (14)%"
+   }
+  ],
+  "guidance": [
+   {
+    "metric": "eps",
+    "period": "2026 (adjusted EPS)",
+    "direction": "raised",
+    "low": 8.0,
+    "high": 8.1,
+    "previous_low": 7.65,
+    "previous_high": 7.85,
+    "quote": "Adjusted EPS* $6.37 $7.65 - $7.85 $8.00 - $8.10"
+   },
+   {
+    "metric": "operating_income",
+    "period": "2026 (CES operating profit)",
+    "direction": "raised",
+    "low": 10500000000.0,
+    "high": 10600000000.0,
+    "previous_low": 10250000000.0,
+    "previous_high": 10350000000.0,
+    "quote": "Operating profit is expected to be in the range of $10.5-$10.6 billion, up from our prior guide of $10.25-$10.35 billion"
+   },
+   {
+    "metric": "revenue",
+    "period": "2026 (CES revenue growth)",
+    "direction": "raised",
+    "low": null,
+    "high": null,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "In 2026, CES now expects revenue growth of low 20s, up from our prior guide of ~20%"
+   }
+  ],
+  "credit": [],
+  "red_flags": [
+   {
+    "summary": "Cash conversion weakened: operating cash flow and free cash flow both fell 14% while profit grew.",
+    "quote": "Cash from operating activities (GAAP) of $2.2B, (14)%; free cash flow* $2.0B, (14)%"
+   }
+  ],
+  "tone": 0.85,
+  "tone_quote": "We are raising our 2026 guidance across the board",
+  "uncertainty": 0.15,
+  "text_surprise": 0.7
+ },
+ "checks": [
+  {
+   "kind": "figure",
+   "label": "Total revenue",
+   "value": 14100000000.0,
+   "xbrl_value": 14118000000.0,
+   "status": "verified",
+   "quote": "Total revenue (GAAP) of $14.1B, +16%",
+   "xbrl_concept": "Revenues",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Profit",
+   "value": 2800000000.0,
+   "xbrl_value": 2288000000.0,
+   "status": "mismatch",
+   "quote": "Profit (GAAP) of $2.8B, +12%",
+   "xbrl_concept": "NetIncomeLoss",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Continuing EPS",
+   "value": 2.32,
+   "xbrl_value": 2.2,
+   "status": "mismatch",
+   "quote": "Continuing EPS (GAAP) of $2.32, +14%; adjusted EPS* $2.25, +36%",
+   "xbrl_concept": "EarningsPerShareDiluted",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Adjusted EPS",
+   "value": 2.25,
+   "xbrl_value": null,
+   "status": "non_gaap",
+   "quote": "Continuing EPS (GAAP) of $2.32, +14%; adjusted EPS* $2.25, +36%",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": "company-defined measure, no XBRL equivalent"
+  },
+  {
+   "kind": "figure",
+   "label": "Cash from operating activities",
+   "value": 2200000000.0,
+   "xbrl_value": 2152000000.0,
+   "status": "verified",
+   "quote": "Cash from operating activities (GAAP) of $2.2B, (14)%",
+   "xbrl_concept": "NetCashProvidedByUsedInOperatingActivities",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/",
+   "note": "XBRL quarter derived: 272d - 180d"
+  },
+  {
+   "kind": "guidance",
+   "label": "eps 2026 (adjusted EPS): raised",
+   "value": 8.1,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Adjusted EPS* $6.37 $7.65 - $7.85 $8.00 - $8.10",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "guidance",
+   "label": "operating_income 2026 (CES operating profit): raised",
+   "value": 10600000000.0,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Operating profit is expected to be in the range of $10.5-$10.6 billion, up from our prior guide of $10.25-$10.35 billion",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "guidance",
+   "label": "revenue 2026 (CES revenue growth): raised",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "In 2026, CES now expects revenue growth of low 20s, up from our prior guide of ~20%",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "red_flag",
+   "label": "Cash conversion weakened: operating cash flow and free cash flow both fell 14% while profit grew.",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Cash from operating activities (GAAP) of $2.2B, (14)%; free cash flow* $2.0B, (14)%",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "tone",
+   "label": "tone +0.85",
+   "value": 0.85,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "We are raising our 2026 guidance across the board",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  }
+ ],
+ "credit": {
+  "period_end": "2026-09-30 00:00:00",
+  "debt": 19806000000.0,
+  "cash": 8764000000.0,
+  "net_debt": 11042000000.0,
+  "ebitda_ttm": null,
+  "leverage": null,
+  "net_leverage": null,
+  "coverage": null,
+  "leverage_yoy": null,
+  "coverage_yoy": null,
+  "debt_due_12m": 2335000000.0
+ },
+ "credit_alerts": [],
+ "verification": {
+  "figures": 5,
+  "figures_checked_vs_xbrl": 4,
+  "figures_verified": 2,
+  "figures_mismatch": 2,
+  "items_quote_not_found": 0,
+  "items": 10
+ },
+ "warnings": []
+}

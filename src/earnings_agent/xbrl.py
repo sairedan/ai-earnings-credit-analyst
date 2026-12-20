@@ -1,0 +1,186 @@
+"""Reported accounting figures from SEC XBRL "company facts".
+
+This is the ground truth the LLM is checked against, and the source of every credit ratio.
+Two things make it trickier than it looks:
+  * Income and cash-flow items are often filed year-to-date (6 or 9 months) or for the
+    full year only. Single quarters are derived by differencing, e.g. Q4 = FY - 9M.
+  * A fact is only usable in a backtest from the day it was filed. `as_of` drops every
+    fact filed after a date, so a ratio computed "as of" a release date uses only what
+    the market could have read that day.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from . import sec
+
+# First concept that has a value for the period wins, so order matters.
+DURATION = {
+    # "Revenues" is total revenue when a company files both (Walmart: net sales + membership income).
+    "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
+                "RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense"],
+    "net_income": ["NetIncomeLoss", "ProfitLoss"],
+    "eps_diluted": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"],
+    "operating_income": ["OperatingIncomeLoss"],
+    "d_and_a": ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
+                "DepreciationAmortizationAndAccretionNet", "Depreciation"],
+    "interest_expense": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt",
+                         "InterestAndDebtExpense"],
+    "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+    "capex": ["PaymentsToAcquirePropertyPlantAndEquipment"],
+}
+INSTANT = {
+    "cash": ["CashAndCashEquivalentsAtCarryingValue",
+             "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash"],
+    "short_term_investments": ["ShortTermInvestments", "MarketableSecuritiesCurrent",
+                               "AvailableForSaleSecuritiesDebtSecuritiesCurrent"],
+    "debt_current": ["LongTermDebtCurrent", "DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"],
+    "debt_noncurrent": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"],
+    "commercial_paper": ["CommercialPaper", "ShortTermBorrowings"],
+    "total_assets": ["Assets"],
+    "equity": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
+}
+UNIT = {"eps_diluted": "USD/shares"}
+
+
+def _day(as_of) -> pd.Timestamp:
+    """Calendar day of `as_of` in New York. Facts count only if filed strictly before it:
+    XBRL gives a filing date without a time, so a same-day 10-Q might come after the release."""
+    ts = pd.Timestamp(as_of)
+    if ts.tzinfo is not None:
+        ts = ts.tz_convert("America/New_York").tz_localize(None)
+    return ts.normalize()
+
+
+@dataclass
+class Fact:
+    name: str
+    value: float
+    end: pd.Timestamp
+    concept: str
+    accession: str
+    form: str
+    filed: pd.Timestamp
+    derived: str = ""  # how a quarter was obtained if it was not filed directly
+
+    def source_url(self, cik: int) -> str:
+        return f"https://www.sec.gov/Archives/edgar/data/{cik}/{self.accession.replace('-', '')}/"
+
+
+class FactStore:
+    def __init__(self, cik: int, raw: dict):
+        self.cik = cik
+        self.entity = raw.get("entityName", "")
+        gaap = raw.get("facts", {}).get("us-gaap", {})
+        frames = []
+        for concept, body in gaap.items():
+            for unit, rows in body.get("units", {}).items():
+                df = pd.DataFrame(rows)
+                df["concept"], df["unit"] = concept, unit
+                frames.append(df)
+        df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
+            columns=["start", "end", "val", "accn", "fy", "fp", "form", "filed", "concept", "unit"])
+        if "start" not in df:
+            df["start"] = np.nan
+        df["end"] = pd.to_datetime(df["end"])
+        df["start"] = pd.to_datetime(df["start"])
+        df["filed"] = pd.to_datetime(df["filed"])
+        df["days"] = (df["end"] - df["start"]).dt.days
+        self._df = df.sort_values("filed")
+        self._by = {k: g for k, g in self._df.groupby(["concept", "unit"], sort=False)}
+        self._empty = self._df.iloc[:0]
+
+    @classmethod
+    def load(cls, cik: int) -> "FactStore":
+        return cls(cik, json.loads(sec._get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")))
+
+    def _rows(self, concept: str, unit: str, as_of: pd.Timestamp | None) -> pd.DataFrame:
+        d = self._by.get((concept, unit), self._empty)
+        if as_of is not None:
+            d = d[d["filed"] < _day(as_of)]
+        # First filing of each period: later restatements are not what the market saw first.
+        return d.drop_duplicates(["start", "end"], keep="first")
+
+    def quarter(self, name: str, end, as_of=None) -> Fact | None:
+        """Value for the fiscal quarter ending on `end` (within 7 days)."""
+        end = pd.Timestamp(end)
+        unit = UNIT.get(name, "USD")
+        for concept in DURATION[name]:
+            d = self._rows(concept, unit, as_of)
+            if d.empty:
+                continue
+            near = d[(d["end"] - end).abs() <= pd.Timedelta(days=7)]
+            q = near[near["days"].between(80, 100)]
+            if len(q):
+                r = q.iloc[0]
+                return Fact(name, float(r["val"]), r["end"], concept, r["accn"], r["form"], r["filed"])
+            # Year-to-date or full-year: subtract the YTD that ends one quarter earlier.
+            for _, long in near[near["days"] > 100].sort_values("days").iterrows():
+                prev = d[(d["start"] == long["start"]) &
+                         ((long["end"] - d["end"]).dt.days.between(80, 100))]
+                if len(prev) and name != "eps_diluted":
+                    p = prev.iloc[0]
+                    return Fact(name, float(long["val"] - p["val"]), long["end"], concept, long["accn"],
+                                long["form"], max(long["filed"], p["filed"]), derived=f"{int(long['days'])}d - {int(p['days'])}d")
+            if name == "eps_diluted":
+                # EPS does not add up across quarters (share count changes); approximate Q4 only.
+                fy = near[near["days"].between(350, 380)]
+                if len(fy):
+                    f = fy.iloc[0]
+                    qs = d[(d["start"] >= f["start"]) & (d["end"] < f["end"]) & d["days"].between(80, 100)]
+                    if len(qs) == 3:
+                        return Fact(name, float(f["val"] - qs["val"].sum()), f["end"], concept, f["accn"],
+                                    f["form"], f["filed"], derived="FY - Q1-Q3 (approx.)")
+        return None
+
+    def instant(self, name: str, end, as_of=None) -> Fact | None:
+        end = pd.Timestamp(end)
+        for concept in INSTANT[name]:
+            d = self._rows(concept, "USD", as_of)
+            d = d[d["start"].isna() & ((d["end"] - end).abs() <= pd.Timedelta(days=7))]
+            if len(d):
+                r = d.iloc[0]
+                return Fact(name, float(r["val"]), r["end"], concept, r["accn"], r["form"], r["filed"])
+        return None
+
+    def quarter_ends(self, as_of=None) -> list[pd.Timestamp]:
+        """Fiscal quarter ends that have a revenue or net income figure."""
+        d = self._df[self._df["concept"].isin(DURATION["net_income"] + DURATION["revenue"])]
+        if as_of is not None:
+            d = d[d["filed"] < _day(as_of)]
+        ends = d[d["days"].between(80, 100) | d["days"].between(170, 380)]["end"]
+        return sorted(pd.Series(ends.unique()).sort_values().tolist())
+
+    def get(self, name: str, end, as_of=None) -> Fact | None:
+        return self.quarter(name, end, as_of) if name in DURATION else self.instant(name, end, as_of)
+
+    def ttm(self, name: str, end, as_of=None) -> float | None:
+        """Sum of the last four quarters ending at `end`."""
+        ends = [e for e in self.quarter_ends(as_of) if e <= pd.Timestamp(end) + pd.Timedelta(days=7)]
+        vals = []
+        for e in ends[::-1]:
+            if len(vals) == 4:
+                break
+            f = self.quarter(name, e, as_of)
+            if f is None:
+                return None
+            if vals and abs((vals[-1][0] - f.end).days) < 60:
+                continue
+            vals.append((f.end, f.value))
+        if len(vals) < 4 or (vals[0][0] - vals[-1][0]).days > 300:
+            return None
+        return float(sum(v for _, v in vals))
+
+
+def eps_series(store: FactStore) -> pd.DataFrame:
+    """Diluted EPS by quarter end, as first reported."""
+    rows = []
+    for e in store.quarter_ends():
+        f = store.quarter("eps_diluted", e)
+        if f is not None:
+            rows.append({"end": f.end, "eps": f.value})
+    return pd.DataFrame(rows, columns=["end", "eps"]).drop_duplicates("end").sort_values("end").reset_index(drop=True)

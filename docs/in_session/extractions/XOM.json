@@ -1,0 +1,16 @@
+{"summary": "Q3 GAAP earnings of $15.4 billion ($3.72 per share), up from Q2, with adjusted EPS of $4.23; operating cash flow of $25.7 billion. Net debt cut by nearly $11 billion year to date and $20 billion of 2027 buybacks announced.",
+ "figures": [
+  {"metric": "net_income", "label": "Net income (earnings)", "period": "current_quarter", "value": 15400000000, "basis": "gaap", "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share."},
+  {"metric": "eps_diluted", "label": "EPS", "period": "current_quarter", "value": 3.72, "basis": "gaap", "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share."},
+  {"metric": "eps_diluted", "label": "Adjusted EPS", "period": "current_quarter", "value": 4.23, "basis": "non_gaap", "quote": "Adjusted earnings were $17.5 billion , or $4.23 per share."},
+  {"metric": "operating_cash_flow", "label": "Operating cash flow", "period": "current_quarter", "value": 25700000000, "basis": "gaap", "quote": "Cash flow from operating activities was $25.7 billion and free cash flow was $19.1 billion ."},
+  {"metric": "total_debt", "label": "Total debt", "period": "period_end_balance", "value": 34300000000, "basis": "gaap", "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash."},
+  {"metric": "cash", "label": "Cash and equivalents", "period": "period_end_balance", "value": 12200000000, "basis": "gaap", "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash."}
+ ],
+ "guidance": [],
+ "credit": [
+  {"topic": "debt_repayment", "assessment": "positive", "summary": "Net debt reduced by nearly $11B year to date, to $22.1B.", "quote": "Further strengthened balance sheet with nearly $11 billion of year-to-date net debt reduction"},
+  {"topic": "shareholder_returns", "assessment": "neutral", "summary": "Distributed $9.4B in the quarter and announced $20B of buybacks for 2027.", "quote": "Industry-leading shareholder distributions totaled $9.4 billion , including $4.3 billion of dividends and $5.1 billion of share repurchases."}
+ ],
+ "red_flags": [],
+ "tone": 0.7, "tone_quote": "Quarter after quarter, the evidence of a stronger business builds.", "uncertainty": 0.2, "text_surprise": 0.3}

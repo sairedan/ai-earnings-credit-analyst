@@ -1,0 +1,16 @@
+{"summary": "Revenue of $16.6 billion, flat operationally but up 7% excluding Comirnaty and Paxlovid, with launched and acquired products up 32%. Full-year guidance raised: revenue to $62.0-64.0 billion and adjusted EPS to $2.95-3.05; no buybacks planned in 2026 as the company keeps de-levering.",
+ "figures": [
+  {"metric": "revenue", "label": "Total revenues", "period": "current_quarter", "value": 16583000000, "basis": "gaap", "quote": "TOTAL REVENUES $ 16,583 $ 16,654"}
+ ],
+ "guidance": [
+  {"metric": "revenue", "period": "full year 2026", "direction": "raised", "low": 62000000000, "high": 64000000000, "previous_low": 60500000000, "previous_high": 62500000000, "quote": "Raises full-year 2026 Revenue guidance (2) by $1.5 billion at the midpoint to a range of $62.0 to $64.0 billion from $60.5 to $62.5 billion previously."},
+  {"metric": "eps", "period": "full year 2026 (adjusted diluted EPS)", "direction": "raised", "low": 2.95, "high": 3.05, "previous_low": 2.80, "previous_high": 3.00, "quote": "Raises and narrows full-year 2026 Adjusted (3) diluted EPS guidance (2) to a range of $2.95 to $3.05 from $2.80 to $3.00 previously."}
+ ],
+ "credit": [
+  {"topic": "shareholder_returns", "assessment": "neutral", "summary": "$7.3B of dividends paid; no buybacks completed or planned in 2026.", "quote": "Current financial guidance does not anticipate any share repurchases in 2026."},
+  {"topic": "debt_repayment", "assessment": "positive", "summary": "Management intends to keep reducing leverage.", "quote": "The company expects to continue to de-lever over the longer term in a prudent manner in order to maintain a balanced capital allocation strategy."}
+ ],
+ "red_flags": [
+  {"summary": "Headline revenue is flat: growth comes only from excluding the shrinking COVID products.", "quote": "Third-Quarter 2026 Revenues of $16.6 Billion, Relatively Flat Year-over-Year Operationally"}
+ ],
+ "tone": 0.7, "tone_quote": "Pfizer had another strong quarter with commercial momentum and disciplined execution", "uncertainty": 0.3, "text_surprise": 0.5}

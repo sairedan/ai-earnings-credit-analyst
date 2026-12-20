@@ -1,0 +1,17 @@
+{"summary": "Revenue up 5.2% to $188.8 billion with eCommerce up 17% and operating income up 16.0%; GAAP EPS $0.62, adjusted $0.65. FY27 outlook raised, with adjusted EPS expected at $2.84 to $2.89; $6.5 billion of long-term debt issued.",
+ "figures": [
+  {"metric": "revenue", "label": "Revenue", "period": "current_quarter", "value": 188800000000, "basis": "gaap", "quote": "Revenue of $188.8 billion, up 5.2%, or 4.5% (cc)"},
+  {"metric": "eps_diluted", "label": "GAAP EPS", "period": "current_quarter", "value": 0.62, "basis": "gaap", "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65"},
+  {"metric": "eps_diluted", "label": "Adjusted EPS", "period": "current_quarter", "value": 0.65, "basis": "non_gaap", "quote": "GAAP EPS of $0.62; Adjusted EPS 1 of $0.65"}
+ ],
+ "guidance": [
+  {"metric": "eps", "period": "FY27 (adjusted EPS)", "direction": "raised", "low": 2.84, "high": 2.89, "previous_low": null, "previous_high": null, "quote": "Adjusted EPS 1 is expected to be $2.84 to $2.89 for FY27."},
+  {"metric": "revenue", "period": "FY27 (net sales growth, cc)", "direction": "raised", "low": null, "high": null, "previous_low": null, "previous_high": null, "quote": "Net sales for FY27 are expected to grow 4.9% to 5.2% and adjusted operating income to grow 8.0% to 8.6%, all in constant currency"}
+ ],
+ "credit": [
+  {"topic": "debt_issuance", "assessment": "neutral", "summary": "Issued $6.5B of long-term debt for general corporate purposes.", "quote": "Issued $6.5 billion in long-term debt at favorable rates for general corporate purposes"}
+ ],
+ "red_flags": [
+  {"summary": "Inventory grew 8.1%, faster than sales.", "quote": "Global inventory up 8.1%, reflecting strategic initiatives, timing of seasonal events and cost inflation"}
+ ],
+ "tone": 0.75, "tone_quote": "We delivered strong results, growing our core business and gaining market share.", "uncertainty": 0.2, "text_surprise": 0.5}

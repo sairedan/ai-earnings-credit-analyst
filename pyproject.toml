@@ -1,0 +1,31 @@
+[project]
+name = "earnings-agent"
+version = "0.1.0"
+description = "LLM agent that scores earnings releases and tests, out of sample, whether the score predicts the stock's reaction."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "statsmodels>=0.14",
+    "requests>=2.31",
+    "beautifulsoup4>=4.12",
+    "yfinance>=0.2.40",
+    "pysentiment2>=0.1.1",
+    "matplotlib>=3.7",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.70", "streamlit>=1.30"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+earnings-agent = "earnings_agent.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

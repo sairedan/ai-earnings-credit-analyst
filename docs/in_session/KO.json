@@ -1,0 +1,213 @@
+{
+ "ticker": "KO",
+ "company": "COCA COLA CO",
+ "filed": "2026-10-27 06:58:13-04:00",
+ "quarter_end": "2026-10-02 00:00:00",
+ "release_url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067403/a2026q3earningsreleaseex-9.htm",
+ "prompt_version": "e57bdfac1dad",
+ "model": "claude-opus-5-5, in a chat session (no API)",
+ "extraction": {
+  "summary": "Net revenues up 7% to $13.4 billion on 5% unit case volume growth, EPS up 8% to $0.93 (comparable $0.91, +11%), with operating margin up to 33.4%. Full-year guidance raised: organic revenue growth of at least 5% and comparable EPS growth of at least 11%.",
+  "figures": [
+   {
+    "metric": "revenue",
+    "label": "Net revenues",
+    "period": "current_quarter",
+    "value": 13400000000.0,
+    "basis": "gaap",
+    "quote": "Revenues: Net revenues grew 7% to $13.4 billion, and organic revenues (non-GAAP) grew 7%"
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "EPS",
+    "period": "current_quarter",
+    "value": 0.93,
+    "basis": "gaap",
+    "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91."
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "Comparable EPS",
+    "period": "current_quarter",
+    "value": 0.91,
+    "basis": "non_gaap",
+    "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91."
+   },
+   {
+    "metric": "operating_cash_flow",
+    "label": "Cash flow from operations, year to date",
+    "period": "current_year_to_date",
+    "value": 12500000000.0,
+    "basis": "gaap",
+    "quote": "Cash flow: Year-to-date cash flow from operations and free cash flow (non-GAAP) were $12.5 billion and $11.4 billion, respectively."
+   }
+  ],
+  "guidance": [
+   {
+    "metric": "revenue",
+    "period": "full year 2026 (organic growth)",
+    "direction": "raised",
+    "low": null,
+    "high": null,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "Organic revenues (non-GAAP) At least 5% growth Approx. 5% growth"
+   },
+   {
+    "metric": "eps",
+    "period": "full year 2026 (comparable EPS growth)",
+    "direction": "raised",
+    "low": null,
+    "high": null,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "Comparable EPS (non-GAAP) At least 11% growth"
+   },
+   {
+    "metric": "cash_flow",
+    "period": "full year 2026 (free cash flow)",
+    "direction": "unclear",
+    "low": 13000000000.0,
+    "high": null,
+    "previous_low": null,
+    "previous_high": null,
+    "quote": "Free cash flow (non-GAAP) At least $13.0 billion"
+   }
+  ],
+  "credit": [],
+  "red_flags": [
+   {
+    "summary": "Revenue growth was flattered by shipment timing: concentrate sales ran 2 points ahead of unit case volume.",
+    "quote": "Concentrate sales were 2 points ahead of unit case volume due to the timing of concentrate shipments."
+   }
+  ],
+  "tone": 0.75,
+  "tone_quote": "Our results this quarter demonstrate our system\u2019s sustained momentum, giving us confidence in our updated full year guidance,",
+  "uncertainty": 0.2,
+  "text_surprise": 0.6
+ },
+ "checks": [
+  {
+   "kind": "figure",
+   "label": "Net revenues",
+   "value": 13400000000.0,
+   "xbrl_value": 13380000000.0,
+   "status": "verified",
+   "quote": "Revenues: Net revenues grew 7% to $13.4 billion, and organic revenues (non-GAAP) grew 7%",
+   "xbrl_concept": "Revenues",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "EPS",
+   "value": 0.93,
+   "xbrl_value": 0.93,
+   "status": "verified",
+   "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91.",
+   "xbrl_concept": "EarningsPerShareDiluted",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Comparable EPS",
+   "value": 0.91,
+   "xbrl_value": null,
+   "status": "non_gaap",
+   "quote": "Earnings per share: EPS grew 8% to $0.93, and comparable EPS (non-GAAP) grew 11% to $0.91.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": "company-defined measure, no XBRL equivalent"
+  },
+  {
+   "kind": "figure",
+   "label": "Cash flow from operations, year to date",
+   "value": 12500000000.0,
+   "xbrl_value": null,
+   "status": "not_in_xbrl",
+   "quote": "Cash flow: Year-to-date cash flow from operations and free cash flow (non-GAAP) were $12.5 billion and $11.4 billion, respectively.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": "year-to-date figures are not checked"
+  },
+  {
+   "kind": "guidance",
+   "label": "revenue full year 2026 (organic growth): raised",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Organic revenues (non-GAAP) At least 5% growth Approx. 5% growth",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "guidance",
+   "label": "eps full year 2026 (comparable EPS growth): raised",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Comparable EPS (non-GAAP) At least 11% growth",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "guidance",
+   "label": "cash_flow full year 2026 (free cash flow): unclear",
+   "value": 13000000000.0,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Free cash flow (non-GAAP) At least $13.0 billion",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "red_flag",
+   "label": "Revenue growth was flattered by shipment timing: concentrate sales ran 2 points ahead of unit case volume.",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Concentrate sales were 2 points ahead of unit case volume due to the timing of concentrate shipments.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "tone",
+   "label": "tone +0.75",
+   "value": 0.75,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Our results this quarter demonstrate our system\u2019s sustained momentum, giving us confidence in our updated full year guidance,",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  }
+ ],
+ "credit": {
+  "period_end": "2026-10-02 00:00:00",
+  "debt": 41546000000.0,
+  "cash": 13454000000.0,
+  "net_debt": 28092000000.0,
+  "ebitda_ttm": 16356000000.0,
+  "leverage": 2.540107605771582,
+  "net_leverage": 1.7175348495964784,
+  "coverage": 10.030739045127534,
+  "leverage_yoy": -0.4553758547882145,
+  "coverage_yoy": 1.1855153450066158,
+  "debt_due_12m": 4923000000.0
+ },
+ "credit_alerts": [],
+ "verification": {
+  "figures": 4,
+  "figures_checked_vs_xbrl": 2,
+  "figures_verified": 2,
+  "figures_mismatch": 0,
+  "items_quote_not_found": 0,
+  "items": 9
+ },
+ "warnings": []
+}

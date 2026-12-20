@@ -1,0 +1,16 @@
+{"summary": "Reported and adjusted EPS of $1.99 against $1.81 a year ago, driven by recovery of infrastructure investment and favorable weather, partly offset by higher depreciation and interest. 2026 adjusted EPS guidance narrowed to $6.70-6.80 with results expected near the top end; 5-7% long-term growth reaffirmed.",
+ "figures": [
+  {"metric": "eps_diluted", "label": "Reported EPS", "period": "current_quarter", "value": 1.99, "basis": "gaap", "quote": "Third-quarter 2026 reported and adjusted EPS of $1.99"},
+  {"metric": "eps_diluted", "label": "Reported EPS, Q3 2025", "period": "prior_year_quarter", "value": 1.81, "basis": "gaap", "quote": "This is compared to reported and adjusted EPS of $1.81 for the third quarter of 2025."}
+ ],
+ "guidance": [
+  {"metric": "eps", "period": "2026 (adjusted EPS)", "direction": "unclear", "low": 6.70, "high": 6.80, "previous_low": null, "previous_high": null, "quote": "Company narrows 2026 adjusted EPS guidance range to $6.70 to $6.80; strong year-to-date performance positions company to deliver results near the top end"},
+  {"metric": "eps", "period": "long-term EPS growth through 2030", "direction": "maintained", "low": null, "high": null, "previous_low": null, "previous_high": null, "quote": "reaffirming its long-term adjusted EPS growth rate of 5% to 7% through 2030"}
+ ],
+ "credit": [
+  {"topic": "other", "assessment": "negative", "summary": "Higher interest expense and depreciation from the record build-out weigh on earnings.", "quote": "These items were partially offset by higher depreciation on a growing asset base, impacts from minority interest investments, higher interest expense, and a higher effective tax rate."}
+ ],
+ "red_flags": [
+  {"summary": "Part of the beat came from weather, which does not repeat.", "quote": "Higher third-quarter 2026 adjusted results were driven by recovery of infrastructure investments to reliably serve customers in our growing jurisdictions and favorable weather."}
+ ],
+ "tone": 0.6, "tone_quote": "We delivered strong results through the first three quarters of the year", "uncertainty": 0.2, "text_surprise": 0.4}

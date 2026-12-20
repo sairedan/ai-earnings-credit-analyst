@@ -1,0 +1,19 @@
+{"summary": "Revenue down 2% to $49.5 billion on 9% lower wholesale volumes, net income of $2.0 billion (vs $2.4 billion) and adjusted EBIT of $2.7 billion; operating cash flow fell to $5.4 billion. Low end of full-year adjusted EBIT guidance raised to $10.5-11 billion; free cash flow guide unchanged.",
+ "figures": [
+  {"metric": "revenue", "label": "Revenue", "period": "current_quarter", "value": 49500000000, "basis": "gaap", "quote": "Third-quarter revenue of $49.5 billion; net income of $2 billion; adjusted EBIT of $2.7 billion"},
+  {"metric": "net_income", "label": "Net income", "period": "current_quarter", "value": 2000000000, "basis": "gaap", "quote": "Third-quarter revenue of $49.5 billion; net income of $2 billion; adjusted EBIT of $2.7 billion"},
+  {"metric": "operating_cash_flow", "label": "Operating cash flow", "period": "current_quarter", "value": 5400000000, "basis": "gaap", "quote": "Operating cash flow of $5.4 billion; adjusted free cash flow of $4.7 billion"},
+  {"metric": "cash", "label": "Cash", "period": "period_end_balance", "value": 25300000000, "basis": "non_gaap", "quote": "At the end of the quarter, Ford had $25.3 billion in cash and $46.4 billion in liquidity."}
+ ],
+ "guidance": [
+  {"metric": "operating_income", "period": "2026 (adjusted EBIT)", "direction": "raised", "low": 10500000000, "high": 11000000000, "previous_low": 10000000000, "previous_high": 11000000000, "quote": "Company raises low end of full-year adjusted EBIT guidance to between $10.5 billion and $11 billion (from $10 billion to $11 billion)"},
+  {"metric": "cash_flow", "period": "2026 (adjusted free cash flow)", "direction": "maintained", "low": 6000000000, "high": 7000000000, "previous_low": 6000000000, "previous_high": 7000000000, "quote": "adjusted free cash flow guidance remains $6 billion to $7 billion"}
+ ],
+ "credit": [
+  {"topic": "liquidity", "assessment": "positive", "summary": "Ample liquidity of $46.4B including $25.3B of cash.", "quote": "At the end of the quarter, Ford had $25.3 billion in cash and $46.4 billion in liquidity."}
+ ],
+ "red_flags": [
+  {"summary": "Ford Model e still expected to lose about $4B this year.", "quote": "Ford Model e losses of about $4 billion"},
+  {"summary": "Guidance excludes a Middle East escalation or a U.S. downturn.", "quote": "Company guidance does not include potential impacts of a significant escalation of the conflict in the Middle East or a material downturn in the U.S."}
+ ],
+ "tone": 0.45, "tone_quote": "Ford delivered a strong quarter as we’re entering a defining phase of the company’s transformation", "uncertainty": 0.45, "text_surprise": 0.1}

@@ -1,0 +1,11 @@
+,coef_bps_per_sd,t_2way,p
+const,-5.7143,-0.6453,0.5187
+sue,35.7845,3.2463,0.0012
+lex_tone,6.3836,0.5665,0.571
+s_lex_tone,7.2036,0.6977,0.4853
+lex_guidance,39.7831,4.7048,0.0
+s_lex_uncertainty,-6.7824,-0.5979,0.5499
+cr_leverage,24.9656,1.5308,0.1258
+cr_leverage_yoy,5.7301,0.3077,0.7583
+cr_coverage,-21.1498,-1.3859,0.1658
+cr_n_credit_alerts,-1.4149,-0.1109,0.9117

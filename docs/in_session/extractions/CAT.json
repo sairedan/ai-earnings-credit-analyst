@@ -1,0 +1,14 @@
+{"summary": "Sales and revenues up 17% to $20.7 billion on higher volume and price, with operating margin up to 20.4% and EPS of $7.13 (adjusted $7.20) against $4.88 a year ago; management cites strong orders and a record backlog. No numeric outlook in the release.",
+ "figures": [
+  {"metric": "revenue", "label": "Sales and revenues", "period": "current_quarter", "value": 20700000000, "basis": "gaap", "quote": "Sales and revenues for the third quarter of 2026 were $20.7 billion, a 17% increase compared with $17.6 billion in the third quarter of 2025."},
+  {"metric": "revenue", "label": "Sales and revenues, Q3 2025", "period": "prior_year_quarter", "value": 17600000000, "basis": "gaap", "quote": "Sales and revenues for the third quarter of 2026 were $20.7 billion, a 17% increase compared with $17.6 billion in the third quarter of 2025."},
+  {"metric": "eps_diluted", "label": "Profit per share", "period": "current_quarter", "value": 7.13, "basis": "gaap", "quote": "Third-quarter 2026 profit per share was $7.13, compared with third-quarter 2025 profit per share of $4.88."},
+  {"metric": "eps_diluted", "label": "Adjusted profit per share", "period": "current_quarter", "value": 7.20, "basis": "non_gaap", "quote": "Adjusted profit per share in the third quarter of 2026 was $7.20, compared with third-quarter 2025 adjusted profit per share of $4.95."},
+  {"metric": "cash", "label": "Enterprise cash", "period": "period_end_balance", "value": 7900000000, "basis": "non_gaap", "quote": "For the third quarter of 2026, enterprise operating cash flow was $4.4 billion, and the company ended the third quarter with $7.9 billion of enterprise cash."}
+ ],
+ "guidance": [],
+ "credit": [
+  {"topic": "shareholder_returns", "assessment": "neutral", "summary": "$1.2B of buybacks and $0.7B of dividends in the quarter, covered by $4.4B of operating cash flow.", "quote": "In the quarter, the company deployed $1.2 billion of cash for repurchases of Caterpillar common stock and $0.7 billion of cash for dividends."}
+ ],
+ "red_flags": [],
+ "tone": 0.7, "tone_quote": "Our third-quarter results reflect the durability of our end markets, with strong order rates and a record backlog,", "uncertainty": 0.25, "text_surprise": 0.6}

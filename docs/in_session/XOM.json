@@ -1,0 +1,206 @@
+{
+ "ticker": "XOM",
+ "company": "ExxonMobil Holdings Corp",
+ "filed": "2026-10-30 06:32:50-04:00",
+ "quarter_end": "2026-09-30 00:00:00",
+ "release_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000018/livef8k3q26991.htm",
+ "prompt_version": "e57bdfac1dad",
+ "model": "claude-opus-5-5, in a chat session (no API)",
+ "extraction": {
+  "summary": "Q3 GAAP earnings of $15.4 billion ($3.72 per share), up from Q2, with adjusted EPS of $4.23; operating cash flow of $25.7 billion. Net debt cut by nearly $11 billion year to date and $20 billion of 2027 buybacks announced.",
+  "figures": [
+   {
+    "metric": "net_income",
+    "label": "Net income (earnings)",
+    "period": "current_quarter",
+    "value": 15400000000.0,
+    "basis": "gaap",
+    "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share."
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "EPS",
+    "period": "current_quarter",
+    "value": 3.72,
+    "basis": "gaap",
+    "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share."
+   },
+   {
+    "metric": "eps_diluted",
+    "label": "Adjusted EPS",
+    "period": "current_quarter",
+    "value": 4.23,
+    "basis": "non_gaap",
+    "quote": "Adjusted earnings were $17.5 billion , or $4.23 per share."
+   },
+   {
+    "metric": "operating_cash_flow",
+    "label": "Operating cash flow",
+    "period": "current_quarter",
+    "value": 25700000000.0,
+    "basis": "gaap",
+    "quote": "Cash flow from operating activities was $25.7 billion and free cash flow was $19.1 billion ."
+   },
+   {
+    "metric": "total_debt",
+    "label": "Total debt",
+    "period": "period_end_balance",
+    "value": 34300000000.0,
+    "basis": "gaap",
+    "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash."
+   },
+   {
+    "metric": "cash",
+    "label": "Cash and equivalents",
+    "period": "period_end_balance",
+    "value": 12200000000.0,
+    "basis": "gaap",
+    "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash."
+   }
+  ],
+  "guidance": [],
+  "credit": [
+   {
+    "topic": "debt_repayment",
+    "assessment": "positive",
+    "summary": "Net debt reduced by nearly $11B year to date, to $22.1B.",
+    "quote": "Further strengthened balance sheet with nearly $11 billion of year-to-date net debt reduction"
+   },
+   {
+    "topic": "shareholder_returns",
+    "assessment": "neutral",
+    "summary": "Distributed $9.4B in the quarter and announced $20B of buybacks for 2027.",
+    "quote": "Industry-leading shareholder distributions totaled $9.4 billion , including $4.3 billion of dividends and $5.1 billion of share repurchases."
+   }
+  ],
+  "red_flags": [],
+  "tone": 0.7,
+  "tone_quote": "Quarter after quarter, the evidence of a stronger business builds.",
+  "uncertainty": 0.2,
+  "text_surprise": 0.3
+ },
+ "checks": [
+  {
+   "kind": "figure",
+   "label": "Net income (earnings)",
+   "value": 15400000000.0,
+   "xbrl_value": 15413000000.0,
+   "status": "verified",
+   "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share.",
+   "xbrl_concept": "NetIncomeLoss",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "EPS",
+   "value": 3.72,
+   "xbrl_value": 3.72,
+   "status": "verified",
+   "quote": "ExxonMobil Holdings Corporation today announced third -quarter 2026 earnings of $15.4 billion , or $3.72 per share.",
+   "xbrl_concept": "EarningsPerShareDiluted",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Adjusted EPS",
+   "value": 4.23,
+   "xbrl_value": null,
+   "status": "non_gaap",
+   "quote": "Adjusted earnings were $17.5 billion , or $4.23 per share.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": "company-defined measure, no XBRL equivalent"
+  },
+  {
+   "kind": "figure",
+   "label": "Operating cash flow",
+   "value": 25700000000.0,
+   "xbrl_value": 25650000000.0,
+   "status": "verified",
+   "quote": "Cash flow from operating activities was $25.7 billion and free cash flow was $19.1 billion .",
+   "xbrl_concept": "NetCashProvidedByUsedInOperatingActivities",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/",
+   "note": "XBRL quarter derived: 272d - 180d"
+  },
+  {
+   "kind": "figure",
+   "label": "Total debt",
+   "value": 34300000000.0,
+   "xbrl_value": null,
+   "status": "not_in_xbrl",
+   "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "figure",
+   "label": "Cash and equivalents",
+   "value": 12200000000.0,
+   "xbrl_value": 12153000000.0,
+   "status": "verified",
+   "quote": "Net debt of $22.1 billion as of September 30, 2026, is total debt of $34.3 billion less $12.2 billion of cash and cash equivalents excluding restricted cash.",
+   "xbrl_concept": "CashAndCashEquivalentsAtCarryingValue",
+   "xbrl_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/",
+   "note": ""
+  },
+  {
+   "kind": "credit",
+   "label": "debt_repayment (positive)",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Further strengthened balance sheet with nearly $11 billion of year-to-date net debt reduction",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "credit",
+   "label": "shareholder_returns (neutral)",
+   "value": null,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Industry-leading shareholder distributions totaled $9.4 billion , including $4.3 billion of dividends and $5.1 billion of share repurchases.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  },
+  {
+   "kind": "tone",
+   "label": "tone +0.70",
+   "value": 0.7,
+   "xbrl_value": null,
+   "status": "quote_ok",
+   "quote": "Quarter after quarter, the evidence of a stronger business builds.",
+   "xbrl_concept": "",
+   "xbrl_url": "",
+   "note": ""
+  }
+ ],
+ "credit": {
+  "period_end": "2026-09-30 00:00:00",
+  "debt": 34250000000.0,
+  "cash": 12153000000.0,
+  "net_debt": 22097000000.0,
+  "ebitda_ttm": null,
+  "leverage": null,
+  "net_leverage": null,
+  "coverage": null,
+  "leverage_yoy": null,
+  "coverage_yoy": null,
+  "debt_due_12m": 4523000000.0
+ },
+ "credit_alerts": [],
+ "verification": {
+  "figures": 6,
+  "figures_checked_vs_xbrl": 4,
+  "figures_verified": 4,
+  "figures_mismatch": 0,
+  "items_quote_not_found": 0,
+  "items": 9
+ },
+ "warnings": []
+}
