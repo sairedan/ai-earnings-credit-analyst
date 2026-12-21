@@ -11,7 +11,7 @@ from earnings_agent.prices import benchmark_for
 from earnings_agent.xbrl import FactStore
 
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
-T = sorted(pd.read_csv("data/events_2026-09.csv").ticker.unique())
+T = sorted(pd.read_csv("data/events.csv").ticker.unique())
 
 
 def fundamentals(t):
@@ -42,13 +42,14 @@ def one(t):
             return t, "ok"
         except Exception as e:
             err = e; time.sleep(3)
-    return t, f"ERR {err}"
+    # Keep the previous day's file if Yahoo fails today.
+    return t, ("stale" if (OUT / f"{t}.json").exists() else f"ERR {err}")
 
 
 with ThreadPoolExecutor(4) as ex:
     res = list(ex.map(one, T))
 print([r for r in res if r[1] != "ok"])
-meta = [json.loads((OUT / f"{t}.json").read_text()) for t, s in res if s == "ok"]
+meta = [json.loads((OUT / f"{t}.json").read_text()) for t, s in res if s in ("ok", "stale")]
 etfs = sorted({m["benchmark"] for m in meta} | {"SPY"})
 px = market.prices(T + etfs, "2024-12-01")
 px.index = px.index.strftime("%Y-%m-%d")

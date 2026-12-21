@@ -78,6 +78,12 @@ pytest
 
 LLM cost for ~3,000 releases (~15k tokens in, ~1.5k out each): about $270 with Claude Opus 5.5 (default), $135 with Sonnet 5.5, under $10 with Haiku 5.5; set `EA_LLM_MODEL`, and pick using `audit score`. Everything is cached: a rerun costs nothing.
 
+## The website
+
+[`site/`](site/) is a static site: a ranking of the 80 companies, an earnings calendar and one page per stock (price vs sector ETF and S&P 500, the bot's 0-10 score and what drives it, the analysts' consensus and price targets, the move priced by options before the next release, the last 12 quarters, peers, and the one-page note). The bot's score ranks the release's predicted 2-day reaction against every release since 2015; out of sample, releases scored 8-10 were followed by +0.55% on average over two days, releases scored 0-2 by -0.89%.
+
+A GitHub Action ([`.github/workflows/site.yml`](.github/workflows/site.yml)) refreshes the data every weekday (`demo/update_panel.py`, `site_market.py`, `site_notes.py`, `site_build.py`) and publishes it with GitHub Pages.
+
 ## Put the app online for free
 
 1. On [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, click *Create app*, pick this repository, branch `main`, file `app.py`.
