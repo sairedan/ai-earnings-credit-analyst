@@ -12,7 +12,7 @@ Record the screen with the Streamlit app open (`streamlit run app.py`) and `resu
 - Point at *Rejected by verification* (or the audit number): "anything the model can't source is thrown out. On ten releases from this quarter: 82 items, zero invented quotes, 23 of 25 figures match XBRL, and the two flags on GE are real: the release quotes continuing operations, XBRL the total." Open `docs/in_session/note_GE_20261020.html` to show the red flags.
 
 **0:55–1:40 · The proof.** Show `results/event_study.png`, then the out-of-sample table.
-- "Across 3,800 releases from 80 large caps since 2015: guidance changes move the stock by about as much as the earnings surprise, and it happens on days 0 and 1."
+- "Across 56,000 releases from 1,500 US companies since 2015, delisted ones included: guidance changes move the stock by about as much as the earnings surprise, and it happens on days 0 and 1."
 - "Out of sample, with yearly refits, the text signals add to the earnings surprise (Clark-West p < 0.001)."
 - "After day 1 there is nothing to trade: the long-short loses money after costs. The market prices it in two sessions."
 

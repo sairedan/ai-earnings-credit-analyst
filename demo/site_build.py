@@ -11,6 +11,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).parent))
+from site_common import site_universe  # noqa: E402
+
 from earnings_agent.cli import _load
 from earnings_agent.score import BotScorer, validate
 
@@ -50,8 +53,13 @@ def ret(s: pd.Series, days: int):
     return None if past.empty else s.iloc[-1] / past.iloc[-1] - 1
 
 
+U = site_universe(ev)
+UNIV = dict(zip(U.ticker, U.universe))
 companies, peers_by_bench = [], {}
-for f in sorted(RAW.glob("[A-Z]*.json")):
+for t in U.ticker:
+    f = RAW / f"{t}.json"
+    if not f.exists():
+        continue
     m = json.loads(f.read_text())
     t, bench = m["ticker"], m["benchmark"]
     e = ev[ev["ticker"] == t].sort_values("filed")
@@ -104,6 +112,7 @@ for f in sorted(RAW.glob("[A-Z]*.json")):
     peers_by_bench.setdefault(bench, []).append(t)
     companies.append({
         "ticker": t, "company": m["company"], "sector": m["sector"], "benchmark": bench, "spot": spot,
+        "universe": UNIV.get(t), "_cap": (spot or 0) * 0,
         "chg_1d": ret(s, 1), "perf_1m": ret(s, 30), "perf_1y": ret(s, 365),
         "bot10": bot["score10"], "analyst10": a.get("score10"), "n_analysts": a.get("n"),
         "target_mean": tgt, "upside": (tgt / spot - 1) if tgt and spot else None,
@@ -114,10 +123,21 @@ for f in sorted(RAW.glob("[A-Z]*.json")):
         "spark": px[t].dropna().tail(120).iloc[::4].round(2).tolist() if t in px else [],
     })
 
+# Peers: same SIC industry first, then the same sector ETF, at most 12.
+by_sector = {}
 for c in companies:
-    c["peers"] = [p for p in peers_by_bench[c["benchmark"]] if p != c["ticker"]]
+    by_sector.setdefault(c["sector"], []).append(c["ticker"])
+for c in companies:
+    c.pop("_cap", None)
+    same = [p for p in by_sector[c["sector"]] if p != c["ticker"]]
+    rest = [p for p in peers_by_bench[c["benchmark"]] if p != c["ticker"] and p not in same]
+    c["peers"] = (same + rest)[:12]
 
 index = {"generated": f"{pd.Timestamp.today():%Y-%m-%d}", "events": len(ev), "firms": ev["ticker"].nunique(),
+         "since": f"{pd.to_datetime(ev['filed'], utc=True).min():%Y}",
          "validation": val.to_dict("records"), "companies": companies}
+size_csv = Path("docs/size/size_study.csv")
+if size_csv.exists():
+    index["size_study"] = pd.read_csv(size_csv).to_dict("records")
 (OUT / "data" / "index.json").write_text(json.dumps(clean(index), separators=(",", ":"), default=str))
 print(len(companies), "companies;", val.to_string())

@@ -23,7 +23,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <h1>Les résultats de 80 grandes entreprises, lus et notés sur 10</h1>
+        <h1 id="h-title">Les résultats des entreprises américaines, lus et notés sur 10</h1>
         <p class="lede">Le bot lit chaque communiqué déposé à la SEC, vérifie les chiffres dans XBRL et note la publication. Les meilleures notes ont été suivies d'une hausse moyenne de <b id="h-top">…</b> sur deux jours, les pires d'une baisse de <b id="h-bot">…</b>, hors échantillon.</p>
         <div class="kpis" id="kpis"></div>
       </div>
@@ -43,7 +43,8 @@
   <section class="wrap" id="classement">
     <div class="row-head">
       <h2>Classement</h2>
-      <select id="sector" aria-label="Filtrer par secteur"></select>
+      <div class="filters"><select id="univ" aria-label="Filtrer par taille"><option value="">Toutes tailles</option><option>S&amp;P 500</option><option value="Mid cap">Moyennes capitalisations</option></select>
+      <select id="sector" aria-label="Filtrer par secteur"></select></div>
     </div>
     <div class="scroll"><table class="rank" id="rank">
       <thead><tr>
@@ -53,6 +54,14 @@
       </tr></thead>
       <tbody></tbody>
     </table></div>
+    <button id="more" class="more" hidden>Afficher plus</button>
+  </section>
+
+  <section class="wrap" id="taille">
+    <h2>Grandes ou moyennes capitalisations : le marché est-il plus lent ?</h2>
+    <p class="sub">Même test hors échantillon sur chaque univers. IC = corrélation de rang entre la prévision et le rendement, par trimestre. Long-short : meilleur tiers moins pire tiers, net de 10 pb par jambe.</p>
+    <div class="scroll"><table id="size"><thead><tr><th>Univers</th><th>Publications</th><th>Réaction J0–J+1 : IC</th><th>Dérive J+2–J+20 : IC</th><th>Dérive : long-short net / trimestre</th></tr></thead><tbody></tbody></table></div>
+    <p class="sub" id="size-note"></p>
   </section>
 
   <section class="wrap method" id="methode">
@@ -60,7 +69,7 @@
     <div class="steps">
       <div><b>1. Lire</b><p>Le communiqué de résultats (8-K, pièce 99) est téléchargé dès son dépôt. Le jour 0 vient de l'horodatage EDGAR : après 16 h à New York, c'est la séance suivante.</p></div>
       <div><b>2. Mesurer</b><p>Surprise de BPA (SUE, par rapport aux trimestres passés), ton du texte (dictionnaire Loughran-McDonald), changement de guidance, ratios de crédit tirés de XBRL.</p></div>
-      <div><b>3. Noter</b><p>Un modèle prédit la réaction du cours sur 2 jours. La prédiction est classée face à 3 888 publications depuis 2015 : 10 = parmi les meilleures, 5 = ordinaire, 0 = parmi les pires.</p></div>
+      <div><b>3. Noter</b><p>Un modèle prédit la réaction du cours sur 2 jours. La prédiction est classée face à <span id="m-events">toutes les</span> publications depuis 2015 : 10 = parmi les meilleures, 5 = ordinaire, 0 = parmi les pires.</p></div>
       <div><b>4. Vérifier</b><p>Test hors échantillon réentraîné chaque année, t de Newey-West, permutation, Clark-West. Aucune dérive exploitable après le jour 1 : la note décrit la publication, ce n'est pas un signal d'achat.</p></div>
     </div>
     <p class="sub">Sources gratuites : SEC EDGAR et XBRL, cours et avis d'analystes Yahoo Finance. Outil de recherche, pas un conseil en investissement. <a href="https://github.com/sairedan/ai-earnings-credit-analyst">Code sur GitHub</a>.</p>

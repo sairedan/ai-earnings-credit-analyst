@@ -3,17 +3,27 @@
 Rebuilds only the last ~100 days (fast), then recomputes the tone-vs-own-history columns on
 the full panel so they still use only earlier releases.
 """
+import sys
+from pathlib import Path
+
 import pandas as pd
 
-from earnings_agent.cli import SP100_SAMPLE
 from earnings_agent.dataset import add_changes, build_events
+
+sys.path.insert(0, str(Path(__file__).parent))
+from site_common import site_universe  # noqa: E402
 
 PATH = "data/events.csv"
 old = pd.read_csv(PATH)
 start = (pd.Timestamp.today() - pd.Timedelta(days=100)).strftime("%Y-%m-%d")
 end = pd.Timestamp.today().strftime("%Y-%m-%d")
-tickers = sorted(old.ticker.unique()) or SP100_SAMPLE
-new = build_events([{"ticker": t} for t in tickers], start, end)
+# Companies still publishing (departed firms have no new releases): the website's universe,
+# plus any S&P 500 or mid-cap member that has been quiet for a while.
+u = pd.concat([site_universe(old)[["ticker", "cik"]],
+               pd.read_csv("universe/sp500.csv").query("end != end")[["ticker", "cik"]],
+               pd.read_csv("universe/midcaps.csv")[["ticker", "cik"]]]).drop_duplicates("ticker")
+new = build_events(u.to_dict("records"), start, end)
+new["universe"] = new["ticker"].map(lambda t: old.loc[old.ticker == t, "universe"].iloc[0] if (old.ticker == t).any() else "midcap")
 ev = pd.concat([old, new]).drop_duplicates("accession", keep="last")
 ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
 ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))

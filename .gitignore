@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 results/
 .pytest_cache/
+data/
+site/data/
+site/notes/
+site_data/

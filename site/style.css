@@ -126,3 +126,6 @@ ul.acts span{color:var(--mut)}
 .foot{color:var(--mut);font-size:13px;padding-top:30px;padding-bottom:40px}
 .empty{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.more{display:block;margin:14px auto 0;font-size:16px;min-height:44px;padding:8px 22px;border-radius:10px;border:2px solid var(--em);background:transparent;color:var(--ink);cursor:pointer}
+.more:hover{background:var(--em);color:#fff}

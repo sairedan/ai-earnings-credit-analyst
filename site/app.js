@@ -24,7 +24,7 @@ const tip = $('tip');
 const showTip = (ev, html) => { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; };
 const hideTip = () => { tip.hidden = true; };
 
-let IDX = null, cur = null, range = 252, noteMode = 'ia', sortK = 'bot10', sortDir = -1, show = {bench: true, spy: true};
+let IDX = null, cur = null, shown = 100, range = 252, noteMode = 'ia', sortK = 'bot10', sortDir = -1, show = {bench: true, spy: true};
 const cache = {};
 const store = (() => { try { return localStorage; } catch { return null; } })();
 
@@ -58,9 +58,11 @@ function drawHome() {
   $('h-top').textContent = pp(v[v.length - 1].mean_reaction_pct, 2);
   $('h-bot').textContent = pp(v[0].mean_reaction_pct, 2).replace('-', '−');
   const up = c.filter((x) => x.next_date && daysTo(x.next_date) >= 0 && daysTo(x.next_date) <= 45).length;
+  $('h-title').textContent = `Les résultats de ${n0.format(c.length)} entreprises américaines, lus et notés sur 10`;
+  $('m-events').textContent = n0.format(IDX.events);
   $('kpis').innerHTML = [
-    [n0.format(IDX.events), 'publications analysées depuis 2015'],
-    [IDX.firms, 'grandes entreprises américaines'],
+    [n0.format(IDX.events), `publications analysées depuis ${IDX.since || 2015}`],
+    [n0.format(IDX.firms), 'entreprises étudiées, y compris celles sorties du S&P 500'],
     [up, 'résultats dans les 45 prochains jours'],
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
   drawValidation();
@@ -72,6 +74,21 @@ function drawHome() {
   const sectors = [...new Set(c.map((x) => x.sector))].sort();
   $('sector').innerHTML = '<option value="">Tous les secteurs</option>' + sectors.map((s) => `<option>${esc(s)}</option>`).join('');
   drawRank();
+  drawSize();
+}
+function drawSize() {
+  const s = IDX.size_study || [];
+  if (!s.length) { $('taille').hidden = true; return; }
+  const get = (u, w, m) => s.find((r) => r.universe === u && r.window.startsWith(w) && r.model === m) || {};
+  const U = [...new Set(s.map((r) => r.universe))];
+  const UL = {'S&P 500 (members since 2015)': 'S&P 500 (membres depuis 2015)', 'US mid caps ($2-12 bn)': 'Moyennes capitalisations (2 à 12 Md$)'};
+  $('size').tBodies[0].innerHTML = U.map((u) => {
+    const r = get(u, 'Days 0', 'SUE + text (dictionary)'), d = get(u, 'Days +2', 'SUE only (baseline)');
+    return `<tr><td>${esc(UL[u] || u)}</td><td>${n0.format(r.events || 0)}</td><td>${n2.format(r.mean_ic ?? 0)} <span class="sub">(t ${n1.format(r.ic_t_nw ?? 0)})</span></td>
+      <td>${n2.format(d.mean_ic ?? 0)} <span class="sub">(t ${n1.format(d.ic_t_nw ?? 0)})</span></td>
+      <td class="${sig(d.ls_net_bps_per_q)}">${n0.format(d.ls_net_bps_per_q ?? 0)} pb <span class="sub">(t ${n1.format(d.ls_t_nw ?? 0)})</span></td></tr>`;
+  }).join('');
+  $('size-note').textContent = "Le texte et la surprise expliquent la réaction des deux premiers jours, plus fortement chez les moyennes capitalisations. Ensuite, aucune stratégie n'est rentable après coûts, dans aucun des deux univers : la dérive post-résultats décrite dans la littérature a disparu sur cet échantillon. Limite : la liste des moyennes capitalisations est celle d'aujourd'hui (biais de survie).";
 }
 function drawValidation() {
   const el = $('valchart'), v = IDX.validation;
@@ -101,14 +118,16 @@ function spark(vals) {
   return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${vals[vals.length - 1] >= vals[0] ? '#00a86b' : '#c0143c'}" stroke-width="1.6"/></svg>`;
 }
 function drawRank() {
-  const sec = $('sector').value;
-  const list = IDX.companies.filter((c) => !sec || c.sector === sec).sort((a, b) => {
+  const sec = $('sector').value, uv = $('univ').value;
+  const list = IDX.companies.filter((c) => (!sec || c.sector === sec) && (!uv || c.universe === uv)).sort((a, b) => {
     const x = a[sortK], y = b[sortK];
     if (x == null) return 1; if (y == null) return -1;
     return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
   });
   document.querySelectorAll('#rank th').forEach((th) => th.setAttribute('aria-sort', th.dataset.k === sortK ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'));
-  $('rank').tBodies[0].innerHTML = list.map((c) => `<tr data-t="${esc(c.ticker)}" tabindex="0">
+  $('more').hidden = list.length <= shown;
+  $('more').textContent = `Afficher plus (${n0.format(list.length - shown)} restantes)`;
+  $('rank').tBodies[0].innerHTML = list.slice(0, shown).map((c) => `<tr data-t="${esc(c.ticker)}" tabindex="0">
     <td><b>${esc(c.ticker)}</b>${c.ai_note ? '<span class="tag">IA</span>' : ''}<small>${esc(c.company)}</small></td>
     <td class="hide-s">${spark(c.spark)}</td>
     <td class="${sig(c.perf_1y)}">${pct(c.perf_1y, 0)}</td>
@@ -119,9 +138,11 @@ function drawRank() {
 }
 document.querySelectorAll('#rank th:not(.nosort)').forEach((th) => th.addEventListener('click', () => {
   if (sortK === th.dataset.k) sortDir = -sortDir; else { sortK = th.dataset.k; sortDir = ['ticker', 'next_date'].includes(sortK) ? 1 : -1; }
-  drawRank();
+  shown = 100; drawRank();
 }));
-$('sector').addEventListener('change', drawRank);
+$('sector').addEventListener('change', () => { shown = 100; drawRank(); });
+$('univ').addEventListener('change', () => { shown = 100; drawRank(); });
+$('more').addEventListener('click', () => { shown += 200; drawRank(); });
 $('rank').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-t]'); if (tr) location.hash = tr.dataset.t; });
 $('rank').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-t]'); if (tr && e.key === 'Enter') location.hash = tr.dataset.t; });
 
@@ -345,7 +366,7 @@ function drawHistory(d) {
 function drawPeers(d) {
   const c = IDX.companies.find((x) => x.ticker === d.ticker) || {peers: []};
   const peers = [d.ticker, ...(c.peers || [])].map((t) => IDX.companies.find((x) => x.ticker === t)).filter(Boolean);
-  $('peers').innerHTML = `<h2>Comparaison avec le secteur</h2><p class="sub">Entreprises du même ETF sectoriel (${esc(d.benchmark)})</p>
+  $('peers').innerHTML = `<h2>Comparaison avec le secteur</h2><p class="sub">Même industrie d'abord, puis même secteur (ETF ${esc(d.benchmark)})</p>
     <div class="scroll"><table class="rank"><thead><tr><th>Action</th><th>1 an</th><th>Bot</th><th>Analystes</th><th>Résultats</th></tr></thead><tbody>
     ${peers.map((p) => `<tr data-t="${esc(p.ticker)}" style="${p.ticker === d.ticker ? 'background:var(--soft)' : ''}"><td><b>${esc(p.ticker)}</b><small>${esc(p.company)}</small></td>
       <td class="${sig(p.perf_1y)}">${pct(p.perf_1y, 0)}</td><td>${pill(p.bot10)}</td><td>${pill(p.analyst10)}</td><td>${p.next_date ? dfr(p.next_date) : '–'}</td></tr>`).join('')}

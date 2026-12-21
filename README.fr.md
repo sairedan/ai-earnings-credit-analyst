@@ -19,11 +19,12 @@
 - **Prompt figé** : son empreinte est enregistrée avec chaque extraction.
 - **15 tests automatiques** : le pipeline retrouve un effet planté dans des données synthétiques, ne trouve rien dans un monde nul, n'apprend jamais sur le futur et rejette les citations et chiffres inventés.
 
-## Résultats (dictionnaire + crédit, LLM pas encore lancé)
-3 805 communiqués de 80 grandes entreprises américaines, 2015 à septembre 2026, rendements nets de l'ETF sectoriel, 43 trimestres hors échantillon.
-- **Le marché réagit tout de suite à la guidance** : une révision détectée dans le texte pèse 40 pb par écart-type sur la réaction J0–J+1 (t = 4,7), autant que la surprise de BPA (36 pb, t = 3,2). Hors échantillon, le texte ajoute à la SUE (Clark-West p < 0,001).
-- **Aucune dérive exploitable** : de J+2 à J+20, rien ne prédit le rendement hors échantillon et le long-short perd 26 pb par trimestre après coûts.
-- **Les ratios de crédit n'ajoutent rien** sur ces grandes entreprises solides.
+## Résultats (dictionnaire + crédit, sans LLM)
+56 153 communiqués de 1 530 entreprises américaines, 2015 à décembre 2026 : tous les membres du S&P 500 depuis 2015 (y compris 257 sortis de l'indice depuis) et 956 moyennes capitalisations (2 à 12 Md$). Rendements nets de l'ETF sectoriel, test hors échantillon réentraîné chaque année.
+- **Le texte compte au-delà de la surprise**, encore plus chez les moyennes capitalisations : IC de la réaction J0–J+1 de 0,10 (S&P 500) et 0,13 (moyennes capitalisations), Clark-West p < 0,001 dans les deux cas.
+- **La dérive post-résultats a disparu** : de J+2 à J+20, aucun long-short n'est rentable après coûts (+18 pb par trimestre, t = 0,8, dans le S&P 500 ; −36 pb chez les moyennes capitalisations).
+- **La note du bot sur 10** trie bien les publications hors échantillon : notes 8 à 10, +1,28 % en moyenne sur deux jours (59 % de hausses) ; notes 0 à 2, −1,23 % (45 % de hausses).
+- Limites : pas de cours Yahoo pour beaucoup d'entreprises disparues, et liste actuelle des moyennes capitalisations (biais de survie).
 
 ## Contrôle de l'extraction IA (10 communiqués d'oct.–nov. 2026)
 Pour que le projet ne coûte rien, l'extraction a été faite par Claude (Opus 5.5) dans une session de chat, avec le même schéma et le même prompt figés, puis passée dans le même code de vérification et de note. Le chemin API (`extract.py`) reste identique.
