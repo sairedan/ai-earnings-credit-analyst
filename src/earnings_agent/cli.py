@@ -47,7 +47,7 @@ def cmd_build(a) -> None:
 def _load(path: str) -> pd.DataFrame:
     ev = pd.read_csv(path)
     ev["filed"] = pd.to_datetime(ev["filed"], utc=True).dt.tz_convert("America/New_York")
-    ev["day0"] = pd.to_datetime(ev["day0"])
+    ev["day0"] = pd.to_datetime(ev["day0"], format="mixed").dt.normalize()
     return ev
 
 
