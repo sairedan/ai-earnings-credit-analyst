@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyste IA des résultats</title>
+<meta name="claude:search" content="Site d'analyse des résultats trimestriels de 80 grandes entreprises américaines. Pour chaque action : cours comparé à son secteur et au S&P 500, derniers résultats, note sur 10 du bot et note des analystes, volatilité attendue avant les prochains résultats, note d'analyste d'une page. Ressemble à un terminal de recherche actions ou à une page boursière.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="top">
+  <a href="#accueil" class="brand"><span class="logo" aria-hidden="true"></span>Analyste IA</a>
+  <div class="search">
+    <input type="search" id="q" placeholder="Rechercher une action (AAPL, Nike…)" aria-label="Rechercher une action" autocomplete="off">
+    <ul id="sugg" role="listbox" hidden></ul>
+  </div>
+  <div class="links"><a href="#accueil">Marché</a><a href="#calendrier">Calendrier</a><a href="#methode">Méthode</a></div>
+</nav>
+
+<main id="home">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Les résultats de 80 grandes entreprises, lus et notés sur 10</h1>
+        <p class="lede">Le bot lit chaque communiqué déposé à la SEC, vérifie les chiffres dans XBRL et note la publication. Les meilleures notes ont été suivies d'une hausse moyenne de <b id="h-top">…</b> sur deux jours, les pires d'une baisse de <b id="h-bot">…</b>, hors échantillon.</p>
+        <div class="kpis" id="kpis"></div>
+      </div>
+      <figure class="card val">
+        <figcaption>Réaction moyenne du cours sur 2 jours (net du secteur), selon la note du bot. Test hors échantillon, réentraîné chaque année.</figcaption>
+        <div id="valchart" class="chart"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap" id="calendrier">
+    <h2>Prochains résultats</h2>
+    <p class="sub">Dates annoncées ou estimées par Yahoo Finance ; mouvement attendu calculé à partir des options quand elles existent.</p>
+    <div class="cal scroll" id="cal"></div>
+  </section>
+
+  <section class="wrap" id="classement">
+    <div class="row-head">
+      <h2>Classement</h2>
+      <select id="sector" aria-label="Filtrer par secteur"></select>
+    </div>
+    <div class="scroll"><table class="rank" id="rank">
+      <thead><tr>
+        <th data-k="ticker">Action</th><th data-k="spark" class="nosort hide-s">6 mois</th>
+        <th data-k="perf_1y">1 an</th><th data-k="bot10">Note bot</th><th data-k="analyst10">Analystes</th>
+        <th data-k="upside" class="hide-s">Objectif</th><th data-k="next_date">Résultats</th><th data-k="implied_pct" class="hide-s">Mouv. attendu</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="wrap method" id="methode">
+    <h2>Comment la note est construite</h2>
+    <div class="steps">
+      <div><b>1. Lire</b><p>Le communiqué de résultats (8-K, pièce 99) est téléchargé dès son dépôt. Le jour 0 vient de l'horodatage EDGAR : après 16 h à New York, c'est la séance suivante.</p></div>
+      <div><b>2. Mesurer</b><p>Surprise de BPA (SUE, par rapport aux trimestres passés), ton du texte (dictionnaire Loughran-McDonald), changement de guidance, ratios de crédit tirés de XBRL.</p></div>
+      <div><b>3. Noter</b><p>Un modèle prédit la réaction du cours sur 2 jours. La prédiction est classée face à 3 888 publications depuis 2015 : 10 = parmi les meilleures, 5 = ordinaire, 0 = parmi les pires.</p></div>
+      <div><b>4. Vérifier</b><p>Test hors échantillon réentraîné chaque année, t de Newey-West, permutation, Clark-West. Aucune dérive exploitable après le jour 1 : la note décrit la publication, ce n'est pas un signal d'achat.</p></div>
+    </div>
+    <p class="sub">Sources gratuites : SEC EDGAR et XBRL, cours et avis d'analystes Yahoo Finance. Outil de recherche, pas un conseil en investissement. <a href="https://github.com/sairedan/ai-earnings-credit-analyst">Code sur GitHub</a>.</p>
+  </section>
+</main>
+
+<main id="stock" hidden>
+  <section class="band">
+    <div class="wrap band-grid">
+      <div>
+        <p class="crumbs"><a href="#accueil">Marché</a> · <span id="s-sector"></span></p>
+        <h1 id="s-title"></h1>
+        <p class="price"><span id="s-price"></span> <span id="s-chg"></span></p>
+      </div>
+      <div class="chips" id="s-chips"></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="card">
+      <div class="row-head">
+        <h2 id="c-title">Cours</h2>
+        <div class="seg" id="range" role="group" aria-label="Période">
+          <button data-r="21">1M</button><button data-r="63">3M</button><button data-r="126">6M</button><button data-r="252" aria-pressed="true">1A</button><button data-r="9999">2A</button>
+        </div>
+      </div>
+      <div class="legend" id="c-legend"></div>
+      <div id="pchart" class="chart tall"></div>
+      <p class="sub">Points verts et rouges : publications de résultats et réaction sur 2 jours, nette du secteur. Survolez pour le détail.</p>
+    </div>
+  </section>
+
+  <section class="wrap grid3">
+    <div class="card" id="botcard"></div>
+    <div class="card" id="anacard"></div>
+    <div class="card" id="nextcard"></div>
+  </section>
+
+  <section class="wrap grid2">
+    <div class="card" id="latest"></div>
+    <div class="card" id="fund"></div>
+  </section>
+
+  <section class="wrap">
+    <div class="card" id="history"></div>
+  </section>
+
+  <section class="wrap grid2 notegrid">
+    <div class="card" id="peers"></div>
+    <div class="card notecard">
+      <div class="row-head"><h2>Note d'analyste</h2>
+        <div class="seg" id="notemode" role="group" aria-label="Version de la note"><button data-m="ia">Lue par l'IA</button><button data-m="free">Gratuite (XBRL)</button></div>
+      </div>
+      <iframe id="note" title="Note d'analyste d'une page"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">Données au <span id="gen"></span>. SEC EDGAR, XBRL, Yahoo Finance. Projet de recherche, pas un conseil en investissement.</footer>
+<div id="tip" class="tip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
