@@ -22,6 +22,12 @@ end = pd.Timestamp.today().strftime("%Y-%m-%d")
 u = pd.concat([site_universe(old)[["ticker", "cik"]],
                pd.read_csv("universe/sp500.csv").query("end != end")[["ticker", "cik"]],
                pd.read_csv("universe/midcaps.csv")[["ticker", "cik"]]]).drop_duplicates("ticker")
+# Only firms that matter today: those due to report (last release over 70 days ago, or none)
+# and those that reported in the last 30 days (their returns are still filling in).
+last = pd.to_datetime(old["filed"], utc=True).groupby(old["ticker"]).max()
+age = (pd.Timestamp.now(tz="UTC") - u["ticker"].map(last)).dt.days
+u = u[age.isna() | (age > 70) | (age <= 30)]
+print(len(u), "companies to rebuild")
 new = build_events(u.to_dict("records"), start, end)
 new["universe"] = new["ticker"].map(lambda t: old.loc[old.ticker == t, "universe"].iloc[0] if (old.ticker == t).any() else "midcap")
 ev = pd.concat([old, new]).drop_duplicates("accession", keep="last")
