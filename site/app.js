@@ -219,8 +219,8 @@ function drawBot(d) {
     <div class="gauge"><i style="left:${(s ?? 5) * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
     <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport au secteur.</p>
     <h3>Ce qui fait la note</h3>
-    <div class="bars">${b.subscores.map((x) => `<div><span>${esc(trLabel(x.label))}</span><s><u style="width:${(x.score10 ?? 0) * 10}%;background:${scoreColor(x.score10)}"></u></s><em>${x.score10 == null ? '<span class="empty" title="Donnée pas disponible (10-Q pas encore déposé ou ratio non calculable)">–</span>' : n1.format(x.score10)}</em></div>`).join('')}</div>
-    <p class="sub">Chaque barre classe l'ingrédient face à toutes les publications depuis 2015 (10 = meilleur).</p>`;
+    <div class="bars">${b.subscores.filter((x) => x.feature !== 'cr_leverage').map((x) => `<div><span>${esc(trLabel(x.label))}</span><s><u style="width:${(x.score10 ?? 0) * 10}%;background:${scoreColor(x.score10)}"></u></s><em>${x.score10 == null ? '<span class="empty" title="Donnée pas disponible (10-Q pas encore déposé ou ratio non calculable)">–</span>' : n1.format(x.score10)}</em></div>`).join('')}</div>
+    <p class="sub">Chaque barre classe l'ingrédient face à toutes les publications depuis 2015 (10 = meilleur). Poids dans la note : guidance 46 %, surprise 35 %, incertitude 11 %, ton 9 %. Le bilan n'entre pas dans la note : il n'expliquait pas la réaction du cours.</p>`;
 }
 const LABELS = {'Earnings surprise (SUE)': 'Surprise de bénéfice (SUE)', 'Guidance': 'Guidance', 'Tone of the release': 'Ton du communiqué',
   "Tone vs the firm's own history": 'Ton vs son historique', 'Uncertainty vs own history': 'Incertitude (moins = mieux)', 'Balance sheet (debt / EBITDA)': 'Bilan (dette / EBITDA)'};
