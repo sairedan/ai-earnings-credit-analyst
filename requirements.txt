@@ -4,6 +4,7 @@ scipy>=1.10
 statsmodels>=0.14
 requests>=2.31
 beautifulsoup4>=4.12
+lxml>=5.0
 yfinance>=0.2.40
 pysentiment2>=0.1.1
 matplotlib>=3.7

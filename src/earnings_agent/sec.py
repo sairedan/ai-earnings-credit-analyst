@@ -85,10 +85,20 @@ def earnings_8k_filings(cik: int) -> pd.DataFrame:
 
 
 def _html_to_text(raw: bytes) -> str:
-    soup = BeautifulSoup(raw, "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-    return re.sub(r"\s+", " ", soup.get_text(" ")).strip()
+    """Visible text of an HTML filing. lxml is ~50x faster than BeautifulSoup's pure-Python
+    parser on large SEC exhibits; BeautifulSoup stays as the fallback for malformed files."""
+    try:
+        import lxml.html
+        root = lxml.html.document_fromstring(raw)
+        for bad in root.xpath("//script|//style"):
+            bad.drop_tree()
+        text = " ".join(root.itertext())
+    except Exception:
+        soup = BeautifulSoup(raw, "html.parser")
+        for tag in soup(["script", "style"]):
+            tag.decompose()
+        text = soup.get_text(" ")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def pick_exhibit(items: list[dict], primary: str) -> str:

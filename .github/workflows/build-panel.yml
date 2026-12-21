@@ -1,0 +1,81 @@
+name: Build the event panel for a universe
+
+on:
+  workflow_dispatch:
+    inputs:
+      universe:
+        description: "Universe CSV (ticker, cik, start, end)"
+        default: "universe/sp500.csv"
+      start:
+        default: "2015-01-01"
+
+permissions:
+  contents: write
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    env:
+      EA_SEC_USER_AGENT: ${{ vars.EA_SEC_USER_AGENT || 'EarningsAgentResearch research@example.org' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build this shard
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          u = pd.read_csv("${{ inputs.universe }}")
+          u.iloc[${{ matrix.part }}::10].to_csv("shard.csv", index=False)
+          print(len(u), "members,", len(u.iloc[${{ matrix.part }}::10]), "in this shard")
+          PY
+          python -m earnings_agent.cli build --universe shard.csv --start ${{ inputs.start }} --end $(date -u +%F) --out shard_${{ matrix.part }}.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.part }}
+          path: shard_${{ matrix.part }}.csv
+
+  merge:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+      - name: Merge shards
+        run: |
+          python - <<'PY'
+          import glob, pandas as pd
+          from earnings_agent.dataset import add_changes
+          ev = pd.concat([pd.read_csv(f) for f in sorted(glob.glob("shard_*.csv"))], ignore_index=True)
+          ev = ev.drop_duplicates("accession")
+          ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
+          ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))
+          ev["day0"] = pd.to_datetime(ev["day0"], format="mixed").dt.strftime("%Y-%m-%d")
+          name = "${{ inputs.universe }}".split("/")[-1].replace(".csv", "")
+          ev.to_csv(f"data/events_{name}.csv", index=False)
+          print(len(ev), "events,", ev.ticker.nunique(), "firms,", ev.car_reaction.notna().sum(), "with returns")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/events_*.csv
+          git diff --cached --quiet || git commit -m "Event panel for ${{ inputs.universe }}"
+          git pull --rebase && git push
