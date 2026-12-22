@@ -45,6 +45,28 @@ def guidance_rule(text: str) -> int:
     return 0
 
 
+def _sentence(text: str, start: int, end: int) -> str:
+    a = max(text.rfind(". ", 0, start), text.rfind("•", 0, start), start - 300)
+    b = text.find(". ", end)
+    b = len(text) if b < 0 else min(b + 1, end + 300)
+    return " ".join(text[a + 1:b].split()).strip(" .•") + "."
+
+
+def guidance_evidence(text: str) -> list[dict]:
+    """Every sentence the guidance rule looked at, with how it was read, so a reader can check
+    the label against the source. kind: raise, lower, withdraw, or ignored (a comparison)."""
+    out, seen = [], set()
+    for kind, pats in (("withdraw", [_WITHDRAW]), ("lower", [_LOWER, _LOWER2]), ("raise", [_RAISE, _RAISE2])):
+        for p in pats:
+            for m in p.finditer(text):
+                k = "ignored" if kind != "withdraw" and _REFERENCE.search(m.group(0)) else kind
+                sent = _sentence(text, m.start(), m.end())
+                if sent not in seen:
+                    seen.add(sent)
+                    out.append({"kind": k, "sentence": sent[:400]})
+    return out[:8]
+
+
 def strip_safe_harbor(text: str) -> str:
     """Drop the forward-looking-statements boilerplate: legally required, near-identical every
     quarter and full of negative words. Only a mention in the last 40% of the text is taken as

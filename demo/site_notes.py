@@ -26,8 +26,11 @@ from site_common import site_universe  # noqa: E402
 U = site_universe(pd.read_csv("data/events.csv", usecols=["ticker", "cik", "accession", "filed"]))
 ACC = dict(zip(U.ticker, U.accession))
 old = {r["ticker"]: r for r in json.loads(OUT.read_text())} if OUT.exists() else {}
-# A note is rewritten only when the company has published a new release since the last run.
-T = [t for t in U.ticker if old.get(t, {}).get("accession") != ACC[t] or not (SITE / "notes" / f"{t}.html").exists()]
+# A note is rewritten when the company has published a new release since the last run, or when
+# the reading rules changed (RULE_VERSION), so every page shows the current reading.
+RULE_VERSION = 2
+T = [t for t in U.ticker if old.get(t, {}).get("accession") != ACC[t] or old.get(t, {}).get("rule_version") != RULE_VERSION
+     or not (SITE / "notes" / f"{t}.html").exists()]
 print(len(U), "companies,", len(T), "notes to write")
 
 
@@ -38,7 +41,8 @@ def one(t):
         (SITE / "notes" / f"{t}.html").write_text(note.render(r))
         return dict(ticker=t, accession=ACC[t], company=r.company, release=f"{r.filed:%Y-%m-%d}", figures=r.xbrl_figures,
                     credit={k: (str(v) if hasattr(v, "isoformat") else v) for k, v in cm.as_dict().items()} if cm else None,
-                    credit_alerts=cm.alerts if cm else [], ai=t in AI)
+                    credit_alerts=cm.alerts if cm else [], ai=t in AI,
+                    guidance=r.guidance_rule, guidance_evidence=r.guidance_evidence, rule_version=RULE_VERSION)
     except Exception as e:  # keep yesterday's note rather than drop the company
         print(t, "ERR", e, file=sys.stderr)
         return old.get(t)

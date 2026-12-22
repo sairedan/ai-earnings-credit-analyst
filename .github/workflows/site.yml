@@ -65,6 +65,8 @@ jobs:
         run: python demo/site_notes.py site site_data/notes.json
       - name: Website data
         run: python demo/site_build.py site_data/raw site_data/notes.json site
+      - name: Quality control of every page
+        run: python demo/audit.py site site_data/notes.json site_data
       - name: Save the state
         if: github.event_name != 'push'
         run: |

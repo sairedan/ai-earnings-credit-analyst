@@ -137,7 +137,7 @@ function drawRank() {
     <td><b>${esc(c.ticker)}</b>${c.ai_note ? '<span class="tag">IA</span>' : ''}${c.kind === 'world' ? '<span class="tag cs" title="Note surprise vs consensus">C</span>' : ''}<small>${esc(c.company)}</small></td>
     <td class="hide-s">${spark(c.spark)}</td>
     <td class="${sig(c.perf_1y)}">${pct(c.perf_1y, 0)}</td>
-    <td>${pill(c.bot10)}</td><td>${pill(c.analyst10)}</td>
+    <td>${(AUDIT[c.ticker] || []).some((f) => f.level === 'block') ? '<span class="empty" title="En vérification">…</span>' : pill(c.bot10)}</td><td>${pill(c.analyst10)}</td>
     <td class="hide-s ${sig(c.upside)}">${pct(c.upside, 0)}</td>
     <td>${c.next_date ? dfr(c.next_date) : '–'}</td>
     <td class="hide-s">${c.implied_pct != null ? '± ' + n1.format(c.implied_pct) + ' %' : '–'}</td></tr>`).join('');
@@ -177,7 +177,7 @@ function drawStock(d) {
   const nx = d.next || {}, imp = nx.implied;
   const days = nx.date ? daysTo(nx.date) : null;
   $('s-chips').innerHTML = `
-    <div class="chip"><b style="color:${scoreColor(d.latest.bot.score10)}">${d.latest.bot.score10 == null ? '–' : n1.format(d.latest.bot.score10)}<small style="font-size:15px;color:#55635c">/10</small></b><span>note du bot</span></div>
+    <div class="chip"><b style="color:${scoreColor(d.latest.bot.score10)}">${d.latest.bot.score10 == null || (AUDIT[d.ticker] || []).some((f) => f.level === 'block') ? '–' : n1.format(d.latest.bot.score10)}<small style="font-size:15px;color:#55635c">/10</small></b><span>note du bot</span></div>
     <div class="chip"><b style="color:${scoreColor(d.analysts.score10)}">${d.analysts.score10 == null ? '–' : n1.format(d.analysts.score10)}<small style="font-size:15px;color:#55635c">/10</small></b><span>${d.analysts.n ? d.analysts.n + ' analystes' : 'analystes'}</span></div>
     <div class="chip pk"><b>${nx.date ? (days >= 0 ? 'J−' + days : dfr(nx.date)) : '–'}</b><span>${nx.date ? 'résultats le ' + dfr(nx.date) : 'prochains résultats'}${imp?.earnings_only_pct != null ? ' · ± ' + n1.format(imp.earnings_only_pct) + ' %' : ''}</span></div>`;
   drawPrice(d);
@@ -240,6 +240,13 @@ $('range').addEventListener('click', (e) => {
 });
 
 function drawBot(d) {
+  const blocked = (AUDIT[d.ticker] || []).filter((f) => f.level === 'block');
+  if (blocked.length) {
+    $('botcard').innerHTML = `<h2>Note du bot</h2><p class="sub">Dernière publication, ${dfr(d.latest.filed)}</p><div class="big" style="color:var(--mut)">–</div>
+      <p><b>Note suspendue le temps d'une vérification.</b> Le contrôle automatique a repéré une donnée à confirmer : ${esc(blocked[0].message)}. Plutôt que d'afficher une note peut-être fausse, elle est masquée jusqu'à la vérification.</p>
+      <a class="howlink" href="#x-qualite">Comment les fiches sont contrôlées →</a>`;
+    return;
+  }
   const b = d.latest.bot, s = b.score10;
   const verdict = s == null ? '' : s >= 7 ? 'Publication nettement meilleure que la moyenne' : s >= 4 ? 'Publication dans la moyenne' : 'Publication nettement moins bonne que la moyenne';
   const cs = b.kind === 'consensus';
@@ -320,6 +327,7 @@ function drawLatest(d) {
     ${figs.length ? `<div class="scroll"><table><thead><tr><th>Trimestre (XBRL)</th><th>Il y a un an</th><th>Ce trimestre</th><th>Évolution</th></tr></thead><tbody>
       ${figs.map((f) => `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td>${usd(f.prior_year)}</td><td><b>${usd(f.value)}</b></td><td class="${sig(f.yoy)}">${pct(f.yoy, 0)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">Le rapport trimestriel (10-Q) n\'est pas encore déposé : chiffres XBRL à venir.</p>'}
+    ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
     <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
       <span>Dette / EBITDA</span><b>${cr.leverage == null ? '–' : n1.format(cr.leverage) + 'x'}</b><span>Couverture des intérêts</span><b>${cr.coverage == null ? '–' : n1.format(cr.coverage) + 'x'}</b></div>
     ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${usd(s.actual)} vs ${usd(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
@@ -682,6 +690,14 @@ function drawExplain() {
     $('x-wmarkets').tBodies[0].innerHTML = Wd.markets.sort((a, b) => b.n - a.n).map((m) => `<tr><td>${esc(m.market)}</td><td>${n0.format(m.n)}</td><td class="${sig(m.top_pct)}">${pp(m.top_pct, 2)}</td><td class="${sig(m.bottom_pct)}">${pp(m.bottom_pct, 2)}</td></tr>`).join('');
   } else $('x-monde').hidden = true;
 
+  const A = IDX.audit;
+  $('x-quality').innerHTML = `<p>Chaque mise à jour (tous les jours de bourse) passe un <b>contrôle automatique de toutes les fiches</b> avant publication :</p>
+    <ul><li><b>Lecture des prévisions :</b> chaque phrase qui a servi à décider « relevée », « abaissée » ou « inchangée » est conservée et affichée sur la fiche (bloc « Voir les phrases lues »). Un communiqué qui contient à la fois une hausse et une baisse est mis de côté pour relecture humaine.</li>
+    <li><b>Cours :</b> au moins 20 séances, dernière cotation récente, aucune variation de plus de 45 % en une séance sans explication (division d'action non ajustée), cours affiché cohérent avec la dernière clôture.</li>
+    <li><b>Chiffres :</b> évolutions sur un an supérieures à 300 % vérifiées, BPA hors États-Unis comparé au consensus (un écart de plus de 200 % signale une erreur d'unité ou de devise), objectifs de cours aberrants repérés.</li>
+    <li><b>Calendrier :</b> date de résultats dépassée sans publication enregistrée, publication de plus de 200 jours.</li></ul>
+    <p>Quand une donnée est clairement suspecte, <b>la note de la fiche est masquée</b> (« note suspendue ») plutôt qu'affichée fausse. Les cas douteux sont relus chaque jour, et chaque correction est enregistrée avec sa raison dans le code public (fichiers <code>universe/overrides.csv</code> et <code>universe/reviewed.csv</code>).</p>
+    ${A ? `<p class="sub">Dernier contrôle : ${esc(A.generated)} · ${n0.format(A.companies)} fiches · ${A.block} note(s) suspendue(s) · ${A.check} point(s) en relecture.</p>` : ''}`;
   $('x-faqlist').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   $('x-limits').innerHTML = [
     "<b>Ce n'est pas un conseil d'achat.</b> Le cours réagit à la publication en deux séances. Après, aucun ingrédient ne prédit le rendement des 20 jours suivants, une fois les frais déduits : quand la note est publiée, l'essentiel du mouvement a déjà eu lieu.",
@@ -719,8 +735,10 @@ addEventListener('hashchange', route);
 let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (cur) { drawPrice(cur); drawFund(cur); drawHistory(cur); } else if (IDX) drawValidation(); }, 120); });
 ro.observe(document.body);
 
-fetch('data/index.json').then((r) => r.json()).then((d) => {
-  IDX = d; $('gen').textContent = dfr(d.generated);
+let AUDIT = {};
+const auditP = fetch('data/audit.json').then((r) => r.ok ? r.json() : null).then((a) => { for (const f of a?.flags || []) (AUDIT[f.ticker] ||= []).push(f); return a; }).catch(() => null);
+Promise.all([fetch('data/index.json').then((r) => r.json()), auditP]).then(([d, a]) => {
+  IDX = d; IDX.audit = a; $('gen').textContent = dfr(d.generated);
   drawHome(); route();
 }).catch(() => { document.querySelector('.lede').textContent = 'Les données n\'ont pas pu être chargées.'; });
 

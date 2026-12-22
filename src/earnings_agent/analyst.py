@@ -13,7 +13,7 @@ import pandas as pd
 from . import credit, sec, verify
 from .dataset import match_eps_to_release
 from .extract import PROMPT_VERSION, Extraction, Extractor, cached_extraction, company_name_variants
-from .scoring import LexiconScorer, Score, guidance_rule, strip_safe_harbor
+from .scoring import LexiconScorer, Score, guidance_evidence, guidance_rule, strip_safe_harbor
 from .xbrl import FactStore
 
 log = logging.getLogger(__name__)
@@ -39,6 +39,7 @@ class Report:
     # Without the LLM: the quarter's headline figures straight from XBRL, and the rule-based guidance signal.
     xbrl_figures: list[dict] = field(default_factory=list)
     guidance_rule: int | None = None
+    guidance_evidence: list[dict] = field(default_factory=list)
 
 
 def releases(ticker: str) -> tuple[int, pd.DataFrame]:
@@ -116,7 +117,8 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
                   filed=f["filed"], quarter_end=q_end, release_url=rel.url,
                   periodic_url=periodic["url"] if periodic else None, extraction=ex, checks=checks,
                   credit=cm, lexicon=LexiconScorer().score(rel.text), model=model, warnings=warnings,
-                  xbrl_figures=xbrl_figures, guidance_rule=None if ex else guidance_rule(strip_safe_harbor(rel.text)))
+                  xbrl_figures=xbrl_figures, guidance_rule=None if ex else guidance_rule(strip_safe_harbor(rel.text)),
+                  guidance_evidence=guidance_evidence(strip_safe_harbor(rel.text)))
 
 
 def to_json(r: Report) -> str:

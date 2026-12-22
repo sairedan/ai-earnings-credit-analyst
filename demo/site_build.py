@@ -44,6 +44,27 @@ val = validate(ev)
 px = pd.read_json(RAW / "_prices.json", orient="split")
 px.index = pd.to_datetime(px.index)
 notes = {r["ticker"]: r for r in json.loads(NOTES.read_text())}
+# The latest reading of each release (notes are re-read whenever the rules change) wins over the
+# panel's older reading; then the reviewed corrections in universe/overrides.csv win over both.
+acc_row = {a: i for i, a in enumerate(ev["accession"].astype(str))}
+for n in notes.values():
+    i = acc_row.get(str(n.get("accession")))
+    if i is not None and n.get("guidance") is not None:
+        ev.iat[i, ev.columns.get_loc("lex_guidance")] = n["guidance"]
+OVR = Path("universe/overrides.csv")
+if OVR.exists():
+    for o in pd.read_csv(OVR).itertuples():
+        i = acc_row.get(str(o.accession))
+        if i is not None and o.field in ev.columns:
+            ev.iat[i, ev.columns.get_loc(o.field)] = float(o.value)
+ev["bot_pred"] = scorer.predict(ev)
+ev["bot10"] = np.round(10 * np.searchsorted(ref, ev["bot_pred"]) / len(ref), 1)
+
+
+def pct_move(car: float) -> float:
+    """Abnormal returns are summed in logs (they add up over days); pages show the move in %,
+    so a +0.70 log move is shown as +101 %, the compounded figure a reader would recompute."""
+    return 100 * math.expm1(car)
 
 
 def ret(s: pd.Series, days: int):
@@ -74,7 +95,7 @@ for t in U.ticker:
 
     # Earnings-move context: history of 2-day abnormal moves, ordinary daily volatility, options.
     moves = e.dropna(subset=["car_reaction"]).tail(12)
-    hist_abs = float(moves["car_reaction"].abs().mean() * 100) if len(moves) else None
+    hist_abs = float(moves["car_reaction"].map(lambda v: abs(pct_move(v))).mean()) if len(moves) else None
     daily_vol = float(s.pct_change().tail(60).std()) if len(s) > 60 else None
     imp = m.get("implied")
     earn_only = None
@@ -98,13 +119,14 @@ for t in U.ticker:
                    "stock": px[t].round(3).tolist() if t in px else [],
                    "bench": px[bench].round(3).tolist(), "spy": px["SPY"].round(3).tolist()},
         "releases": [{"day0": f"{pd.Timestamp(r.day0):%Y-%m-%d}", "filed": f"{r.filed:%Y-%m-%d %H:%M}",
-                      "url": r.url, "reaction_pct": None if pd.isna(r.car_reaction) else 100 * r.car_reaction,
-                      "drift_pct": None if pd.isna(r.car_drift) else 100 * r.car_drift,
+                      "url": r.url, "reaction_pct": None if pd.isna(r.car_reaction) else pct_move(r.car_reaction),
+                      "drift_pct": None if pd.isna(r.car_drift) else pct_move(r.car_drift),
                       "sue": r.sue, "guidance": r.lex_guidance, "bot10": r.bot10}
                      for r in e.tail(16).itertuples()],
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
                    "figures": nt.get("figures", []), "credit": nt.get("credit"), "tone": last.lex_tone,
-                   "guidance": last.lex_guidance, "sue": last.sue, "bot": bot},
+                   "guidance": last.lex_guidance, "sue": last.sue, "bot": bot,
+                   "guidance_evidence": nt.get("guidance_evidence") or [], "accession": last.accession},
         "quarters": m["quarters"], "surprises": m["surprises"], "analysts": a,
         "next": {**m["next"], "implied": imp, "hist_abs_move_pct": hist_abs,
                  "daily_vol_pct": None if daily_vol is None else daily_vol * 100},
@@ -120,7 +142,7 @@ for t in U.ticker:
         "target_mean": tgt, "upside": (tgt / spot - 1) if tgt and spot else None,
         "next_date": m["next"].get("date"), "next_estimated": m["next"].get("estimated"),
         "implied_pct": (imp or {}).get("earnings_only_pct"), "hist_move_pct": hist_abs,
-        "last_release": f"{last.filed:%Y-%m-%d}", "last_reaction_pct": None if pd.isna(last.car_reaction) else 100 * last.car_reaction,
+        "last_release": f"{last.filed:%Y-%m-%d}", "last_reaction_pct": None if pd.isna(last.car_reaction) else pct_move(last.car_reaction),
         "ai_note": bool(nt.get("ai")),
         "spark": px[t].dropna().tail(120).iloc[::4].round(2).tolist() if t in px else [],
     })
@@ -225,7 +247,7 @@ for pick in [(up if len(up) else src)["bot_pred"].idxmax(), (down if len(down) e
     r = lasts.loc[pick]
     name = next(c["company"] for c in companies if c["ticker"] == pick)
     examples.append({"ticker": pick, "company": name, "filed": f"{r.filed:%Y-%m-%d}", "url": r.url,
-                     "reaction_pct": None if pd.isna(r.car_reaction) else 100 * r.car_reaction, **decompose(scorer, r)})
+                     "reaction_pct": None if pd.isna(r.car_reaction) else pct_move(r.car_reaction), **decompose(scorer, r)})
 index["method"] = {**method(scorer), "examples": examples}
 if world_val is not None:
     index["world"] = {"validation": world_val.to_dict("records"), "markets": world_markets.to_dict("records"),
