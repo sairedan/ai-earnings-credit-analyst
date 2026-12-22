@@ -55,8 +55,11 @@ OVR = Path("universe/overrides.csv")
 if OVR.exists():
     for o in pd.read_csv(OVR).itertuples():
         i = acc_row.get(str(o.accession))
-        if i is not None and o.field in ev.columns:
-            ev.iat[i, ev.columns.get_loc(o.field)] = float(o.value)
+        col = {"guidance": "lex_guidance"}.get(o.field, o.field)
+        if col not in ev.columns:
+            raise SystemExit(f"overrides.csv: unknown field {o.field!r}")
+        if i is not None:
+            ev.iat[i, ev.columns.get_loc(col)] = float(o.value)
 ev["bot_pred"] = scorer.predict(ev)
 ev["bot10"] = np.round(10 * np.searchsorted(ref, ev["bot_pred"]) / len(ref), 1)
 
