@@ -270,7 +270,7 @@ function drawAnalysts(d) {
       <div class="kv"><span>Bas / moyen / haut</span><b>${usd(t.low)} / ${usd(t.mean)} / ${usd(t.high)}</b><span>Potentiel vers l'objectif moyen</span><b class="${sig(t.mean / spot - 1)}">${pct(t.mean / spot - 1, 0)}</b></div>`;
   }
   const hist = (a.history || []).slice().reverse();
-  el.innerHTML = `<h2>Analystes</h2><p class="sub">Consensus de ${a.n} analystes (Yahoo Finance), converti sur 10</p>
+  el.innerHTML = `<h2>Analystes</h2><p class="sub">Consensus de ${a.n} analystes (Yahoo Finance), converti sur 10. Recommandation sur l'action à 12 mois, pas sur la publication : <a href="#x-lim">pourquoi elle peut différer du bot</a>.</p>
     <div class="big" style="color:${scoreColor(a.score10)}">${n1.format(a.score10)}<small>/10</small></div>
     <div class="stack">${Object.entries(cols).map(([k, [, c]]) => `<i style="width:${(a.counts[k] / a.n * 100).toFixed(1)}%;background:${c}" title="${a.counts[k]}"></i>`).join('')}</div>
     <div class="keys">${Object.entries(cols).map(([k, [l, c]]) => `<span><i style="background:${c}"></i>${l} ${a.counts[k]}</span>`).join('')}</div>
@@ -605,6 +605,7 @@ function drawExplain() {
 
   $('x-limits').innerHTML = [
     "<b>Ce n'est pas un conseil d'achat.</b> Le cours réagit à la publication en deux séances. Après, aucun ingrédient ne prédit le rendement des 20 jours suivants, une fois les frais déduits : quand la note est publiée, l'essentiel du mouvement a déjà eu lieu.",
+    "<b>Pourquoi la note du bot peut être loin de celle des analystes.</b> Elles ne répondent pas à la même question. Le bot juge la dernière publication (meilleure ou moins bonne que prévu, sur deux séances). Les analystes recommandent d'acheter, garder ou vendre l'action pour les 12 mois à venir, en tenant compte du prix et de la stratégie. Une excellente entreprise peut publier un trimestre décevant : analystes à 8, bot à 3, et les deux ont raison. De plus, les analystes sont optimistes en moyenne (moins de 10 % d'avis « vendre ») : un 7/10 des analystes est une note moyenne, alors que la moyenne du bot est 5 par construction.",
     "<b>La note juge la publication, pas l'entreprise.</b> Une excellente entreprise peut avoir un trimestre noté 2, une entreprise en difficulté un trimestre noté 9.",
     "<b>Pas de consensus des analystes dans la note.</b> La surprise est mesurée par rapport à l'an dernier, faute d'historique gratuit des prévisions des analystes. La fiche affiche à part le BPA face au consensus (Yahoo Finance).",
     "<b>Lecture par dictionnaire.</b> « Not strong » compte comme positif. La note IA (10 entreprises) lit le texte avec Claude et sert à vérifier ce que le dictionnaire rate.",
