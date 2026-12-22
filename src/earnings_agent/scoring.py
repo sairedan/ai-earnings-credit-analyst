@@ -27,11 +27,20 @@ class Score:
         return asdict(self)
 
 
+# A comparison with the guidance is not a change of the guidance: "a reduced currency tailwind
+# relative to prior guidance", "costs lower than forecasted". Such matches are ignored.
+_REFERENCE = re.compile(r"\b(relative to|compared (?:to|with)|versus|vs\.?|than|from (?:its|our|the) (?:prior|previous))\b", re.I)
+
+
+def _hits(text: str, *patterns: re.Pattern) -> bool:
+    return any(not _REFERENCE.search(m.group(0)) for p in patterns for m in p.finditer(text))
+
+
 def guidance_rule(text: str) -> int:
     """Rule-based guidance change. Negative signals win ties: firms rarely say 'cut'."""
-    if _WITHDRAW.search(text) or _LOWER.search(text) or _LOWER2.search(text):
+    if _WITHDRAW.search(text) or _hits(text, _LOWER, _LOWER2):
         return -1
-    if _RAISE.search(text) or _RAISE2.search(text):
+    if _hits(text, _RAISE, _RAISE2):
         return 1
     return 0
 
