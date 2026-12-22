@@ -17,7 +17,7 @@ def load_prices(tickers: list[str], start: str, end: str) -> pd.DataFrame:
         # Reuse the cache only if it covers the requested dates (with a few days of slack).
         if df is None or df.index.min() > pd.Timestamp(start) + pd.Timedelta(days=7) \
                 or df.index.max() < min(pd.Timestamp(end), pd.Timestamp.today().normalize()) - pd.Timedelta(days=7):
-            df = yf.download(t, start=start, end=end, auto_adjust=True, progress=False, multi_level_index=False)
+            df = yf.download(config.yahoo_symbol(t), start=start, end=end, auto_adjust=True, progress=False, multi_level_index=False)
             if df.empty:
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)

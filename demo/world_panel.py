@@ -13,7 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yfinance as yf
+
+from earnings_agent import market
 
 U, CACHE, OUT, PX = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 u = pd.read_csv(U)
@@ -23,12 +24,7 @@ syms = sorted(set(u["ticker"]) | set(u["index"]))
 if Path(PX).exists() and (pd.Timestamp.now() - pd.Timestamp(Path(PX).stat().st_mtime, unit="s")).days < 1:
     px = pd.read_csv(PX, index_col=0, parse_dates=True)
 else:
-    parts = []
-    for i in range(0, len(syms), 80):
-        d = yf.download(syms[i:i + 80], start="2005-01-01", auto_adjust=True, progress=False, threads=True)["Close"]
-        parts.append(d if isinstance(d, pd.DataFrame) else d.to_frame(syms[i]))
-    px = pd.concat(parts, axis=1)
-    px = px.loc[:, ~px.columns.duplicated()]
+    px = market.prices(syms, "2005-01-01", retries=4, pause=60)
     px.to_csv(PX)
 px.index = pd.to_datetime(px.index).tz_localize(None)
 
@@ -60,6 +56,13 @@ for r in u.itertuples():
         rows.append({"ticker": r.ticker, "market": r.market, "when": h.when.isoformat(), "day": f"{day:%Y-%m-%d}",
                      "eps": h.eps, "est": h.est, "price": s[b], "ret": ret, "car": ret - bench})
 ev = pd.DataFrame(rows)
+# A company whose prices could not be downloaded today keeps yesterday's events.
+if Path(OUT).exists():
+    old = pd.read_csv(OUT)
+    lost = old[~old["ticker"].isin(ev["ticker"]) & old["ticker"].isin(u["ticker"]) & ~old["ticker"].isin(px.columns)]
+    if len(lost):
+        print("prices missing, previous events kept for", lost["ticker"].nunique(), "firms")
+        ev = pd.concat([ev, lost], ignore_index=True)
 # Surprise vs consensus, two ways: scaled by the share price (comparable across firms and
 # currencies), and by the firm's own past surprises (a consensus SUE, past quarters only).
 ev["surprise_px"] = (ev["eps"] - ev["est"]) / ev["price"]
@@ -67,6 +70,12 @@ ev = ev.sort_values(["ticker", "when"])
 g = ev.groupby("ticker")["surprise_px"]
 ev["surprise_sue"] = ev["surprise_px"] / g.transform(lambda x: x.shift(1).rolling(8, min_periods=4).std())
 ev["surprise_sue"] = ev["surprise_sue"].replace([np.inf, -np.inf], np.nan)
+# Some ADRs report EPS in their home currency (KB in won) while the price is in dollars: a quarterly
+# EPS above 15% of the share price is not plausible, so the surprise in % of price is dropped for
+# those firms. The surprise against their own past surprises does not depend on the unit.
+ratio = (ev["eps"].abs() / ev["price"]).groupby(ev["ticker"]).transform("median")
+ev["eps_foreign"] = ratio > 0.15
+ev.loc[ev["eps_foreign"], "surprise_px"] = np.nan
 ev["beat"] = np.sign(ev["eps"] - ev["est"])
 ev.to_csv(OUT, index=False)
 print(len(ev), "events,", ev.ticker.nunique(), "firms;", ev.groupby("market").size().to_dict())

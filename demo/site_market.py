@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
-from earnings_agent import market, sec
+from earnings_agent import config, market, sec
 from earnings_agent.prices import benchmark_for
 from earnings_agent.xbrl import FactStore
 
@@ -61,7 +61,7 @@ def fundamentals(t):
 def one(t):
     for attempt in range(3):
         try:
-            y = yf.Ticker(t)
+            y = yf.Ticker(config.yahoo_symbol(t))
             spot = market._num(y.fast_info["lastPrice"])
             ne = market.next_earnings(y)
             d = {"ticker": t, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),

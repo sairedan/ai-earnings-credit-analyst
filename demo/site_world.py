@@ -29,7 +29,7 @@ def stale(t):
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(d.get("fetched", "2000-01-01T00:00:00+00:00"))).days
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -4 <= (date.fromisoformat(nxt) - date.today()).days <= 15
-    return age >= 5 or soon
+    return age >= 5 or soon or "fin_currency" not in d
 
 
 SECTORS = {"Technology": "Technologie", "Financial Services": "Finance", "Healthcare": "Santé",
@@ -73,7 +73,7 @@ def one(r):
                  "company": info.get("longName") or info.get("shortName") or r.company, "market": r.market,
                  "currency": info.get("currency") or r.currency, "sector": SECTORS.get(info.get("sector"), info.get("sector") or "Autre"),
                  "industry": info.get("industry"), "country": info.get("country"), "benchmark": r.index,
-                 "market_cap": info.get("marketCap"), "next": ne, "analysts": market.analysts(y),
+                 "market_cap": info.get("marketCap"), "fin_currency": info.get("financialCurrency"), "next": ne, "analysts": market.analysts(y),
                  "surprises": market.surprises(y), "quarters": quarters(y),
                  "implied": market.implied_move(y, spot, ne.get("date")) if us else None}
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
@@ -88,6 +88,19 @@ todo = [r for r in U.itertuples() if stale(r.ticker)]
 print(len(U), "companies,", len(todo), "to refresh", flush=True)
 with ThreadPoolExecutor(3) as ex:
     res = list(ex.map(one, todo))
+# Yahoo rate-limits a long run: ask again for whatever is missing, one at a time, after a pause.
+by = {r.ticker: r for r in todo}
+for pause in (120, 300, 600):
+    bad = [t for t, status in res if status != "ok"]
+    if not bad:
+        break
+    print(len(bad), "not refreshed, retrying in", pause, "s", flush=True)
+    time.sleep(pause)
+    again = []
+    for t in bad:
+        again.append(one(by[t]))
+        time.sleep(1)
+    res = [x for x in res if x[1] == "ok"] + again
 print("failed:", [x for x in res if x[1] not in ("ok", "stale")][:20])
 syms = sorted(set(U.ticker) | set(U["index"]) | {"SPY"})
 px = market.prices(syms, "2024-12-01")

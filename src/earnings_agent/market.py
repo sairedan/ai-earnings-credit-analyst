@@ -5,11 +5,14 @@ Free data, best effort: every field may be missing, and callers must cope with N
 from __future__ import annotations
 
 import math
+import time
 from datetime import date, datetime
 
 import numpy as np
 import pandas as pd
 import yfinance as yf
+
+from . import config
 
 # Yahoo recommendation buckets mapped to a 0-10 scale (strong buy = 10).
 REC_POINTS = {"strongBuy": 10.0, "buy": 7.5, "hold": 5.0, "sell": 2.5, "strongSell": 0.0}
@@ -130,6 +133,25 @@ def implied_move(t: yf.Ticker, spot: float | None, earnings_day: str | None) -> 
                    if any(v and v > 0.02 for v in (ivc, ivp)) else None)}
 
 
-def prices(tickers: list[str], start: str) -> pd.DataFrame:
-    px = yf.download(sorted(set(tickers)), start=start, auto_adjust=True, progress=False, threads=True)["Close"]
-    return px if isinstance(px, pd.DataFrame) else px.to_frame()
+def prices(tickers: list[str], start: str, retries: int = 3, pause: float = 30) -> pd.DataFrame:
+    """Adjusted closes, columns named as asked. Yahoo drops some symbols when it rate-limits,
+    so whatever is missing is asked again, in smaller batches, after a pause."""
+    want = sorted(set(tickers))
+    got: dict[str, pd.Series] = {}
+    for attempt in range(retries + 1):
+        todo = [t for t in want if t not in got or got[t].count() < 20]
+        if not todo:
+            break
+        if attempt:
+            time.sleep(pause * attempt)
+        size = 200 if attempt == 0 else 40
+        for i in range(0, len(todo), size):
+            batch = todo[i:i + size]
+            syms = [config.yahoo_symbol(t) for t in batch]
+            px = yf.download(syms, start=start, auto_adjust=True, progress=False, threads=attempt == 0)["Close"]
+            if isinstance(px, pd.Series):
+                px = px.to_frame(syms[0])
+            for t, s in zip(batch, syms):
+                if s in px and px[s].count() > (got[t].count() if t in got else 0):
+                    got[t] = px[s]
+    return pd.DataFrame(got).sort_index()

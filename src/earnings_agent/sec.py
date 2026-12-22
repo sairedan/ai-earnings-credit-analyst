@@ -56,7 +56,7 @@ def company_info(cik: int) -> dict:
 def ticker_to_cik(ticker: str) -> int:
     data = json.loads(_get("https://www.sec.gov/files/company_tickers.json"))
     for row in data.values():
-        if row["ticker"].upper() == ticker.upper():
+        if row["ticker"].upper() == config.yahoo_symbol(ticker.upper()):
             return int(row["cik_str"])
     raise KeyError(f"Unknown ticker {ticker}")
 

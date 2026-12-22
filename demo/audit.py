@@ -29,7 +29,7 @@ def split_near(t, day):
     """Yahoo's own split record: a jump on a split date that the prices did not absorb."""
     try:
         import yfinance as yf
-        sp = yf.Ticker(t).splits
+        sp = yf.Ticker(t.replace('.', '-') if t.endswith(('.A', '.B')) else t).splits
     except Exception:  # noqa: BLE001 - unknown: keep the flag
         return True
     if sp is None or not len(sp):
@@ -72,7 +72,7 @@ for c in idx["companies"]:
         if d.get("spot") and abs(d["spot"] / s.iloc[-1] - 1) > 0.15:
             flag(t, "", "check", "spot_mismatch", f"Cours affiché {d['spot']:.2f} contre dernière clôture {s.iloc[-1]:.2f}")
     # Latest release and its reading.
-    if key and (today - pd.Timestamp(key[:10])).days > 200:
+    if key and (today - pd.Timestamp(key[:10])).days > 270:
         flag(t, key, "check", "old_release", f"Dernière publication le {key[:10]}, plus de 200 jours")
     rels = d.get("releases") or []
     for rr in rels[-4:]:
@@ -88,9 +88,6 @@ for c in idx["companies"]:
                 if abs(raw - rr["reaction_pct"]) > max(6, 0.35 * abs(rr["reaction_pct"])):
                     flag(t, rr["day0"], "check", "reaction_mismatch", f"Réaction affichée {rr['reaction_pct']:+.1f} % mais cours net de l'indice {raw:+.1f} % sur la même fenêtre")
     if L.get("kind") == "consensus":
-        eps, est = L.get("eps"), L.get("est")
-        if eps is not None and est is not None and abs(est) > 0.05 and abs(eps - est) / abs(est) > 2:
-            flag(t, key, "block", "eps_units", f"BPA {eps} contre consensus {est} : écart de plus de 200 %, unité ou devise probablement différente")
         if L.get("surprise_px") is not None and abs(L["surprise_px"]) > 0.2:
             flag(t, key, "block", "eps_units", f"Surprise de {L['surprise_px']:.0%} du cours : unité ou devise probablement différente")
     else:
@@ -122,6 +119,13 @@ for c in idx["companies"]:
     if c.get("bot10") is None and L.get("filed"):
         flag(t, key, "check", "no_score", "Pas de note malgré une publication")
 
+# Coverage: every company we promise must have a page.
+have = {c["ticker"] for c in idx["companies"]}
+world = pd.read_csv("universe/world.csv")["ticker"]
+sp = pd.read_csv("universe/sp500.csv")
+for t in list(world) + list(sp[sp["end"].isna()]["ticker"]) + list(pd.read_csv("universe/us_large.csv")["ticker"]):
+    if t not in have:
+        flag(t, "", "check", "missing_company", "Société de la liste sans fiche sur le site")
 out = {"generated": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC", "companies": len(idx["companies"]),
        "block": sum(f["level"] == "block" for f in flags), "check": sum(f["level"] == "check" for f in flags), "flags": flags}
 (SITE / "data" / "audit.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))

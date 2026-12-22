@@ -26,3 +26,10 @@ DRIFT_WINDOW = (2, 20)     # tradable: enter at close of day +1, hold 19 session
 COST_BPS = float(os.environ.get("EA_COST_BPS", 10))
 
 LLM_MODEL = os.environ.get("EA_LLM_MODEL", "claude-opus-5-5")
+
+
+def yahoo_symbol(ticker: str) -> str:
+    """US share classes are written BRK.B in index lists and BRK-B by Yahoo and the SEC.
+    Exchange suffixes (.PA, .T, .KS...) never are .A or .B, so only those two are converted."""
+    import re
+    return re.sub(r"^([A-Z]+)\.([AB])$", r"\1-\2", ticker)

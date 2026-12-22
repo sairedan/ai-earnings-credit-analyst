@@ -172,6 +172,10 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         m = json.loads(f.read_text())
         t, bench = r.ticker, r.index
         last = e.iloc[-1] if len(e) else None
+        # Yahoo stopped publishing a consensus for some firms years ago: an old release must not
+        # be shown as the latest one.
+        if last is not None and (pd.Timestamp.today() - pd.Timestamp(last.day)).days > 270:
+            last = None
         bot = wscorer.score(last) if last is not None else {"score10": None, "pred_bps": None, "steps": [], "kind": "consensus"}
         s = wpx[t].dropna()
         cur_ = m.get("currency") or "USD"
@@ -185,6 +189,9 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         daily_vol = float(s.pct_change().tail(60).std()) if len(s) > 60 else None
         a = m.get("analysts") or {}
         tgt = (a.get("target") or {}).get("mean")
+        # One or two analysts with a target several times the price: not a consensus, often a unit error.
+        if tgt and spot and (a.get("n") or 0) < 3 and tgt / div > 4 * spot:
+            a, tgt = {**a, "target": {}}, None
         if tgt and div != 1:
             a = {**a, "target": {k: (v / div if isinstance(v, (int, float)) else v) for k, v in (a.get("target") or {}).items()}}
             tgt = tgt / div
@@ -192,6 +199,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         d = {
             "ticker": t, "company": m.get("company") or r.company, "sector": m.get("sector") or "Autre", "kind": "world",
             "market": r.market, "currency": cur_, "benchmark": bench, "spot": spot,
+            "fin_currency": m.get("fin_currency"),
             "prices": {"dates": [f"{x:%Y-%m-%d}" for x in wpx.index], "stock": (wpx[t] / div).round(4).tolist(),
                        "bench": bpx.round(3).tolist(), "spy": wpx["SPY"].round(3).tolist() if "SPY" in wpx else []},
             "releases": [{"day0": x.day, "filed": x.day, "url": None, "reaction_pct": None if pd.isna(x.car) else 100 * x.car,
@@ -199,7 +207,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
                           "eps": x.eps, "est": x.est} for x in e.tail(16).itertuples()],
             "latest": {"kind": "consensus", "filed": None if last is None else last.day, "url": None,
                        "eps": None if last is None else last.eps, "est": None if last is None else last.est,
-                       "surprise_px": None if last is None else last.surprise_px, "bot": bot, "figures": [], "credit": None},
+                       "surprise_px": None if last is None or cur_ == "ZAR" else last.surprise_px, "bot": bot, "figures": [], "credit": None},
             "quarters": m.get("quarters") or [], "surprises": m.get("surprises") or [], "analysts": a,
             "next": {**(m.get("next") or {}), "implied": None, "hist_abs_move_pct": hist_abs,
                      "daily_vol_pct": None if daily_vol is None else daily_vol * 100},

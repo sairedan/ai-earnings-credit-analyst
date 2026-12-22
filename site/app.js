@@ -9,12 +9,16 @@ const SYM = {USD: '$', EUR: '€', JPY: '¥', KRW: '₩', HKD: 'HK$', CNY: '¥ C
 let CUR = 'USD';
 const usd = (v) => {
   if (v == null) return '–';
-  const a = Math.abs(v), sy = SYM[CUR] || CUR;
+  const a = Math.abs(v), sy = SYM[CUR] || CUR || '';
   if (a >= 1e12) return n1.format(v / 1e12) + ' T' + sy;
   if (a >= 1e9) return n1.format(v / 1e9) + ' Md' + sy;
   if (a >= 1e6) return n0.format(v / 1e6) + ' M' + sy;
-  return nf(a >= 1000 ? 0 : 2).format(v) + ' ' + sy;
+  return nf(a >= 1000 ? 0 : 2).format(v) + (sy ? ' ' + sy : '');
 };
+// Amounts from a company's accounts: its reporting currency, which may differ from the price's.
+const inCur = (c, v) => { const keep = CUR; CUR = c ?? ''; const out = usd(v); CUR = keep; return out; };
+// Per-share earnings outside the SEC: shown as published, without guessing the currency.
+const eps = (v) => cur?.kind === 'world' ? inCur('', v) : usd(v);
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const dfr = (s) => { if (!s) return '–'; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
 const today = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
@@ -254,7 +258,7 @@ function drawBot(d) {
     <div class="big" style="color:${scoreColor(s)}">${s == null ? '–' : n1.format(s)}<small>/10</small></div>
     <div class="gauge"><i style="left:${(s ?? 5) * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
     <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport ${cs && d.benchmark !== 'SPY' ? "à l'indice local" : 'au secteur'}.</p>
-    ${cs && d.latest.eps != null ? `<p class="sub">Pas de communiqué au format SEC pour cette société : la note repose sur le BPA publié face au consensus des analystes (${usd(d.latest.eps)} contre ${usd(d.latest.est)} attendus).</p>` : ''}
+    ${cs && d.latest.eps != null ? `<p class="sub">Pas de communiqué au format SEC pour cette société : la note repose sur le BPA publié face au consensus des analystes (${eps(d.latest.eps)} contre ${eps(d.latest.est)} attendus).</p>` : ''}
     ${b.steps ? `<h3>Ce qui fait la note</h3><div class="bars contrib">${(cs ? b.steps : ORDER.map((f) => b.steps.find((x) => x.feature === f)).filter(Boolean)).map((x) => `<div><span>${esc(ING[x.feature]?.short || x.label)}</span><s><u style="left:${x.contrib_bps >= 0 ? 50 : 50 - Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;width:${Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;background:${x.contrib_bps >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(x.contrib_bps)}">${bp(x.contrib_bps)}</em></div>`).join('')}</div>
     <p class="sub">Contribution de chaque ingrédient à la réaction prédite, en points de base.</p>` : ''}
     <a class="howlink" href="${cs ? '#x-monde' : '#note-expliquee'}">Comment cette note est calculée : poids, exemples${cs ? '' : ', simulateur'} →</a>`;
@@ -298,9 +302,9 @@ function drawNext(d) {
     <div class="big">${nx.date ? (days >= 0 ? 'J−' + days : '–') : '–'}</div>
     <p><b>${nx.date ? dfr(nx.date) : ''}</b></p>
     <div class="kv">
-      <span>BPA attendu (consensus)</span><b>${nx.eps_avg != null ? usd(nx.eps_avg) : '–'}</b>
-      <span>Fourchette BPA</span><b>${nx.eps_low != null ? usd(nx.eps_low) + ' – ' + usd(nx.eps_high) : '–'}</b>
-      <span>CA attendu</span><b>${usd(nx.rev_avg)}</b>
+      <span>BPA attendu (consensus)</span><b>${nx.eps_avg != null ? eps(nx.eps_avg) : '–'}</b>
+      <span>Fourchette BPA</span><b>${nx.eps_low != null ? eps(nx.eps_low) + ' – ' + eps(nx.eps_high) : '–'}</b>
+      <span>CA attendu</span><b>${d.kind === 'world' ? inCur(d.fin_currency, nx.rev_avg) : usd(nx.rev_avg)}</b>
     </div>
     <h3>Volatilité probable le jour des résultats</h3>
     ${rows.length ? `<div class="moves">${rows.map(([l, v, c, t]) => `<div title="${esc(t)}"><span>${l}</span><s style="width:${(v / mx * 100).toFixed(0)}%;background:${c}"></s><b>± ${n1.format(v)} %</b></div>`).join('')}</div>` : '<p class="empty">Pas assez de données.</p>'}
@@ -312,11 +316,11 @@ function drawLatest(d) {
   if (L.kind === 'consensus') {
     const sur = d.surprises || [], rel = (d.releases || []).slice().reverse().slice(0, 8);
     el.innerHTML = `<h2>Derniers résultats</h2><p class="sub">Publiés le ${dfr(L.filed)} · BPA et consensus : Yahoo Finance</p>
-      <div class="kv"><span>BPA publié</span><b>${usd(L.eps)}</b><span>Consensus des analystes</span><b>${usd(L.est)}</b>
+      <div class="kv"><span>BPA publié (devise de publication)</span><b>${eps(L.eps)}</b><span>Consensus des analystes</span><b>${eps(L.est)}</b>
       <span>Écart</span><b class="${sig(L.eps - L.est)}">${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}</b>
-      <span>Écart en % du cours</span><b class="${sig(L.surprise_px)}">${pct(L.surprise_px, 2)}</b></div>
+      ${L.surprise_px == null ? '' : `<span>Écart en % du cours</span><b class="${sig(L.surprise_px)}">${pct(L.surprise_px, 2)}</b>`}</div>
       <h3>Dernières publications</h3><div class="scroll"><table><thead><tr><th>Date</th><th>BPA</th><th>Consensus</th><th>Réaction 2 j</th><th>Note</th></tr></thead><tbody>
-      ${rel.map((r) => `<tr><td>${dfr(r.day0)}</td><td>${usd(r.eps)}</td><td>${usd(r.est)}</td><td class="${sig(r.reaction_pct)}">${pp(r.reaction_pct, 1)}</td><td>${pill(r.bot10)}</td></tr>`).join('')}</tbody></table></div>`;
+      ${rel.map((r) => `<tr><td>${dfr(r.day0)}</td><td>${eps(r.eps)}</td><td>${eps(r.est)}</td><td class="${sig(r.reaction_pct)}">${pp(r.reaction_pct, 1)}</td><td>${pill(r.bot10)}</td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const figs = L.figures || [];
@@ -330,19 +334,19 @@ function drawLatest(d) {
     ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
     <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
       <span>Dette / EBITDA</span><b>${cr.leverage == null ? '–' : n1.format(cr.leverage) + 'x'}</b><span>Couverture des intérêts</span><b>${cr.coverage == null ? '–' : n1.format(cr.coverage) + 'x'}</b></div>
-    ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${usd(s.actual)} vs ${usd(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
+    ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${eps(s.actual)} vs ${eps(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
 }
 const FIG = {revenue: "Chiffre d'affaires", operating_income: 'Résultat opérationnel', net_income: 'Résultat net', eps_diluted: 'BPA dilué', operating_cash_flow: "Flux de trésorerie d'exploitation"};
 
 function drawFund(d) {
   const el = $('fund');
   const qs = (d.quarters || []).filter((q) => q.revenue != null || q.eps != null);
-  el.innerHTML = `<h2>Derniers trimestres</h2><p class="sub">${d.kind === 'world' ? 'Comptes publiés, via Yahoo Finance' : 'Chiffres déposés à la SEC (XBRL)'}. Survolez pour le détail.</p>
+  el.innerHTML = `<h2>Derniers trimestres</h2><p class="sub">${d.kind === 'world' ? `Comptes publiés, via Yahoo Finance${d.fin_currency ? ' (en ' + d.fin_currency + ')' : ''}` : 'Chiffres déposés à la SEC (XBRL)'}. Survolez pour le détail.</p>
     <h3>Chiffre d'affaires</h3><div id="f-rev" class="chart" style="min-height:150px"></div>
     <h3>BPA dilué</h3><div id="f-eps" class="chart" style="min-height:150px"></div>
     <h3>Marge opérationnelle</h3><div id="f-mar" class="chart" style="min-height:120px"></div>`;
-  bars($('f-rev'), qs, 'revenue', usd, 150);
-  bars($('f-eps'), qs, 'eps', usd, 150);
+  bars($('f-rev'), qs, 'revenue', d.kind === 'world' ? (v) => inCur(d.fin_currency, v) : usd, 150);
+  bars($('f-eps'), qs, 'eps', eps, 150);
   bars($('f-mar'), qs, 'op_margin', (v) => pct(v, 1, false), 120);
 }
 function bars(el, qs, k, fmt, H) {
@@ -454,7 +458,7 @@ function drawTakeaway(d) {
     const bits = [['revenue', "chiffre d'affaires"], ['eps_diluted', 'BPA'], ['operating_income', 'résultat opérationnel']].filter(([k]) => f[k]?.yoy != null).map(([k, l]) => `${l} ${pct(f[k].yoy, 0)}`);
     if (bits.length) out.push(`<b>Sur un an</b> (même trimestre de l'année précédente, chiffres XBRL) : ${bits.join(', ')}.`);
   }
-  if (cs && L.eps != null && L.est != null) out.push(`<b>Les chiffres :</b> BPA de ${usd(L.eps)} pour ${usd(L.est)} attendus par les analystes (${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}). Hors des États-Unis, le bot ne lit pas le texte du communiqué : il ne juge ni les prévisions ni le ton.`);
+  if (cs && L.eps != null && L.est != null) out.push(`<b>Les chiffres :</b> BPA de ${eps(L.eps)} pour ${eps(L.est)} attendus par les analystes (${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}). Hors des États-Unis, le bot ne lit pas le texte du communiqué : il ne juge ni les prévisions ni le ton.`);
   const q = (d.quarters || []).filter((x) => x.revenue != null);
   if (q.length >= 2) { const a = q[q.length - 2], c = q[q.length - 1]; out.push(`<b>Par rapport au trimestre précédent :</b> chiffre d'affaires ${pct(c.revenue / a.revenue - 1, 0)}${c.op_margin != null && a.op_margin != null ? `, marge opérationnelle ${pct(c.op_margin, 1, false)} contre ${pct(a.op_margin, 1, false)}` : ''}. À lire avec prudence : beaucoup d'activités sont saisonnières, d'où la comparaison avec l'an dernier dans la note.`); }
   // Guidance track record (US).
