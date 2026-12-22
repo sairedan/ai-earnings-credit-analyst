@@ -16,7 +16,7 @@
     <input type="search" id="q" placeholder="Rechercher une action (AAPL, Nike…)" aria-label="Rechercher une action" autocomplete="off">
     <ul id="sugg" role="listbox" hidden></ul>
   </div>
-  <div class="links"><a href="#accueil">Marché</a><a href="#calendrier">Calendrier</a><a href="#methode">Méthode</a></div>
+  <div class="links"><a href="#accueil">Marché</a><a href="#calendrier">Calendrier</a><a href="#methode">Méthode</a><a href="#note-expliquee">La note expliquée</a></div>
 </nav>
 
 <main id="home">
@@ -72,6 +72,7 @@
       <div><b>3. Noter</b><p>Un modèle prédit la réaction du cours sur 2 jours. La prédiction est classée face à <span id="m-events">toutes les</span> publications depuis 2015 : 10 = parmi les meilleures, 5 = ordinaire, 0 = parmi les pires.</p></div>
       <div><b>4. Vérifier</b><p>Test hors échantillon réentraîné chaque année, t de Newey-West, permutation, Clark-West. Aucune dérive exploitable après le jour 1 : la note décrit la publication, ce n'est pas un signal d'achat.</p></div>
     </div>
+    <p><a class="cta" href="#note-expliquee">La note expliquée en détail, avec des exemples réels →</a></p>
     <p class="sub">Sources gratuites : SEC EDGAR et XBRL, cours et avis d'analystes Yahoo Finance. Outil de recherche, pas un conseil en investissement. <a href="https://github.com/sairedan/ai-earnings-credit-analyst">Code sur GitHub</a>.</p>
   </section>
 </main>
@@ -125,6 +126,78 @@
       </div>
       <iframe id="note" title="Note d'analyste d'une page"></iframe>
     </div>
+  </section>
+</main>
+
+<main id="explain" hidden>
+  <section class="band">
+    <div class="wrap">
+      <p class="crumbs"><a href="#accueil">Marché</a> · Méthode</p>
+      <h1>Comment le bot note une publication, de A à Z</h1>
+      <p class="lede2">Tout ce qu'il faut pour comprendre, refaire et critiquer la note sur 10 : les cinq ingrédients, d'où viennent leurs poids, deux calculs réels pas à pas et un simulateur.</p>
+      <nav class="toc" aria-label="Sommaire"><a href="#x-30s">En 30 secondes</a><a href="#x-ingr">Les 5 ingrédients</a><a href="#x-poids">Pourquoi ces poids</a><a href="#x-note">De la prédiction à la note</a><a href="#x-ex">Exemples réels</a><a href="#x-sim">Simulateur</a><a href="#x-test">Ça marche ?</a><a href="#x-lim">Limites</a></nav>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-30s">
+    <h2>En 30 secondes</h2>
+    <div class="steps">
+      <div><b>1. Mesurer cinq choses</b><p>Dans chaque communiqué de résultats : la surprise de bénéfice, le changement de prévisions (guidance), le ton du texte, le ton par rapport aux habitudes de l'entreprise et le niveau d'incertitude.</p></div>
+      <div><b>2. Prédire la réaction</b><p>Une formule (régression) transforme ces cinq mesures en une réaction attendue du cours sur 2 jours, par rapport à son secteur, en points de base (1 pb = 0,01 %).</p></div>
+      <div><b>3. Classer</b><p>Cette réaction attendue est comparée à celle des <span class="x-n"></span> publications passées. Note 9 = mieux que 90 % d'entre elles. Note 5 = publication ordinaire.</p></div>
+    </div>
+    <div class="formula" id="x-formula"></div>
+  </section>
+
+  <section class="wrap" id="x-ingr">
+    <h2>Les cinq ingrédients</h2>
+    <p class="sub">Pour chacun : ce qu'il mesure, comment il est calculé, un exemple, et ce que montrent les données depuis 2015.</p>
+    <div class="ingr" id="x-ingredients"></div>
+  </section>
+
+  <section class="wrap" id="x-poids">
+    <h2>Pourquoi ces poids ?</h2>
+    <div class="grid2x">
+      <div class="prose" id="x-why"></div>
+      <div class="card"><h3 style="margin-top:0">Les poids, chiffrés</h3><div class="scroll"><table id="x-wtable"><thead><tr><th>Ingrédient</th><th>Poids (pb par écart-type)</th><th>Part</th><th>t</th><th>Fiable ?</th></tr></thead><tbody></tbody></table></div>
+        <div id="x-wchart" class="chart" style="min-height:200px"></div>
+        <p class="sub">t : nombre d'écarts-types entre le poids et zéro, erreurs regroupées par date et par entreprise. Au-delà de 2, le poids a moins de 5 % de chances d'être dû au hasard.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-note">
+    <h2>De la réaction prédite à la note sur 10</h2>
+    <div class="grid2x">
+      <div class="prose" id="x-rank"></div>
+      <div class="card"><div id="x-qchart" class="chart"></div><p class="sub">Note obtenue (axe vertical) selon la réaction prédite (axe horizontal). Survolez la courbe.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-ex">
+    <h2>Deux calculs réels, pas à pas</h2>
+    <p class="sub">Les dernières publications de deux entreprises connues, calculées exactement comme sur leur fiche.</p>
+    <div class="exgrid" id="x-examples"></div>
+  </section>
+
+  <section class="wrap" id="x-sim">
+    <h2>Simulateur : faites varier les ingrédients</h2>
+    <div class="grid2x">
+      <div class="card sim" id="x-inputs"></div>
+      <div class="card" id="x-out"></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-test">
+    <h2>Est-ce que la note fonctionne ?</h2>
+    <div class="grid2x">
+      <div class="prose" id="x-valtext"></div>
+      <div class="card"><div id="x-valchart" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-lim">
+    <h2>Ce que la note ne dit pas</h2>
+    <ul class="prose" id="x-limits"></ul>
   </section>
 </main>
 

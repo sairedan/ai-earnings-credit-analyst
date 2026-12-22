@@ -66,9 +66,9 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .tag{display:inline-block;background:var(--pk);color:#3a0d1a;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px}
 @media(max-width:700px){.hide-s{display:none}}
 
-.method .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
-.method .steps div{background:var(--soft);border-radius:12px;padding:14px}
-.method .steps p{margin:6px 0 0;font-size:15px}
+.method .steps,#explain .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.method .steps div,#explain .steps div{background:var(--soft);border-radius:12px;padding:14px}
+.method .steps p,#explain .steps p{margin:6px 0 0;font-size:15px}
 
 .band{background:var(--em);color:#fff;padding:22px 0}
 .band a{color:#fff}
@@ -129,3 +129,39 @@ ul.acts span{color:var(--mut)}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .more{display:block;margin:14px auto 0;font-size:16px;min-height:44px;padding:8px 22px;border-radius:10px;border:2px solid var(--em);background:transparent;color:var(--ink);cursor:pointer}
 .more:hover{background:var(--em);color:#fff}
+
+/* explanation page */
+.lede2{font-size:18px;max-width:70ch;margin:0 0 14px}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{padding:8px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--panel);font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.toc a:hover{border-color:var(--em)}
+.cta{display:inline-block;font-weight:600;padding:10px 14px;border-radius:10px;background:var(--soft);text-decoration:none}
+.formula{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft);font-variant-numeric:tabular-nums;line-height:1.9;overflow-x:auto}
+.formula b{white-space:nowrap}
+.ingr{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.ingr .card h3{margin-top:12px}.ingr .card h3:first-of-type{margin-top:6px}
+.ingr .w{float:right;font-weight:800;color:var(--em-d);font-size:20px}
+.ex-box{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:6px 0}
+.ex-box code{font-family:inherit;font-weight:600}
+.minibars div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 64px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.minibars s{display:block;height:12px;position:relative;text-decoration:none}
+.minibars s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
+.minibars u{position:absolute;top:0;height:12px;border-radius:3px}
+.minibars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.grid2x{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid2x{grid-template-columns:minmax(0,1fr)}}
+.prose{max-width:75ch}.prose p,.prose li{margin:0 0 10px}
+.steps-t td:nth-child(n+2){font-variant-numeric:tabular-nums}
+.steps-t tfoot td{font-weight:800;border-bottom:0}
+.sim label{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:4px 10px;align-items:center;margin:0 0 14px;font-weight:600}
+.sim label small{grid-column:1/-1;font-weight:400;color:var(--mut);font-size:13px}
+.sim input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--em);min-height:28px}
+.sim output{text-align:right;font-variant-numeric:tabular-nums}
+.sim .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sim .presets button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:36px}
+.howlink{display:inline-block;margin-top:6px;font-weight:600}
+.bars.contrib s{position:relative}
+.bars.contrib s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
+.bars.contrib u{position:absolute;top:0}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sim + .card .steps-t th,.sim + .card .steps-t td,.exgrid .steps-t th,.exgrid .steps-t td{padding:8px 6px}

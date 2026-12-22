@@ -24,7 +24,7 @@ const tip = $('tip');
 const showTip = (ev, html) => { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; };
 const hideTip = () => { tip.hidden = true; };
 
-let IDX = null, cur = null, shown = 100, range = 252, noteMode = 'ia', sortK = 'bot10', sortDir = -1, show = {bench: true, spy: true};
+let IDX = null, explained = false, cur = null, shown = 100, range = 252, noteMode = 'ia', sortK = 'bot10', sortDir = -1, show = {bench: true, spy: true};
 const cache = {};
 const store = (() => { try { return localStorage; } catch { return null; } })();
 
@@ -239,9 +239,9 @@ function drawBot(d) {
     <div class="big" style="color:${scoreColor(s)}">${s == null ? '–' : n1.format(s)}<small>/10</small></div>
     <div class="gauge"><i style="left:${(s ?? 5) * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
     <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport au secteur.</p>
-    <h3>Ce qui fait la note</h3>
-    <div class="bars">${b.subscores.filter((x) => x.feature !== 'cr_leverage').map((x) => `<div><span>${esc(trLabel(x.label))}</span><s><u style="width:${(x.score10 ?? 0) * 10}%;background:${scoreColor(x.score10)}"></u></s><em>${x.score10 == null ? '<span class="empty" title="Donnée pas disponible (10-Q pas encore déposé ou ratio non calculable)">–</span>' : n1.format(x.score10)}</em></div>`).join('')}</div>
-    <p class="sub">Chaque barre classe l'ingrédient face à toutes les publications depuis 2015 (10 = meilleur). Poids dans la note : guidance 46 %, surprise 35 %, incertitude 11 %, ton 9 %. Le bilan n'entre pas dans la note : il n'expliquait pas la réaction du cours.</p>`;
+    ${b.steps ? `<h3>Ce qui fait la note</h3><div class="bars contrib">${ORDER.map((f) => b.steps.find((x) => x.feature === f)).filter(Boolean).map((x) => `<div><span>${esc(ING[x.feature].short)}</span><s><u style="left:${x.contrib_bps >= 0 ? 50 : 50 - Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;width:${Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;background:${x.contrib_bps >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(x.contrib_bps)}">${bp(x.contrib_bps)}</em></div>`).join('')}</div>
+    <p class="sub">Contribution de chaque ingrédient à la réaction prédite, en points de base.</p>` : ''}
+    <a class="howlink" href="#note-expliquee">Comment cette note est calculée : poids, exemples, simulateur →</a>`;
 }
 const LABELS = {'Earnings surprise (SUE)': 'Surprise de bénéfice (SUE)', 'Guidance': 'Guidance', 'Tone of the release': 'Ton du communiqué',
   "Tone vs the firm's own history": 'Ton vs son historique', 'Uncertainty vs own history': 'Incertitude (moins = mieux)', 'Balance sheet (debt / EBITDA)': 'Bilan (dette / EBITDA)'};
@@ -382,9 +382,207 @@ function setNote(d, mode) {
 }
 $('notemode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled && cur) setNote(cur, b.dataset.m); });
 
+// ---------- the score, explained ----------
+const ING = {
+  sue: {
+    title: 'Surprise de bénéfice (SUE)', short: 'Surprise',
+    what: "Le bénéfice par action (BPA) du trimestre a-t-il battu celui du même trimestre l'an dernier, et de combien par rapport aux variations habituelles de l'entreprise ?",
+    how: "SUE = (BPA du trimestre − BPA du même trimestre un an plus tôt) ÷ écart-type de cette variation sur les 8 trimestres précédents. On compare au même trimestre de l'an passé pour neutraliser la saisonnalité (Noël pour un distributeur, l'été pour une compagnie aérienne). Le BPA vient des données XBRL déposées à la SEC, pas du texte.",
+    ex: "BPA de <code>1,50 $</code> contre <code>1,20 $</code> un an plus tôt : hausse de <code>0,30 $</code>. Si ces hausses varient d'habitude de <code>0,15 $</code> (écart-type), SUE = 0,30 ÷ 0,15 = <code>+2,0</code> : une très bonne surprise. La même hausse de 0,30 $ chez une entreprise dont le BPA bouge d'habitude de 0,60 $ donne SUE = +0,5 : rien de spécial. C'est pour cela qu'on divise par la volatilité propre à l'entreprise.",
+  },
+  lex_guidance: {
+    title: 'Guidance (prévisions de la direction)', short: 'Guidance',
+    what: "La direction relève-t-elle, maintient-elle ou abaisse-t-elle ses prévisions pour la suite ?",
+    how: "Des règles cherchent dans le texte un verbe de hausse ou de baisse à moins de 80 caractères des mots guidance, outlook ou forecast, dans la même phrase. +1 si relevée, −1 si abaissée, retirée ou suspendue, 0 sinon. Si les deux apparaissent, la baisse l'emporte : les entreprises n'écrivent presque jamais « nous baissons », un seul signal négatif compte donc beaucoup. Le paragraphe juridique « forward-looking statements » est retiré avant.",
+    ex: "« The company <code>raises its full-year outlook</code> » → <code>+1</code>. « We are <code>lowering our guidance</code> for fiscal 2027 » → <code>−1</code>. « The company <code>withdrew its outlook</code> » → <code>−1</code>. « We <code>reaffirm</code> our guidance » → <code>0</code> (maintenue, pas de changement).",
+  },
+  lex_tone: {
+    title: 'Ton du communiqué', short: 'Ton',
+    what: 'Le texte est-il globalement positif ou négatif ?',
+    how: "On compte les mots positifs et négatifs du dictionnaire financier de Loughran et McDonald (université de Notre-Dame), conçu pour les documents financiers : « liability » ou « tax » n'y sont pas négatifs, contrairement aux dictionnaires généraux. Ton = (positifs − négatifs) ÷ (positifs + négatifs), entre −1 et +1.",
+    ex: "Un communiqué avec <code>12</code> mots positifs (« record », « strong », « improved »…) et <code>4</code> négatifs (« decline », « loss »…) : ton = (12 − 4) ÷ (12 + 4) = <code>+0,50</code>.",
+  },
+  s_lex_tone: {
+    title: 'Ton par rapport à ses habitudes', short: 'Ton vs habitude',
+    what: "Le ton est-il meilleur ou moins bon que d'habitude pour cette entreprise ?",
+    how: "Ton de ce communiqué − moyenne du ton de tous ses communiqués précédents. Certaines entreprises écrivent toujours de façon enthousiaste : seul l'écart à leur style habituel est une information. Il faut au moins 2 communiqués passés.",
+    ex: "Une entreprise dont le ton moyen est <code>+0,40</code> publie un communiqué à <code>+0,10</code> : écart = <code>−0,30</code>, mauvais signe même si le ton reste positif. Une autre, habituellement à <code>−0,20</code>, publie à <code>0,00</code> : écart = <code>+0,20</code>, bon signe.",
+  },
+  s_lex_uncertainty: {
+    title: "Incertitude par rapport à ses habitudes", short: 'Incertitude',
+    what: "La direction emploie-t-elle plus de mots prudents que d'habitude ?",
+    how: "Part des mots d'incertitude (« may », « might », « could », « uncertain », « risk », « approximately »…) dans le texte, moins sa moyenne sur les communiqués précédents. Plus d'incertitude devrait être un mauvais signe.",
+    ex: "Habituellement <code>8</code> mots prudents pour 1 000 ; ce trimestre <code>11</code> pour 1 000 : écart = <code>+3 ‰</code>.",
+  },
+};
+const ORDER = ['sue', 'lex_guidance', 's_lex_tone', 'lex_tone', 's_lex_uncertainty'];
+const fmtRaw = (f, v) => v == null ? 'manquant' : f === 's_lex_uncertainty' ? (v > 0 ? '+' : '') + n1.format(v * 1000) + ' ‰' : f === 'lex_guidance' ? ({1: '+1 (relevée)', '-1': '−1 (abaissée)', 0: '0 (inchangée)'}[v] ?? n0.format(v)) : (v > 0 ? '+' : '') + n2.format(v);
+const bp = (v, d = 0) => v == null ? '–' : Math.abs(v) < 0.5 * 10 ** -d ? '0 pb' : (v > 0 ? '+' : v < 0 ? '−' : '') + nf(d).format(Math.abs(v)) + ' pb';
+const W8 = () => Object.fromEntries(IDX.method.weights.map((w) => [w.feature, w]));
+function noteFromPred(p) {
+  const q = IDX.method.pred_quantiles_bps;
+  if (p <= q[0]) return 0; if (p >= q[100]) return 10;
+  let i = d3.bisectRight(q, p) - 1; i = Math.max(0, Math.min(99, i));
+  return (i + (p - q[i]) / ((q[i + 1] - q[i]) || 1)) / 10;
+}
+function calc(vals) {
+  const w = W8(); let total = IDX.method.const_bps; const steps = [];
+  for (const f of ['sue', 'lex_tone', 's_lex_tone', 'lex_guidance', 's_lex_uncertainty']) {
+    const x = w[f], v = vals[f];
+    const c = v == null ? null : Math.min(Math.max(v, x.lo), x.hi);
+    const z = c == null ? 0 : (c - x.mean) / x.sd;
+    steps.push({feature: f, raw: v, clipped: c, z, weight_bps: x.weight_bps, contrib_bps: x.weight_bps * z}); total += x.weight_bps * z;
+  }
+  return {steps, pred_bps: total, score10: noteFromPred(total)};
+}
+function stepsTable(r) {
+  const w = W8();
+  const rows = ORDER.map((f) => r.steps.find((s) => s.feature === f)).map((s) => `<tr><td>${esc(ING[s.feature].short)}</td><td>${fmtRaw(s.feature, s.raw)}${s.clipped != null && s.raw != null && Math.abs(s.clipped - s.raw) > 1e-9 ? ' → ' + fmtRaw(s.feature, s.clipped) + '*' : ''}</td>
+    <td>${(s.z > 0 ? '+' : '') + n2.format(s.z)}</td><td>× ${n1.format(s.weight_bps)}</td><td class="${sig(s.contrib_bps)}"><b>${bp(s.contrib_bps, 1)}</b></td></tr>`).join('');
+  return `<div class="scroll"><table class="steps-t"><thead><tr><th>Ingrédient</th><th>Valeur</th><th>Écarts-types</th><th>Poids</th><th>Contribution</th></tr></thead>
+    <tbody>${rows}<tr><td>Constante</td><td colspan="3"></td><td>${bp(IDX.method.const_bps, 1)}</td></tr></tbody>
+    <tfoot><tr><td>Réaction prédite</td><td colspan="3"></td><td class="${sig(r.pred_bps)}">${bp(r.pred_bps, 0)}</td></tr></tfoot></table></div>`;
+}
+function miniBars(rows) {
+  const mx = Math.max(...rows.map((r) => Math.abs(r[1])), 0.1);
+  return `<div class="minibars">${rows.map(([l, v]) => `<div><span>${l}</span><s><u style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${(Math.abs(v) / mx * 50).toFixed(1)}%;background:${v >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(v)}">${pp(v, 2)}</em></div>`).join('')}</div>`;
+}
+function drawExplain() {
+  const M = IDX.method; if (!M) return;
+  const w = W8(), N = n0.format(M.n_train);
+  document.querySelectorAll('.x-n').forEach((e) => { e.textContent = N; });
+  $('x-formula').innerHTML = `<b>Réaction prédite (pb)</b> = ${n1.format(M.const_bps)} ${ORDER.map((f) => `${w[f].weight_bps >= 0 ? '+' : '−'} <b>${n1.format(Math.abs(w[f].weight_bps))}</b> × ${ING[f].short.toLowerCase()} <small>(en écarts-types)</small>`).join(' ')}<br>
+    <b>Note</b> = part des ${N} publications passées dont la réaction prédite est plus faible, sur 10.`;
+
+  // Ingredients
+  const by = {
+    sue: miniBars(M.by_sue.map((b, i) => [['Très mauvaise', 'Mauvaise', 'Neutre', 'Bonne', 'Très bonne'][i] + ` <small>(${n1.format(b.lo)} à ${n1.format(b.hi)})</small>`, b.mean_pct])),
+    lex_guidance: miniBars(M.by_guidance.slice().reverse().map((g) => [{1: 'Relevée', 0: 'Pas de changement', '-1': 'Abaissée'}[g.guidance] + ` <small>(${n0.format(g.n)})</small>`, g.mean_pct])),
+    s_lex_tone: miniBars(M.by_s_tone.map((b, i) => [['Bien pire', 'Pire', 'Comme d\'habitude', 'Meilleur', 'Bien meilleur'][i], b.mean_pct])),
+  };
+  $('x-ingredients').innerHTML = ORDER.map((f) => {
+    const x = w[f], I = ING[f];
+    return `<div class="card"><span class="w">${n0.format(x.share * 100)} %</span><h2>${esc(I.title)}</h2>
+      <p class="sub">Poids : ${x.weight_bps >= 0 ? '+' : '−'}${n1.format(Math.abs(x.weight_bps))} pb par écart-type · ${Math.abs(x.t) >= 2 ? 'effet fiable (t = ' + n1.format(x.t) + ')' : 'effet non significatif (t = ' + n1.format(x.t) + ')'}</p>
+      <h3>Ce qu'il mesure</h3><p>${I.what}</p>
+      <h3>Comment</h3><p>${I.how}</p>
+      <h3>Exemple</h3><div class="ex-box">${I.ex}</div>
+      ${by[f] ? `<h3>Réaction moyenne sur 2 jours, depuis 2015</h3>${by[f]}` : ''}
+      <p class="sub">Un écart-type = ${f === 'lex_guidance' ? n2.format(x.sd) : fmtRaw(f, x.sd).replace('+', '')}. Valeurs bornées entre ${fmtRaw(f, x.lo)} et ${fmtRaw(f, x.hi)}.${x.missing_share > 0.001 ? ' Manquant dans ' + n0.format(x.missing_share * 100) + ' % des cas : compté comme moyen (contribution 0).' : ''}</p></div>`;
+  }).join('');
+
+  // Why the weights
+  const sw = ORDER.map((f) => w[f]);
+  $('x-why').innerHTML = `
+    <p><b>Les poids ne sont pas choisis à la main.</b> Ils sont estimés sur ${N} publications (S&P 500 depuis 2015, y compris les entreprises sorties de l'indice, et moyennes capitalisations), par une régression linéaire (moindres carrés ordinaires). Elle cherche les cinq poids qui, multipliés par les ingrédients, approchent le mieux la réaction réelle du cours sur les deux jours suivant chaque publication.</p>
+    <p><b>La réaction mesurée</b> est le rendement de l'action sur le jour 0 et le jour +1, moins celui de son ETF sectoriel (XLK pour la tech, XLF pour les banques…). Le jour 0 est la première séance qui peut réagir : un communiqué déposé à 16 h 30 à New York compte pour le lendemain.</p>
+    <p><b>Pourquoi « par écart-type » ?</b> Les ingrédients n'ont pas la même unité : un SUE va de −6 à +6, le ton de −1 à +1, l'incertitude se mesure en ‰ de mots. Chacun est converti en nombre d'écarts-types par rapport à sa moyenne, pour que les poids soient comparables. Un poids de ${n0.format(w.sue.weight_bps)} pb sur la surprise veut dire : une surprise plus forte d'un écart-type (${n1.format(w.sue.sd)} de SUE) ajoute en moyenne ${n2.format(w.sue.weight_bps / 100)} % à la réaction attendue, les autres ingrédients restant égaux.</p>
+    <p><b>Pourquoi borner ?</b> Les 1 % de valeurs les plus extrêmes de chaque côté sont ramenées à la limite. Un BPA qui passe de 0,01 $ à 2 $ donnerait un SUE de plusieurs centaines et écraserait tout le reste.</p>
+    <p><b>Pourquoi la surprise et la guidance pèsent le plus (${n0.format(w.sue.share * 100)} % et ${n0.format(w.lex_guidance.share * 100)} %).</b> Ce sont les deux informations que le marché ne connaissait pas : le chiffre réel du trimestre et la vision de la direction pour la suite. La guidance compte autant que le bénéfice passé, car un cours reflète surtout l'avenir. Les relèvements sont suivis de ${pp(M.by_guidance.find((g) => g.guidance === 1)?.mean_pct, 2)} en moyenne, les baisses de ${pp(M.by_guidance.find((g) => g.guidance === -1)?.mean_pct, 2)}.</p>
+    <p><b>Pourquoi le ton compte moins (${n0.format(w.s_lex_tone.share * 100)} %).</b> Le ton apporte une information en plus de la surprise : une direction qui écrit moins positivement que d'habitude annonce souvent des difficultés que les chiffres ne montrent pas encore. Mais il est bruité (le dictionnaire ne comprend pas « not strong »), donc la régression lui donne moins de poids.</p>
+    <p><b>Pourquoi le ton brut a un poids ${w.lex_tone.weight_bps < 0 ? 'légèrement négatif' : 'faible'} (${bp(w.lex_tone.weight_bps, 1)}).</b> Le ton brut et le ton vs habitudes se recoupent. Une fois l'écart aux habitudes connu, le niveau brut ajoute peu : il dit surtout si l'entreprise écrit toujours de façon enthousiaste, ce que le marché sait déjà. Son poids est petit et il ne faut pas lui donner de sens économique.</p>
+    <p><b>Pourquoi l'incertitude ne compte presque pas (${bp(w.s_lex_uncertainty.weight_bps, 1)}, t = ${n1.format(w.s_lex_uncertainty.t)}).</b> Sur les 80 grandes entreprises du départ, elle avait un petit effet négatif. Sur ${N} publications, il disparaît : c'est probablement du hasard. Elle est gardée pour rester fidèle au modèle testé, mais pèse moins de 1 %.</p>
+    <p><b>Ce qui a été testé et rejeté.</b> Les ratios de crédit tirés de XBRL (dette / EBITDA, couverture des intérêts, leur variation) n'amélioraient pas la prévision hors échantillon : ils ne sont pas dans la note. Ils restent affichés sur chaque fiche pour l'analyse crédit.</p>`;
+  $('x-wtable').tBodies[0].innerHTML = sw.map((x) => `<tr><td>${esc(ING[x.feature].short)}</td><td class="${sig(x.weight_bps)}">${bp(x.weight_bps, 1)}</td><td>${n0.format(x.share * 100)} %</td><td>${n1.format(x.t)}</td><td>${Math.abs(x.t) >= 2 ? 'oui' : 'non'}</td></tr>`).join('');
+  { const el = $('x-wchart'); el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 200, m = {t: 8, r: 50, b: 8, l: 110};
+    const y = d3.scaleBand().domain(sw.map((x) => x.feature)).range([m.t, H - m.b]).padding(0.3);
+    const ext = d3.max(sw, (x) => Math.abs(x.weight_bps));
+    const x = d3.scaleLinear().domain([Math.min(0, d3.min(sw, (x) => x.weight_bps)), ext]).range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Poids de chaque ingrédient');
+    svg.selectAll('rect').data(sw).join('rect').attr('y', (d) => y(d.feature)).attr('height', y.bandwidth()).attr('rx', 3)
+      .attr('x', (d) => x(Math.min(0, d.weight_bps))).attr('width', (d) => Math.abs(x(d.weight_bps) - x(0))).attr('fill', (d) => d.weight_bps >= 0 ? '#00a86b' : '#c0143c');
+    svg.selectAll('text.l').data(sw).join('text').attr('class', 'l').attr('x', m.l - 8).attr('text-anchor', 'end').attr('y', (d) => y(d.feature) + y.bandwidth() / 2 + 4).text((d) => ING[d.feature].short);
+    svg.selectAll('text.v').data(sw).join('text').attr('class', 'v').attr('x', (d) => x(Math.max(0, d.weight_bps)) + 6).attr('y', (d) => y(d.feature) + y.bandwidth() / 2 + 4).style('font-weight', 600).style('fill', 'var(--ink)').text((d) => bp(d.weight_bps, 0));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--mut)'); }
+
+  // From prediction to score
+  const q = M.pred_quantiles_bps;
+  $('x-rank').innerHTML = `
+    <p>La réaction prédite est un nombre en points de base, peu parlant seul. On la compare donc à toutes les prédictions faites sur les ${N} publications passées.</p>
+    <p><b>Note = part des publications passées dont la prédiction est plus basse, ramenée sur 10.</b> C'est un classement (un rang centile), pas une moyenne.</p>
+    <div class="ex-box">Une note de <code>5</code> correspond à une prédiction de ${bp(q[50])} : la publication médiane. Une note de <code>9</code> correspond à ${bp(q[90])} ou plus : mieux que 90 % des publications. Une note de <code>1</code>, à ${bp(q[10])} ou moins.</div>
+    <p>Pourquoi un classement ? Pour que la note soit lisible et stable : la moitié des publications est au-dessus de 5, un dixième au-dessus de 9. Une prédiction de ${bp(q[90])} paraît faible, mais le mouvement réel moyen est de ± ${n1.format(M.mean_abs_move_pct)} % : la prédiction est la <i>moyenne</i> de ce qui arrive aux publications de ce type, une fois hausses et baisses compensées.</p>`;
+  { const el = $('x-qchart'); el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), H = 240, m = {t: 10, r: 14, b: 30, l: 40};
+    const pts = q.slice(1, 100).map((v, i) => ({p: v, n: (i + 1) / 10}));
+    const x = d3.scaleLinear().domain([q[2], q[98]]).range([m.l, W - m.r]).clamp(true);
+    const y = d3.scaleLinear().domain([0, 10]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Note selon la réaction prédite');
+    svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => n0.format(v) + ' pb'));
+    svg.append('path').datum(pts.filter((d) => d.p >= q[2] && d.p <= q[98])).attr('d', d3.line().x((d) => x(d.p)).y((d) => y(d.n))).style('fill', 'none').style('stroke', '#00a86b').style('stroke-width', 2.5);
+    const dot = svg.append('circle').attr('r', 5).attr('fill', 'var(--ink)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e) => { const p = x.invert(d3.pointer(e)[0]), n = noteFromPred(p); dot.attr('cx', x(p)).attr('cy', y(n)).style('display', null); showTip(e, `Prédiction ${bp(p)} → note <b>${n1.format(n)}</b>`); })
+      .on('pointerleave', () => { dot.style('display', 'none'); hideTip(); }); }
+
+  // Worked examples
+  $('x-examples').innerHTML = (M.examples || []).map((e) => {
+    const top = [...e.steps].sort((a, b) => Math.abs(b.contrib_bps) - Math.abs(a.contrib_bps))[0];
+    return `<div class="card"><h2><a href="#${esc(e.ticker)}">${esc(e.company)} (${esc(e.ticker)})</a></h2>
+      <p class="sub">Communiqué du ${dfr(e.filed)} · <a href="${esc(e.url)}">source SEC</a></p>
+      ${stepsTable(e)}
+      <p><b>Note : <span style="color:${scoreColor(e.score10)}">${n1.format(e.score10)}/10</span>.</b> La prédiction de ${bp(e.pred_bps)} est plus élevée que celle de ${n0.format(e.score10 * 10)} % des publications passées.
+      Ce qui a le plus pesé : <b>${esc(ING[top.feature].short.toLowerCase())}</b> (${bp(top.contrib_bps)}).</p>
+      <p class="sub">Lecture d'une ligne : la valeur brute (bornée si elle est extrême, marquée *) est convertie en écarts-types ((valeur − moyenne) ÷ écart-type), puis multipliée par le poids. Ex. surprise : (${fmtRaw('sue', e.steps[0].raw)} − ${n2.format(w.sue.mean)}) ÷ ${n2.format(w.sue.sd)} = ${n2.format(e.steps[0].z)} écart-type, × ${n1.format(w.sue.weight_bps)} = ${bp(e.steps[0].contrib_bps, 1)}.</p>
+      ${e.reaction_pct != null ? `<p>Ce qui s'est passé : <b class="${sig(e.reaction_pct)}">${pp(e.reaction_pct, 1)}</b> sur 2 jours par rapport au secteur.</p>` : ''}</div>`;
+  }).join('');
+
+  // Simulator
+  const S = [
+    ['sue', 'Surprise de bénéfice (SUE)', -6, 6, 0.1, 0.2, 'De −6 (BPA bien en dessous de l\'an dernier) à +6.'],
+    ['lex_guidance', 'Guidance', -1, 1, 1, 0, '−1 abaissée, 0 inchangée, +1 relevée.'],
+    ['s_lex_tone', 'Ton vs habitudes', -0.5, 0.6, 0.01, 0, 'Ton de ce communiqué moins sa moyenne passée.'],
+    ['lex_tone', 'Ton du communiqué', -0.7, 0.7, 0.01, -0.08, '(positifs − négatifs) ÷ (positifs + négatifs).'],
+    ['s_lex_uncertainty', 'Incertitude vs habitudes (‰ de mots)', -6, 9, 0.5, 0, 'Mots prudents pour 1 000, moins la moyenne passée.'],
+  ];
+  const PRE = {'Publication moyenne': {sue: 0.19, lex_guidance: 0, s_lex_tone: 0, lex_tone: -0.08, s_lex_uncertainty: 0},
+    'Bonne surprise, guidance relevée': {sue: 2, lex_guidance: 1, s_lex_tone: 0.15, lex_tone: 0.2, s_lex_uncertainty: -1},
+    'Bonne surprise mais guidance abaissée': {sue: 2, lex_guidance: -1, s_lex_tone: -0.1, lex_tone: -0.1, s_lex_uncertainty: 1},
+    'Mauvaise surprise, ton en baisse': {sue: -2, lex_guidance: 0, s_lex_tone: -0.25, lex_tone: -0.3, s_lex_uncertainty: 2}};
+  $('x-inputs').innerHTML = `<h2>Les ingrédients</h2><div class="presets">${Object.keys(PRE).map((k) => `<button data-p="${esc(k)}">${esc(k)}</button>`).join('')}</div>` +
+    S.map(([f, l, lo, hi, st, v0, help]) => `<label>${l}<output id="o-${f}"></output><input type="range" id="i-${f}" min="${lo}" max="${hi}" step="${st}" value="${v0}"><small>${help}</small></label>`).join('');
+  const upd = () => {
+    const vals = {}; for (const [f] of S) { const v = +$('i-' + f).value; vals[f] = f === 's_lex_uncertainty' ? v / 1000 : v; $('o-' + f).textContent = fmtRaw(f, vals[f]); }
+    const r = calc(vals);
+    $('x-out').innerHTML = `<h2>Résultat</h2><div class="big" style="color:${scoreColor(r.score10)}">${n1.format(r.score10)}<small>/10</small></div>
+      <div class="gauge"><i style="left:${r.score10 * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
+      <p>Réaction prédite : <b>${bp(r.pred_bps)}</b> (${pp(r.pred_bps / 100, 2)}) sur 2 jours par rapport au secteur.</p>${stepsTable(r)}`;
+  };
+  $('x-inputs').oninput = upd;
+  $('x-inputs').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; const p = PRE[b.dataset.p];
+    for (const [f] of S) $('i-' + f).value = f === 's_lex_uncertainty' ? p[f] : p[f]; upd(); };
+  upd();
+
+  // Does it work?
+  const v = IDX.validation;
+  $('x-valtext').innerHTML = `
+    <p><b>Le test qui compte est hors échantillon.</b> Chaque année, les poids sont réestimés avec les seules publications des années précédentes (au moins 40 jours avant), puis appliqués aux publications de l'année, que le modèle n'a jamais vues. C'est ce qu'aurait obtenu quelqu'un qui utilisait le bot en temps réel.</p>
+    <p>Résultat : les publications notées 8 à 10 ont été suivies de <b class="pos">${pp(v[v.length - 1].mean_reaction_pct, 2)}</b> en moyenne sur 2 jours (${n0.format(v[v.length - 1].share_positive_pct)} % de hausses), celles notées 0 à 2 de <b class="neg">${pp(v[0].mean_reaction_pct, 2)}</b> (${n0.format(v[0].share_positive_pct)} % de hausses). L'écart augmente régulièrement d'une tranche à l'autre.</p>
+    <p><b>Mais ce n'est pas une boule de cristal.</b> Le modèle explique ${n1.format(M.r2 * 100)} % des variations (R²) : une note de 8 à 10 se trompe de sens ${n0.format(100 - v[v.length - 1].share_positive_pct)} fois sur 100. Les surprises de chiffre d'affaires, les commentaires en conférence téléphonique et ce que le marché attendait (le consensus) ne sont pas dans la note.</p>`;
+  { const el = $('x-valchart'); el.replaceChildren(); const keep = $('valchart'); el.id = 'valchart'; keep.id = 'valchart-home'; drawValidation(); el.id = 'x-valchart'; keep.id = 'valchart'; }
+
+  $('x-limits').innerHTML = [
+    "<b>Ce n'est pas un conseil d'achat.</b> Le cours réagit à la publication en deux séances. Après, aucun ingrédient ne prédit le rendement des 20 jours suivants, une fois les frais déduits : quand la note est publiée, l'essentiel du mouvement a déjà eu lieu.",
+    "<b>La note juge la publication, pas l'entreprise.</b> Une excellente entreprise peut avoir un trimestre noté 2, une entreprise en difficulté un trimestre noté 9.",
+    "<b>Pas de consensus des analystes dans la note.</b> La surprise est mesurée par rapport à l'an dernier, faute d'historique gratuit des prévisions des analystes. La fiche affiche à part le BPA face au consensus (Yahoo Finance).",
+    "<b>Lecture par dictionnaire.</b> « Not strong » compte comme positif. La note IA (10 entreprises) lit le texte avec Claude et sert à vérifier ce que le dictionnaire rate.",
+    "<b>Quand une donnée manque</b> (10-Q pas encore déposé, moins de 2 communiqués passés), l'ingrédient compte comme moyen : la note se rapproche de 5.",
+  ].map((x) => `<li>${x}</li>`).join('');
+}
+
 // ---------- routing ----------
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'note-expliquee' || h.startsWith('x-')) {
+    $('home').hidden = true; $('stock').hidden = true; $('explain').hidden = false; cur = null;
+    document.title = 'La note expliquée · Analyste IA';
+    if (!explained) { drawExplain(); explained = true; }
+    if (h.startsWith('x-') && $(h)) $(h).scrollIntoView(); else scrollTo(0, 0);
+    return;
+  }
+  $('explain').hidden = true;
   const t = IDX.companies.find((c) => c.ticker === h.toUpperCase());
   if (t) {
     $('home').hidden = true; $('stock').hidden = false;

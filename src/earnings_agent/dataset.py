@@ -127,7 +127,9 @@ def add_changes(ev: pd.DataFrame) -> pd.DataFrame:
     release differs from the firm's own past releases:
       d_x = x minus the previous release;  s_x = x minus the mean of all previous releases.
     Both use only earlier releases."""
-    ev = ev.sort_values(["ticker", "filed"]).copy()
+    # A fresh index: after a concat (daily update) labels repeat and transform() would misalign.
+    order = pd.to_datetime(ev["filed"], utc=True, format="mixed")
+    ev = ev.assign(_t=order).sort_values(["ticker", "_t"]).drop(columns="_t").reset_index(drop=True)
     for col in [c for c in ("lex_tone", "llm_tone", "lex_uncertainty", "llm_uncertainty") if c in ev.columns]:
         g = ev.groupby("ticker")[col]
         ev[f"d_{col}"] = g.diff()

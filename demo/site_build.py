@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
 
 from earnings_agent.cli import _load
-from earnings_agent.score import BotScorer, validate
+from earnings_agent.score import BotScorer, decompose, method, validate
 
 RAW, NOTES, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 (OUT / "data").mkdir(parents=True, exist_ok=True)
@@ -67,6 +67,7 @@ for t in U.ticker:
         continue
     last = e.iloc[-1]
     bot = scorer.score(last)
+    bot["steps"] = decompose(scorer, last)["steps"]
     s = px[t].dropna() if t in px else pd.Series(dtype=float)
     spot = m.get("spot") or (float(s.iloc[-1]) if len(s) else None)
 
@@ -136,6 +137,23 @@ for c in companies:
 index = {"generated": f"{pd.Timestamp.today():%Y-%m-%d}", "events": len(ev), "firms": ev["ticker"].nunique(),
          "since": f"{pd.to_datetime(ev['filed'], utc=True).min():%Y}",
          "validation": val.to_dict("records"), "companies": companies}
+# Worked examples for the "how the score works" page: well-known names first, one high and one low.
+FAMOUS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "NKE", "KO", "MCD", "DIS", "NFLX",
+          "WMT", "PG", "INTC", "AMD", "BA", "SBUX", "PEP", "V", "MA", "COST", "ORCL", "CRM", "PFE", "XOM"]
+lasts = ev.sort_values("filed").groupby("ticker").tail(1).set_index("ticker")
+pool = lasts[lasts.index.isin([c["ticker"] for c in companies])].dropna(subset=["sue", "s_lex_tone"])
+fam = pool[pool.index.isin(FAMOUS)]
+examples = []
+# A high score followed by a rise and a low score followed by a fall: the page says separately
+# how often that happens (validation), so the examples only illustrate the arithmetic.
+src = fam if len(fam) >= 6 else pool
+up, down = src[src["car_reaction"] > 0], src[src["car_reaction"] < 0]
+for pick in [(up if len(up) else src)["bot_pred"].idxmax(), (down if len(down) else src)["bot_pred"].idxmin()]:
+    r = lasts.loc[pick]
+    name = next(c["company"] for c in companies if c["ticker"] == pick)
+    examples.append({"ticker": pick, "company": name, "filed": f"{r.filed:%Y-%m-%d}", "url": r.url,
+                     "reaction_pct": None if pd.isna(r.car_reaction) else 100 * r.car_reaction, **decompose(scorer, r)})
+index["method"] = {**method(scorer), "examples": examples}
 size_csv = Path("docs/size/size_study.csv")
 if size_csv.exists():
     index["size_study"] = pd.read_csv(size_csv).to_dict("records")

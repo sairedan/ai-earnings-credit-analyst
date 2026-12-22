@@ -83,3 +83,75 @@ def validate(ev: pd.DataFrame, buckets: int = 5) -> pd.DataFrame:
         "share_positive_pct": (100 * g.apply(lambda s: (s > 0).mean())).round(1).to_numpy(),
         "n": g.size().to_numpy(),
     })
+
+
+WEIGHT_LABELS = {
+    "sue": "Surprise de bénéfice (SUE)",
+    "lex_guidance": "Guidance",
+    "lex_tone": "Ton du communiqué",
+    "s_lex_tone": "Ton vs son historique",
+    "s_lex_uncertainty": "Incertitude vs son historique",
+}
+
+
+def _bounds(train: pd.DataFrame) -> pd.DataFrame:
+    """Same clipping and scaling as evaluate._prep, exposed so the website can show each step."""
+    x = train[FEATURES].astype(float)
+    lo, hi = x.quantile(0.01), x.quantile(0.99)
+    xc = x.clip(lo, hi, axis=1)
+    return pd.DataFrame({"lo": lo, "hi": hi, "mean": xc.mean(), "sd": xc.std().replace(0, 1)})
+
+
+def decompose(scorer: "BotScorer", row: pd.Series) -> dict:
+    """Step-by-step arithmetic of one score: raw value, clipped, in standard deviations,
+    times the weight = contribution in basis points. A missing value counts as average (0)."""
+    b = _bounds(scorer.train)
+    steps, total = [], float(scorer.beta[0])
+    for i, f in enumerate(FEATURES, start=1):
+        v = row.get(f)
+        v = None if v is None or pd.isna(v) else float(v)
+        clipped = None if v is None else min(max(v, b.at[f, "lo"]), b.at[f, "hi"])
+        z = 0.0 if clipped is None else (clipped - b.at[f, "mean"]) / b.at[f, "sd"]
+        c = float(scorer.beta[i]) * z
+        total += c
+        steps.append({"feature": f, "label": WEIGHT_LABELS[f], "raw": v, "clipped": clipped, "z": z,
+                      "weight_bps": 1e4 * float(scorer.beta[i]), "contrib_bps": 1e4 * c})
+    return {"const_bps": 1e4 * float(scorer.beta[0]), "steps": steps, "pred_bps": 1e4 * total,
+            "score10": _rank10(scorer.ref_pred, total)}
+
+
+def method(scorer: "BotScorer") -> dict:
+    """Everything the 'how the score works' page needs, computed from the same fit as the scores."""
+    import statsmodels.api as sm
+
+    tr = scorer.train
+    b = _bounds(tr)
+    xc = tr[FEATURES].astype(float).clip(b["lo"], b["hi"], axis=1)
+    z = ((xc - b["mean"]) / b["sd"]).fillna(0)
+    groups = np.column_stack([pd.factorize(pd.to_datetime(tr["day0"]))[0], pd.factorize(tr["ticker"])[0]])
+    fit = sm.OLS(tr[TARGET].astype(float).to_numpy(), sm.add_constant(z.to_numpy())).fit(
+        cov_type="cluster", cov_kwds={"groups": groups})
+    w = 1e4 * scorer.beta[1:]
+    share = np.abs(w) / np.abs(w).sum()
+    y = tr[TARGET].astype(float)
+    weights = []
+    for i, f in enumerate(FEATURES):
+        alone = np.corrcoef(xc[f].fillna(b.at[f, "mean"]), y)[0, 1]
+        weights.append({"feature": f, "label": WEIGHT_LABELS[f], "weight_bps": w[i], "share": share[i],
+                        "t": fit.tvalues[i + 1], "p": fit.pvalues[i + 1], "corr_alone": alone,
+                        "lo": b.at[f, "lo"], "hi": b.at[f, "hi"], "mean": b.at[f, "mean"], "sd": b.at[f, "sd"],
+                        "missing_share": float(tr[f].isna().mean())})
+    sue_q = pd.qcut(tr["sue"], 5)
+    by_sue = [{"lo": float(max(k.left, b.at["sue", "lo"])), "hi": float(min(k.right, b.at["sue", "hi"])),
+               "mean_pct": 100 * float(v), "n": int(n)}
+              for (k, v), n in zip(y.groupby(sue_q, observed=True).mean().items(), sue_q.value_counts(sort=False))]
+    g = y.groupby(tr["lex_guidance"])
+    by_guid = [{"guidance": int(k), "mean_pct": 100 * float(v), "n": int(n)}
+               for (k, v), n in zip(g.mean().items(), g.size())]
+    tone_q = pd.qcut(tr["s_lex_tone"], 5)
+    by_stone = [{"lo": float(k.left), "hi": float(k.right), "mean_pct": 100 * float(v)}
+                for k, v in y.groupby(tone_q, observed=True).mean().items()]
+    return {"n_train": len(tr), "const_bps": 1e4 * float(scorer.beta[0]), "r2": float(fit.rsquared),
+            "weights": weights, "by_sue": by_sue, "by_guidance": by_guid, "by_s_tone": by_stone,
+            "pred_quantiles_bps": (1e4 * np.quantile(scorer.ref_pred, np.linspace(0, 1, 101))).round(2).tolist(),
+            "mean_abs_move_pct": 100 * float(y.abs().mean())}
