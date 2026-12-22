@@ -67,6 +67,8 @@ for c in idx["companies"]:
         for day, v in r[r.abs() > 0.4].items():
             if np.min(np.abs(np.log(1 + v) - np.log(ratios))) < 0.02 and split_near(t, day):
                 flag(t, f"{day:%Y-%m-%d}", "block", "split_suspect", f"Variation de {v:+.0%} le {day:%Y-%m-%d}, ratio typique d'une division d'action non ajustée")
+        if s.iloc[-8:].nunique() == 1:
+            flag(t, "", "block", "flat_prices", "Cours identique depuis au moins 8 séances : titre suspendu ou donnée figée")
         if (today - s.index[-1]).days > 7:
             flag(t, "", "check", "stale_prices", f"Dernier cours au {s.index[-1]:%Y-%m-%d}")
         if d.get("spot") and abs(d["spot"] / s.iloc[-1] - 1) > 0.15:
