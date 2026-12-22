@@ -181,7 +181,7 @@ function drawStock(d) {
     <div class="chip"><b style="color:${scoreColor(d.analysts.score10)}">${d.analysts.score10 == null ? '–' : n1.format(d.analysts.score10)}<small style="font-size:15px;color:#55635c">/10</small></b><span>${d.analysts.n ? d.analysts.n + ' analystes' : 'analystes'}</span></div>
     <div class="chip pk"><b>${nx.date ? (days >= 0 ? 'J−' + days : dfr(nx.date)) : '–'}</b><span>${nx.date ? 'résultats le ' + dfr(nx.date) : 'prochains résultats'}${imp?.earnings_only_pct != null ? ' · ± ' + n1.format(imp.earnings_only_pct) + ' %' : ''}</span></div>`;
   drawPrice(d);
-  drawBot(d); drawAnalysts(d); drawNext(d); drawLatest(d); drawFund(d); drawHistory(d); drawPeers(d); setNote(d);
+  drawBot(d); drawAnalysts(d); drawNext(d); drawLatest(d); drawFund(d); drawHistory(d); drawPeers(d); setNote(d); drawTakeaway(d);
 }
 
 function drawPrice(d) {
@@ -404,6 +404,71 @@ function setNote(d, mode) {
 }
 $('notemode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled && cur) setNote(cur, b.dataset.m); });
 
+// ---------- plain-language summary of the latest release ----------
+function drawTakeaway(d) {
+  const el = $('takeaway'), L = d.latest, b = L.bot || {}, s = b.score10, cs = L.kind === 'consensus';
+  const rel = (d.releases || []).filter((r) => r.bot10 != null);
+  const last = (d.releases || [])[(d.releases || []).length - 1];
+  const out = [];
+  if (s == null) { el.innerHTML = '<h2>Ce qu\'il faut retenir</h2><p class="empty">Pas assez de données pour noter la dernière publication (pas de consensus publié, ou données manquantes).</p>'; return; }
+  const lvl = s >= 8 ? 'très bonne' : s >= 6 ? 'plutôt bonne' : s > 4 ? 'ordinaire' : s > 2 ? 'plutôt décevante' : 'très décevante';
+  out.push(`<b>La publication du ${dfr(L.filed)} est ${lvl} : ${n1.format(s)}/10.</b> Cela veut dire qu'elle fait mieux que ${n0.format(s * 10)} % des publications ${cs ? 'étudiées dans le monde' : 'américaines'} depuis ${cs ? '2005' : '2015'}, toutes entreprises confondues. C'est une note de la publication, pas une recommandation sur l'action.`);
+  // Versus its own history.
+  if (rel.length >= 3) {
+    const past = rel.slice(0, -1), prev = past[past.length - 1];
+    const better = past.filter((r) => r.bot10 < s).length;
+    const avg = d3.mean(past, (r) => r.bot10);
+    out.push(`<b>Par rapport à ses propres publications :</b> meilleure que ${better} des ${past.length} précédentes (moyenne de l'entreprise : ${n1.format(avg)}/10). Au trimestre précédent, la note était de ${n1.format(prev.bot10)}/10${Math.abs(s - prev.bot10) >= 2 ? (s > prev.bot10 ? ' : nette amélioration' : ' : net recul') : ''}. Les 4 dernières : ${rel.slice(-4).map((r) => n1.format(r.bot10)).join(' → ')}.`);
+  }
+  // What drove the score.
+  const st = (b.steps || []).filter((x) => x.contrib_bps != null).sort((a, c) => Math.abs(c.contrib_bps) - Math.abs(a.contrib_bps));
+  const why = (x) => {
+    const v = x.raw;
+    switch (x.feature) {
+      case 'lex_guidance': return v === 1 ? 'la direction a <b>relevé ses prévisions</b>' : v === -1 ? 'la direction a <b>abaissé ou retiré ses prévisions</b>' : "la direction <b>n'a pas changé ses prévisions</b> (ce qui est un peu moins bien que la moyenne, car beaucoup d'entreprises les relèvent)";
+      case 'sue': return v == null ? 'la surprise de bénéfice n\'est pas encore calculable (10-Q pas déposé)' : `le bénéfice par action est ${v > 1 ? 'nettement au-dessus' : v > 0.3 ? 'au-dessus' : v < -1 ? 'nettement en dessous' : v < -0.3 ? 'en dessous' : 'proche'} de celui du même trimestre l'an dernier, compte tenu de ses variations habituelles (SUE ${fmtRaw('sue', v)})`;
+      case 's_lex_tone': return v == null ? 'le ton ne peut pas encore être comparé à ses habitudes' : `le communiqué est écrit sur un ton ${v > 0.05 ? '<b>plus positif que d\'habitude</b>' : v < -0.05 ? '<b>moins positif que d\'habitude</b>' : 'proche de ses habitudes'}`;
+      case 'lex_tone': return `le ton général du texte est ${v > 0.2 ? 'positif' : v < -0.2 ? 'négatif' : 'neutre'}`;
+      case 's_lex_uncertainty': return `la direction emploie ${v > 0 ? 'plus' : 'moins'} de mots prudents que d'habitude`;
+      case 'beat': return v > 0 ? 'le bénéfice <b>bat le consensus</b> des analystes' : v < 0 ? 'le bénéfice <b>manque le consensus</b> des analystes' : 'le bénéfice est pile au consensus';
+      case 'surprise_px': return `l'écart au consensus représente ${pct(v, 2)} du cours de l'action`;
+      case 'surprise_sue': return v == null ? 'pas assez de surprises passées pour comparer' : `cette surprise est ${v > 1 ? 'nettement plus forte' : v > 0 ? 'un peu plus forte' : v < -1 ? 'nettement plus faible' : 'un peu plus faible'} que ses surprises habituelles`;
+      default: return x.label;
+    }
+  };
+  if (st.length) {
+    const pos = st.filter((x) => x.contrib_bps > 5).slice(0, 2), neg = st.filter((x) => x.contrib_bps < -5).slice(0, 2);
+    out.push(`<b>Ce qui fait la note :</b> ${pos.length ? 'en positif, ' + pos.map(why).join(' et ') + '. ' : ''}${neg.length ? 'En négatif, ' + neg.map(why).join(' et ') + '.' : ''}${!pos.length && !neg.length ? 'aucun ingrédient ne s\'écarte vraiment de la moyenne.' : ''}`);
+  }
+  // Figures: a year ago and the previous quarter.
+  if (!cs && (L.figures || []).length) {
+    const f = Object.fromEntries(L.figures.map((x) => [x.metric, x]));
+    const bits = [['revenue', "chiffre d'affaires"], ['eps_diluted', 'BPA'], ['operating_income', 'résultat opérationnel']].filter(([k]) => f[k]?.yoy != null).map(([k, l]) => `${l} ${pct(f[k].yoy, 0)}`);
+    if (bits.length) out.push(`<b>Sur un an</b> (même trimestre de l'année précédente, chiffres XBRL) : ${bits.join(', ')}.`);
+  }
+  if (cs && L.eps != null && L.est != null) out.push(`<b>Les chiffres :</b> BPA de ${usd(L.eps)} pour ${usd(L.est)} attendus par les analystes (${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}). Hors des États-Unis, le bot ne lit pas le texte du communiqué : il ne juge ni les prévisions ni le ton.`);
+  const q = (d.quarters || []).filter((x) => x.revenue != null);
+  if (q.length >= 2) { const a = q[q.length - 2], c = q[q.length - 1]; out.push(`<b>Par rapport au trimestre précédent :</b> chiffre d'affaires ${pct(c.revenue / a.revenue - 1, 0)}${c.op_margin != null && a.op_margin != null ? `, marge opérationnelle ${pct(c.op_margin, 1, false)} contre ${pct(a.op_margin, 1, false)}` : ''}. À lire avec prudence : beaucoup d'activités sont saisonnières, d'où la comparaison avec l'an dernier dans la note.`); }
+  // Guidance track record (US).
+  if (!cs) { const g = (d.releases || []).slice(-4).map((r) => r.guidance); const up = g.filter((x) => x === 1).length, dn = g.filter((x) => x === -1).length;
+    if (g.length >= 3) out.push(`<b>Prévisions sur les 4 dernières publications :</b> relevées ${up} fois, abaissées ${dn} fois${up >= 3 ? ' : la direction relève régulièrement, le marché finit par l\'attendre' : ''}.`); }
+  // Market reaction.
+  if (last) {
+    const r = last?.reaction_pct;
+    out.push(r == null ? '<b>Réaction du marché :</b> pas encore connue (il faut deux séances après la publication).' :
+      `<b>Réaction du marché :</b> ${pp(r, 1)} en deux séances par rapport ${cs && d.benchmark !== 'SPY' ? "à l'indice local" : 'au secteur'}, ${(r > 0) === (s > 5) ? 'dans le sens de la note' : 'à contre-sens de la note'}. ${(r > 0) !== (s > 5) ? "Ça arrive environ 4 fois sur 10 : la note ne voit pas ce que le marché attendait exactement, ni la conférence avec les analystes." : ''}`);
+  }
+  // Analysts.
+  const a = d.analysts || {};
+  if (a.score10 != null) {
+    const gap = a.score10 - s;
+    out.push(`<b>Et les analystes ?</b> Leur note est de ${n1.format(a.score10)}/10. ${Math.abs(gap) >= 2.5 ? `L'écart avec le bot est normal : les analystes recommandent l'action pour 12 mois (prix, stratégie, secteur), le bot juge seulement cette publication. ${gap > 0 ? "Les analystes peuvent rester à l'achat malgré un trimestre moyen s'ils croient à la suite." : "Une bonne publication ne suffit pas toujours à rendre l'action attractive à son prix actuel."}` : 'Les deux notes vont dans le même sens.'} Rappel : les analystes sont optimistes en moyenne, un 7/10 de leur part est une note ordinaire.`);
+  }
+  const nx = d.next || {};
+  if (nx.date && daysTo(nx.date) >= 0) out.push(`<b>Prochain rendez-vous :</b> ${dfr(nx.date)}${nx.estimated ? ' (date estimée)' : ''}${nx.implied?.earnings_only_pct != null ? `, les options anticipent un mouvement de ± ${n1.format(nx.implied.earnings_only_pct)} %` : nx.hist_abs_move_pct != null ? `, le cours a bougé de ± ${n1.format(nx.hist_abs_move_pct)} % en moyenne aux dernières publications` : ''}.`);
+  el.innerHTML = `<h2>Ce qu'il faut retenir</h2><p class="sub">Texte généré automatiquement à partir des chiffres de cette fiche. <a href="#x-faq">Questions fréquentes</a></p><ul class="take">${out.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+}
+
 // ---------- the score, explained ----------
 const ING = {
   sue: {
@@ -469,6 +534,20 @@ function miniBars(rows) {
   const mx = Math.max(...rows.map((r) => Math.abs(r[1])), 0.1);
   return `<div class="minibars">${rows.map(([l, v]) => `<div><span>${l}</span><s><u style="${v >= 0 ? 'left:50%' : 'right:50%'};width:${(Math.abs(v) / mx * 50).toFixed(1)}%;background:${v >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(v)}">${pp(v, 2)}</em></div>`).join('')}</div>`;
 }
+
+const FAQ = [
+  ["La note du bot dit-elle s'il faut acheter l'action ?", "Non. Elle juge la dernière publication de résultats : était-elle meilleure ou moins bonne que d'habitude ? Le cours intègre cette information en deux séances. Ensuite, les tests ne trouvent aucun gain exploitable après frais sur les 20 séances suivantes. Une note de 9 publiée trois jours après les résultats n'est donc pas un signal d'achat."],
+  ["Pourquoi la note du bot est-elle si différente de celle des analystes ?", "Elles ne mesurent pas la même chose. Le bot note une publication (le passé immédiat, sur deux séances). Les analystes recommandent l'action pour les 12 prochains mois, en tenant compte du prix, de la stratégie et du secteur. Une entreprise solide peut publier un trimestre décevant (bot à 3, analystes à 8) : les deux ont raison. Les analystes sont aussi optimistes en moyenne, avec moins de 10 % d'avis « vendre » : leur 7/10 est une note ordinaire, alors que la moyenne du bot est 5 par construction."],
+  ["Les analystes ne sont-ils pas forcément meilleurs que le bot ?", "Ils ont plus d'informations (rencontres avec la direction, modèles détaillés), mais leurs recommandations battent peu le marché une fois les frais payés, selon la littérature académique. Le bot ne cherche pas à les remplacer : il lit vite et de la même façon des dizaines de milliers de publications, et son résultat est vérifié publiquement sur ce site (graphique « Est-ce que la note fonctionne ? »)."],
+  ["La note juge-t-elle l'entreprise ?", "Non, seulement sa dernière publication. Une très bonne entreprise peut avoir un trimestre noté 2, une entreprise en difficulté un trimestre noté 9 (par exemple si elle relève enfin ses prévisions). Pour juger l'entreprise, regardez les chiffres sur 12 trimestres, l'historique des notes et l'avis des analystes."],
+  ["La note tient-elle compte des publications précédentes ?", "Oui, de trois façons. La surprise compare le bénéfice au même trimestre de l'an dernier, divisé par les variations habituelles de l'entreprise sur 8 trimestres. Le « ton vs habitudes » compare le texte à tous ses communiqués précédents. Et chaque fiche indique si la note est haute ou basse pour cette entreprise (bloc « Ce qu'il faut retenir » et graphique « Le bot face au marché »)."],
+  ["Une note de 9 suivie d'une baisse : le bot s'est-il trompé ?", "Pas forcément. Une note de 8 à 10 est suivie d'une hausse environ 6 fois sur 10, pas 10 sur 10. Le bot ne voit pas exactement ce que le marché attendait (le consensus détaillé, les rumeurs), ni ce qui se dit pendant la conférence avec les analystes. Il faut juger la note sur des centaines de publications, comme sur le graphique de validation, pas sur une seule."],
+  ["Pourquoi comparer au secteur et pas au cours brut ?", "Pour isoler l'effet de la publication. Si toute la tech baisse de 3 % le jour où Apple publie, ce n'est pas à cause des résultats d'Apple. On retire donc le mouvement de l'ETF sectoriel (ou de l'indice local hors des États-Unis)."],
+  ["Pourquoi deux notes différentes, aux États-Unis et ailleurs ?", "Aux États-Unis, tous les communiqués sont déposés à la SEC dans un format commun, gratuit et horodaté : le bot peut lire le texte (prévisions, ton). Ailleurs, il n'existe pas de telle base gratuite. La note y repose donc sur le bénéfice publié face au consensus des analystes, testée séparément sur 28 000 publications depuis 2005. Les deux sont sur la même échelle de 0 à 10, mais la note hors États-Unis ne juge ni les prévisions ni le ton."],
+  ["Pourquoi certaines notes manquent-elles ?", "Pas de consensus publié pour la société (fréquent pour celles qui publient tous les six mois, comme LVMH), pas encore de rapport trimestriel déposé, ou entreprise trop récemment cotée. Un ingrédient manquant compte comme moyen, ce qui rapproche la note de 5."],
+  ["Le chiffre « réaction prédite » paraît petit. Pourquoi ?", "C'est une moyenne : pour des publications semblables, certaines montent de 8 %, d'autres baissent de 6 %, et la moyenne est de +1,2 %. Le mouvement réel moyen, hausse ou baisse, est d'environ ± 5 %. La note classe ces moyennes, elle ne prédit pas le chiffre exact du lendemain."],
+  ["Qu'est-ce que la note IA ?", "Pour 10 entreprises, Claude a lu le communiqué en entier et extrait chaque élément avec la citation exacte (vérifiée mot pour mot dans le texte). Ça sert à contrôler ce que le dictionnaire rate (par exemple « not strong »). Elle n'est pas faite pour toutes les entreprises car le projet n'utilise aucune API payante."],
+];
 function drawExplain() {
   const M = IDX.method; if (!M) return;
   const w = W8(), N = n0.format(M.n_train);
@@ -603,6 +682,7 @@ function drawExplain() {
     $('x-wmarkets').tBodies[0].innerHTML = Wd.markets.sort((a, b) => b.n - a.n).map((m) => `<tr><td>${esc(m.market)}</td><td>${n0.format(m.n)}</td><td class="${sig(m.top_pct)}">${pp(m.top_pct, 2)}</td><td class="${sig(m.bottom_pct)}">${pp(m.bottom_pct, 2)}</td></tr>`).join('');
   } else $('x-monde').hidden = true;
 
+  $('x-faqlist').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   $('x-limits').innerHTML = [
     "<b>Ce n'est pas un conseil d'achat.</b> Le cours réagit à la publication en deux séances. Après, aucun ingrédient ne prédit le rendement des 20 jours suivants, une fois les frais déduits : quand la note est publiée, l'essentiel du mouvement a déjà eu lieu.",
     "<b>Pourquoi la note du bot peut être loin de celle des analystes.</b> Elles ne répondent pas à la même question. Le bot juge la dernière publication (meilleure ou moins bonne que prévu, sur deux séances). Les analystes recommandent d'acheter, garder ou vendre l'action pour les 12 mois à venir, en tenant compte du prix et de la stratégie. Une excellente entreprise peut publier un trimestre décevant : analystes à 8, bot à 3, et les deux ont raison. De plus, les analystes sont optimistes en moyenne (moins de 10 % d'avis « vendre ») : un 7/10 des analystes est une note moyenne, alors que la moyenne du bot est 5 par construction.",
