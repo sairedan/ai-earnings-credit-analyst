@@ -19,7 +19,7 @@ SITE, NOTES, STATE = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 idx = json.loads((SITE / "data" / "index.json").read_text())
 notes = {r["ticker"]: r for r in json.loads(NOTES.read_text())} if NOTES.exists() else {}
 reviewed = pd.read_csv("universe/reviewed.csv") if Path("universe/reviewed.csv").exists() else pd.DataFrame(columns=["ticker", "key", "code"])
-ok = {(r.ticker, str(r.key), r.code) for r in reviewed.itertuples()}
+ok = {(r.ticker, "" if pd.isna(r.key) else str(r.key), r.code) for r in reviewed.itertuples()}
 overrides = pd.read_csv("universe/overrides.csv") if Path("universe/overrides.csv").exists() else pd.DataFrame(columns=["accession"])
 overridden = set(overrides["accession"].astype(str))
 today = pd.Timestamp.today().normalize()
