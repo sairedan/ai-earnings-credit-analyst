@@ -72,10 +72,10 @@ jobs:
           ev.to_csv(f"data/events_{name}.csv", index=False)
           print(len(ev), "events,", ev.ticker.nunique(), "firms,", ev.car_reaction.notna().sum(), "with returns")
           PY
-      - name: Commit
+      - name: Push the panel to its own branch (data/ is not tracked on main)
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/events_*.csv
-          git diff --cached --quiet || git commit -m "Event panel for ${{ inputs.universe }}"
-          git pull --rebase && git push
+          name=$(basename "${{ inputs.universe }}" .csv)
+          mkdir /tmp/out && cp data/events_${name}.csv /tmp/out/
+          cd /tmp/out && git init -q -b panel-${name} && git add . \
+            && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Event panel for ${name}" \
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" panel-${name}

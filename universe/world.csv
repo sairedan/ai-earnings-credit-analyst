@@ -1,0 +1,648 @@
+ticker,company,market,currency,exchange,market_cap,index,cik
+AC.PA,Accor SA,France,EUR,PAR,11354574848.0,^FCHI,
+AI.PA,L'Air Liquide S.A.,France,EUR,PAR,116894359552.0,^FCHI,
+AIR.PA,Airbus SE,France,EUR,PAR,164141367296.0,^FCHI,
+MT.AS,ArcelorMittal S.A.,France,EUR,AMS,42935484416.0,^FCHI,
+CS.PA,AXA SA,France,EUR,PAR,97386078208.0,^FCHI,
+BNP.PA,BNP Paribas SA,France,EUR,PAR,103396638720.0,^FCHI,
+EN.PA,Bouygues SA,France,EUR,PAR,18367903744.0,^FCHI,
+BVI.PA,Bureau Veritas SA,France,EUR,PAR,14325812224.0,^FCHI,
+CAP.PA,Capgemini SE,France,EUR,PAR,20992499712.0,^FCHI,
+CA.PA,Carrefour SA,France,EUR,PAR,9322389504.0,^FCHI,
+ACA.PA,Crédit Agricole S.A.,France,EUR,PAR,46983213056.0,^FCHI,
+BN.PA,Danone S.A.,France,EUR,PAR,42566987776.0,^FCHI,
+DSY.PA,Dassault Systèmes SE,France,EUR,PAR,31136878592.0,^FCHI,
+EDEN.PA,Edenred SE,France,EUR,PAR,5823563264.0,^FCHI,
+FGR.PA,Eiffage SA,France,EUR,PAR,10847917056.0,^FCHI,
+ENGI.PA,Engie SA,France,EUR,PAR,66716364800.0,^FCHI,
+EL.PA,EssilorLuxottica Société anonyme,France,EUR,PAR,72584347648.0,^FCHI,
+ENX.PA,Euronext N.V.,France,EUR,PAR,,^FCHI,
+ERF.PA,Eurofins Scientific SE,France,EUR,PAR,16049871872.0,^FCHI,
+RMS.PA,Hermès International Société en commandite par actions,France,EUR,PAR,124026028032.0,^FCHI,
+KER.PA,Kering SA,France,EUR,PAR,18748022784.0,^FCHI,
+OR.PA,L'Oréal S.A.,France,EUR,PAR,241591681024.0,^FCHI,
+LR.PA,Legrand SA,France,EUR,PAR,35396161536.0,^FCHI,
+MC.PA,"LVMH Moët Hennessy - Louis Vuitton, Société Européenne",France,EUR,PAR,181385986048.0,^FCHI,
+ML.PA,Compagnie Générale des Établissements Michelin Société en commandite par actions,France,EUR,PAR,21942310912.0,^FCHI,
+ORA.PA,Orange S.A.,France,EUR,PAR,45273022464.0,^FCHI,
+RI.PA,Pernod Ricard SA,France,EUR,PAR,17097041920.0,^FCHI,
+PUB.PA,Publicis Groupe S.A.,France,EUR,PAR,,^FCHI,
+RNO.PA,Renault SA,France,EUR,PAR,8267398144.0,^FCHI,
+SAF.PA,Safran SA,France,EUR,PAR,134358106112.0,^FCHI,
+SGO.PA,Compagnie de Saint-Gobain S.A.,France,EUR,PAR,35300765696.0,^FCHI,
+SAN.PA,Sanofi,France,EUR,PAR,118553387008.0,^FCHI,
+SU.PA,Schneider Electric S.E.,France,EUR,PAR,135724187648.0,^FCHI,
+GLE.PA,Société Générale Société anonyme,France,EUR,PAR,49564901376.0,^FCHI,
+STLAP.PA,Stellantis N.V.,France,EUR,PAR,8631008256.0,^FCHI,
+STMPA.PA,STMicroelectronics N.V.,France,EUR,PAR,37794897920.0,^FCHI,
+TEP.PA,Teleperformance SE,France,EUR,PAR,3656327424.0,^FCHI,
+HO.PA,Thales S.A.,France,EUR,PAR,57532391424.0,^FCHI,
+TTE.PA,TotalEnergies SE,France,EUR,PAR,172642484224.0,^FCHI,
+URW.PA,Unibail-Rodamco-Westfield SE,France,EUR,PAR,13705630720.0,^FCHI,
+VIE.PA,Veolia Environnement SA,France,EUR,PAR,26161614848.0,^FCHI,
+DG.PA,Vinci SA,France,EUR,PAR,63050559488.0,^FCHI,
+VIV.PA,Vivendi SE,France,EUR,PAR,1687398656.0,^FCHI,
+AM.PA,Dassault Aviation société anonyme,France,EUR,PAR,27940251648.0,^FCHI,
+7203.T,Toyota Motor Corporation,Japon,JPY,JPX,41921640660992.0,^N225,
+8306.T,"Mitsubishi UFJ Financial Group, Inc.",Japon,JPY,JPX,34199364960256.0,^N225,
+6501.T,"Hitachi, Ltd.",Japon,JPY,JPX,26098821758976.0,^N225,
+9984.T,SoftBank Group Corp.,Japon,JPY,JPX,25242227441664.0,^N225,
+6758.T,Sony Group Corporation,Japon,JPY,JPX,24774543671296.0,^N225,
+9983.T,"Fast Retailing Co., Ltd.",Japon,JPY,JPX,23705887440896.0,^N225,
+6098.T,"Recruit Holdings Co., Ltd.",Japon,JPY,JPX,22622165270528.0,^N225,
+8316.T,"Sumitomo Mitsui Financial Group, Inc.",Japon,JPY,JPX,22477008797696.0,^N225,
+6857.T,Advantest Corporation,Japon,JPY,JPX,20722051186688.0,^N225,
+6861.T,Keyence Corporation,Japon,JPY,JPX,18970199457792.0,^N225,
+8058.T,Mitsubishi Corporation,Japon,JPY,JPX,18779199242240.0,^N225,
+8035.T,Tokyo Electron Limited,Japon,JPY,JPX,18665684598784.0,^N225,
+8411.T,"Mizuho Financial Group, Inc.",Japon,JPY,JPX,18210183184384.0,^N225,
+8001.T,ITOCHU Corporation,Japon,JPY,JPX,16208586866688.0,^N225,
+8766.T,"Tokio Marine Holdings, Inc.",Japon,JPY,JPX,16198937870336.0,^N225,
+285A.T,Kioxia Holdings Corporation,Japon,JPY,JPX,14623295143936.0,^N225,
+9432.T,"NTT, Inc.",Japon,JPY,JPX,14472960802816.0,^N225,
+8031.T,"Mitsui & Co., Ltd.",Japon,JPY,JPX,13416009826304.0,^N225,
+4519.T,"Chugai Pharmaceutical Co., Ltd.",Japon,JPY,JPX,12048916283392.0,^N225,
+9434.T,SoftBank Corp.,Japon,JPY,JPX,12046589493248.0,^N225,
+7011.T,"Mitsubishi Heavy Industries, Ltd.",Japon,JPY,JPX,11644988030976.0,^N225,
+4502.T,Takeda Pharmaceutical Company Limited,Japon,JPY,JPX,11170960375808.0,^N225,
+6503.T,Mitsubishi Electric Corporation,Japon,JPY,JPX,10771786366976.0,^N225,
+9433.T,KDDI Corporation,Japon,JPY,JPX,10674840272896.0,^N225,
+7974.T,"Nintendo Co., Ltd.",Japon,JPY,JPX,10584948998144.0,^N225,
+2914.T,Japan Tobacco Inc.,Japon,JPY,JPX,10524747104256.0,^N225,
+4063.T,"Shin-Etsu Chemical Co., Ltd.",Japon,JPY,JPX,10061996883968.0,^N225,
+7182.T,"JAPAN POST BANK Co., Ltd.",Japon,JPY,JPX,9956008919040.0,^N225,
+6981.T,"Murata Manufacturing Co., Ltd.",Japon,JPY,JPX,9861594087424.0,^N225,
+7741.T,HOYA Corporation,Japon,JPY,JPX,8247506370560.0,^N225,
+8053.T,Sumitomo Corporation,Japon,JPY,JPX,7898755235840.0,^N225,
+6701.T,NEC Corporation,Japon,JPY,JPX,7619580788736.0,^N225,
+8002.T,Marubeni Corporation,Japon,JPY,JPX,7549600923648.0,^N225,
+7267.T,"Honda Motor Co., Ltd.",Japon,JPY,JPX,7527148290048.0,^N225,
+8725.T,"MS&AD Insurance Group Holdings, Inc.",Japon,JPY,JPX,7345010114560.0,^N225,
+6702.T,Fujitsu Limited,Japon,JPY,JPX,7030591455232.0,^N225,
+6752.T,Panasonic Holdings Corporation,Japon,JPY,JPX,6850019328000.0,^N225,
+4578.T,"Otsuka Holdings Co., Ltd.",Japon,JPY,JPX,6682179534848.0,^N225,
+6367.T,"Daikin Industries,Ltd.",Japon,JPY,JPX,6599062585344.0,^N225,
+8750.T,"Daiichi Life Group, Inc.",Japon,JPY,JPX,6308087463936.0,^N225,
+8630.T,"Sompo Holdings, Inc.",Japon,JPY,JPX,6295430103040.0,^N225,
+6178.T,"Japan Post Holdings Co., Ltd.",Japon,JPY,JPX,6130713493504.0,^N225,
+8015.T,Toyota Tsusho Corporation,Japon,JPY,JPX,5866660036608.0,^N225,
+4661.T,"Oriental Land Co., Ltd.",Japon,JPY,JPX,5756908732416.0,^N225,
+6954.T,Fanuc Corporation,Japon,JPY,JPX,5675412357120.0,^N225,
+8591.T,ORIX Corporation,Japon,JPY,JPX,5670671745024.0,^N225,
+4568.T,"Daiichi Sankyo Company, Limited",Japon,JPY,JPX,5462553526272.0,^N225,
+5108.T,Bridgestone Corporation,Japon,JPY,JPX,5433829883904.0,^N225,
+6301.T,Komatsu Ltd.,Japon,JPY,JPX,5411726950400.0,^N225,
+8802.T,"Mitsubishi Estate Co., Ltd.",Japon,JPY,JPX,5165008027648.0,^N225,
+6902.T,DENSO Corporation,Japon,JPY,JPX,5056312639488.0,^N225,
+4901.T,FUJIFILM Holdings Corporation,Japon,JPY,JPX,5051061895168.0,^N225,
+3382.T,"Seven & i Holdings Co., Ltd.",Japon,JPY,JPX,5039727312896.0,^N225,
+6146.T,Disco Corporation,Japon,JPY,JPX,5024978567168.0,^N225,
+6762.T,TDK Corporation,Japon,JPY,JPX,4874920525824.0,^N225,
+4503.T,Astellas Pharma Inc.,Japon,JPY,JPX,4829776183296.0,^N225,
+5802.T,"Sumitomo Electric Industries, Ltd.",Japon,JPY,JPX,4809907240960.0,^N225,
+7832.T,BANDAI NAMCO Holdings Inc.,Japon,JPY,JPX,4703971180544.0,^N225,
+9020.T,East Japan Railway Company,Japon,JPY,JPX,4580934942720.0,^N225,
+6723.T,Renesas Electronics Corporation,Japon,JPY,JPX,4577860517888.0,^N225,
+8309.T,"Sumitomo Mitsui Trust Group, Inc.",Japon,JPY,JPX,4436611039232.0,^N225,
+9766.T,Konami Group Corporation,Japon,JPY,JPX,4419136520192.0,^N225,
+8801.T,"Mitsui Fudosan Co., Ltd.",Japon,JPY,JPX,4373674196992.0,^N225,
+8308.T,"Resona Holdings, Inc.",Japon,JPY,JPX,4304571203584.0,^N225,
+7269.T,Suzuki Motor Corporation,Japon,JPY,JPX,4287089606656.0,^N225,
+9022.T,Central Japan Railway Company,Japon,JPY,JPX,4246065905664.0,^N225,
+7751.T,Canon Inc.,Japon,JPY,JPX,4154115751936.0,^N225,
+8604.T,"Nomura Holdings, Inc.",Japon,JPY,JPX,4117930704896.0,^N225,
+4307.T,"Nomura Research Institute, Ltd.",Japon,JPY,JPX,4073859055616.0,^N225,
+2802.T,"Ajinomoto Co., Inc.",Japon,JPY,JPX,4068051517440.0,^N225,
+6273.T,SMC Corporation,Japon,JPY,JPX,4067551608832.0,^N225,
+5803.T,Fujikura Ltd.,Japon,JPY,JPX,3979844780032.0,^N225,
+4543.T,Terumo Corporation,Japon,JPY,JPX,3893140652032.0,^N225,
+6971.T,Kyocera Corporation,Japon,JPY,JPX,3744435011584.0,^N225,
+1605.T,Inpex Corporation,Japon,JPY,JPX,3740201385984.0,^N225,
+4452.T,Kao Corporation,Japon,JPY,JPX,3707698413568.0,^N225,
+4689.T,LY Corporation,Japon,JPY,JPX,3686643793920.0,^N225,
+5401.T,Nippon Steel Corporation,Japon,JPY,JPX,3632258875392.0,^N225,
+4612.T,"Nippon Paint Holdings Co., Ltd.",Japon,JPY,JPX,3555733012480.0,^N225,
+6920.T,Lasertec Corporation,Japon,JPY,JPX,3520984776704.0,^N225,
+8830.T,"Sumitomo Realty & Development Co., Ltd.",Japon,JPY,JPX,3406542667776.0,^N225,
+4062.T,"Ibiden Co.,Ltd.",Japon,JPY,JPX,3216212230144.0,^N225,
+8267.T,"Aeon Co., Ltd.",Japon,JPY,JPX,3150103183360.0,^N225,
+5020.T,"ENEOS Holdings, Inc.",Japon,JPY,JPX,3147816763392.0,^N225,
+9503.T,"The Kansai Electric Power Company, Incorporated",Japon,JPY,JPX,3117554073600.0,^N225,
+9735.T,"SECOM CO., LTD.",Japon,JPY,JPX,2966847750144.0,^N225,
+7013.T,IHI Corporation,Japon,JPY,JPX,2925442367488.0,^N225,
+4684.T,"OBIC Co.,Ltd.",Japon,JPY,JPX,2925251264512.0,^N225,
+1925.T,"Daiwa House Industry Co., Ltd.",Japon,JPY,JPX,2906261028864.0,^N225,
+6326.T,Kubota Corporation,Japon,JPY,JPX,2800774545408.0,^N225,
+4507.T,"Shionogi & Co., Ltd.",Japon,JPY,JPX,2796105236480.0,^N225,
+9101.T,Nippon Yusen Kabushiki Kaisha,Japon,JPY,JPX,2784921124864.0,^N225,
+4004.T,Resonac Holdings Corporation,Japon,JPY,JPX,2725141020672.0,^N225,
+7936.T,ASICS Corporation,Japon,JPY,JPX,2702851964928.0,^N225,
+3659.T,"NEXON Co., Ltd.",Japon,JPY,JPX,2655157223424.0,^N225,
+4091.T,Nippon Sanso Holdings Corporation,Japon,JPY,JPX,2642133123072.0,^N225,
+2502.T,"Asahi Group Holdings, Ltd.",Japon,JPY,JPX,2619628060672.0,^N225,
+7453.T,"Ryohin Keikaku Co., Ltd.",Japon,JPY,JPX,2472519139328.0,^N225,
+1802.T,Obayashi Corporation,Japon,JPY,JPX,2471477641216.0,^N225,
+6594.T,Nidec Corporation,Japon,JPY,JPX,2440488550400.0,^N225,
+9104.T,"Mitsui O.S.K. Lines, Ltd.",Japon,JPY,JPX,2395268448256.0,^N225,
+2503.T,"Kirin Holdings Company, Limited",Japon,JPY,JPX,2370750382080.0,^N225,
+6988.T,Nitto Denko Corporation,Japon,JPY,JPX,2365977788416.0,^N225,
+8601.T,Daiwa Securities Group Inc.,Japon,JPY,JPX,2356401143808.0,^N225,
+1812.T,Kajima Corporation,Japon,JPY,JPX,2350785232896.0,^N225,
+9531.T,"Tokyo Gas Co.,Ltd.",Japon,JPY,JPX,2305806827520.0,^N225,
+9532.T,"Osaka Gas Co., Ltd.",Japon,JPY,JPX,2293614772224.0,^N225,
+8697.T,"Japan Exchange Group, Inc.",Japon,JPY,JPX,2274764259328.0,^N225,
+6532.T,"Baycurrent, Inc.",Japon,JPY,JPX,2267963719680.0,^N225,
+8795.T,"T&D Holdings, Inc.",Japon,JPY,JPX,2234120404992.0,^N225,
+7532.T,Pan Pacific International Holdings Corporation,Japon,JPY,JPX,2228177862656.0,^N225,
+3407.T,Asahi Kasei Corporation,Japon,JPY,JPX,2145425424384.0,^N225,
+3402.T,"Toray Industries, Inc.",Japon,JPY,JPX,2123846647808.0,^N225,
+7733.T,Olympus Corporation,Japon,JPY,JPX,2121453142016.0,^N225,
+1928.T,"Sekisui House, Ltd.",Japon,JPY,JPX,2094991409152.0,^N225,
+1801.T,Taisei Corporation,Japon,JPY,JPX,2075705344000.0,^N225,
+7270.T,Subaru Corporation,Japon,JPY,JPX,1994665492480.0,^N225,
+9502.T,"Chubu Electric Power Company, Incorporated",Japon,JPY,JPX,1967807660032.0,^N225,
+9697.T,"Capcom Co., Ltd.",Japon,JPY,JPX,1962022141952.0,^N225,
+7181.T,"Japan Post Insurance Co., Ltd.",Japon,JPY,JPX,1933814005760.0,^N225,
+9435.T,"Hikari Tsushin, Inc.",Japon,JPY,JPX,1892208607232.0,^N225,
+9107.T,"Kawasaki Kisen Kaisha, Ltd.",Japon,JPY,JPX,1872202694656.0,^N225,
+9843.T,"Nitori Holdings Co., Ltd.",Japon,JPY,JPX,1856779452416.0,^N225,
+7550.T,"Zensho Holdings Co., Ltd.",Japon,JPY,JPX,1855492194304.0,^N225,
+8593.T,Mitsubishi HC Capital Inc.,Japon,JPY,JPX,1849879822336.0,^N225,
+6504.T,"Fuji Electric Co., Ltd.",Japon,JPY,JPX,1830821167104.0,^N225,
+8113.T,Unicharm Corporation,Japon,JPY,JPX,1800817475584.0,^N225,
+6383.T,"Daifuku Co., Ltd.",Japon,JPY,JPX,1766127566848.0,^N225,
+7309.T,Shimano Inc.,Japon,JPY,JPX,1729871085568.0,^N225,
+8473.T,"SBI Holdings, Inc.",Japon,JPY,JPX,1726489952256.0,^N225,
+5016.T,JX Advanced Metals Corporation,Japon,JPY,JPX,1709406814208.0,^N225,
+7186.T,"Yokohama Financial Group, Inc.",Japon,JPY,JPX,1704594767872.0,^N225,
+7272.T,"Yamaha Motor Co., Ltd.",Japon,JPY,JPX,1698097135616.0,^N225,
+6361.T,Ebara Corporation,Japon,JPY,JPX,1686518759424.0,^N225,
+7012.T,"Kawasaki Heavy Industries, Ltd.",Japon,JPY,JPX,1683758383104.0,^N225,
+2801.T,Kikkoman Corporation,Japon,JPY,JPX,1657198870528.0,^N225,
+5838.T,"Rakuten Bank, Ltd.",Japon,JPY,JPX,1644354469888.0,^N225,
+4911.T,"Shiseido Company, Limited",Japon,JPY,JPX,1642056515584.0,^N225,
+8421.T,Shinkin Central Bank,Japon,JPY,JPX,1637145772032.0,^N225,
+1803.T,Shimizu Corporation,Japon,JPY,JPX,1618133254144.0,^N225,
+7259.T,Aisin Corporation,Japon,JPY,JPX,1613852966912.0,^N225,
+9201.T,"Japan Airlines Co., Ltd.",Japon,JPY,JPX,1612749996032.0,^N225,
+2587.T,Suntory Beverage & Food Limited,Japon,JPY,JPX,1602472116224.0,^N225,
+8331.T,"The Chiba Bank, Ltd.",Japon,JPY,JPX,1586523930624.0,^N225,
+5713.T,"Sumitomo Metal Mining Co., Ltd.",Japon,JPY,JPX,1585911431168.0,^N225,
+4768.T,Otsuka Corporation,Japon,JPY,JPX,1576339374080.0,^N225,
+9602.T,"Toho Co., Ltd.",Japon,JPY,JPX,1574833750016.0,^N225,
+9202.T,ANA Holdings Inc.,Japon,JPY,JPX,1521972281344.0,^N225,
+9021.T,West Japan Railway Company,Japon,JPY,JPX,1509248598016.0,^N225,
+7701.T,Shimadzu Corporation,Japon,JPY,JPX,1508199104512.0,^N225,
+005930.KS,"Samsung Electronics Co., Ltd.",Corée du Sud,KRW,KSC,1164983840800768.0,^KS11,
+000660.KS,SK hynix Inc.,Corée du Sud,KRW,KSC,833514840784896.0,^KS11,
+402340.KS,"SK Square Co., Ltd.",Corée du Sud,KRW,KSC,91055898755072.0,^KS11,
+005380.KS,Hyundai Motor Company,Corée du Sud,KRW,KSC,83029829615616.0,^KS11,
+373220.KS,"LG Energy Solution, Ltd.",Corée du Sud,KRW,KSC,82016997474304.0,^KS11,
+009150.KS,"Samsung Electro-Mechanics Co., Ltd.",Corée du Sud,KRW,KSC,71241058746368.0,^KS11,
+207940.KS,"Samsung Biologics Co.,Ltd.",Corée du Sud,KRW,KSC,68155875524608.0,^KS11,
+028260.KS,Samsung C&T Corporation,Corée du Sud,KRW,KSC,51299626254336.0,^KS11,
+032830.KS,"Samsung Life Insurance Co., Ltd.",Corée du Sud,KRW,KSC,49742214070272.0,^KS11,
+105560.KS,KB Financial Group Inc.,Corée du Sud,KRW,KSC,48635169472512.0,^KS11,
+068270.KS,"Celltrion, Inc.",Corée du Sud,KRW,KSC,48575606161408.0,^KS11,
+000270.KS,Kia Corporation,Corée du Sud,KRW,KSC,41773770473472.0,^KS11,
+012330.KS,"Hyundai Mobis Co.,Ltd",Corée du Sud,KRW,KSC,40218300252160.0,^KS11,
+055550.KS,"Shinhan Financial Group Co., Ltd.",Corée du Sud,KRW,KSC,38838294544384.0,^KS11,
+012450.KS,"Hanwha Aerospace Co., Ltd.",Corée du Sud,KRW,KSC,37185285783552.0,^KS11,
+006400.KS,"Samsung SDI Co., Ltd.",Corée du Sud,KRW,KSC,34703891496960.0,^KS11,
+034020.KS,"Doosan Enerbility Co., Ltd.",Corée du Sud,KRW,KSC,33170992922624.0,^KS11,
+066570.KS,LG Electronics Inc.,Corée du Sud,KRW,KSC,30056629927936.0,^KS11,
+086790.KS,Hana Financial Group Inc.,Corée du Sud,KRW,KSC,29648903733248.0,^KS11,
+329180.KS,"HD Hyundai Heavy Industries Co., Ltd.",Corée du Sud,KRW,KSC,29381177114624.0,^KS11,
+034730.KS,SK Inc.,Corée du Sud,KRW,KSC,28727729717248.0,^KS11,
+000810.KS,"Samsung Fire & Marine Insurance Co., Ltd.",Corée du Sud,KRW,KSC,24783047622656.0,^KS11,
+035420.KS,NAVER Corporation,Corée du Sud,KRW,KSC,24374725836800.0,^KS11,
+010120.KS,"LS ELECTRIC Co., Ltd.",Corée du Sud,KRW,KSC,22917951782912.0,^KS11,
+018260.KS,"Samsung SDS Co., Ltd.",Corée du Sud,KRW,KSC,22663602896896.0,^KS11,
+011200.KS,"HMM Co.,Ltd",Corée du Sud,KRW,KSC,22307577790464.0,^KS11,
+316140.KS,Woori Financial Group Inc.,Corée du Sud,KRW,KSC,21587919110144.0,^KS11,
+051910.KS,"LG Chem, Ltd.",Corée du Sud,KRW,KSC,20860314320896.0,^KS11,
+005490.KS,POSCO Holdings Inc.,Corée du Sud,KRW,KSC,20682282893312.0,^KS11,
+138040.KS,Meritz Financial Group Inc.,Corée du Sud,KRW,KSC,20624267280384.0,^KS11,
+298040.KS,Hyosung Heavy Industries Corporation,Corée du Sud,KRW,KSC,20551011663872.0,^KS11,
+010130.KS,"Korea Zinc Company, Ltd.",Corée du Sud,KRW,KSC,19985367826432.0,^KS11,
+267260.KS,"HD Hyundai Electric Co., Ltd.",Corée du Sud,KRW,KSC,19939958194176.0,^KS11,
+009540.KS,"HD Korea Shipbuilding & Offshore Engineering Co., Ltd.",Corée du Sud,KRW,KSC,18845450371072.0,^KS11,
+086280.KS,"Hyundai Glovis Co., Ltd.",Corée du Sud,KRW,KSC,17100000198656.0,^KS11,
+033780.KS,KT&G Corporation,Corée du Sud,KRW,KSC,16231344111616.0,^KS11,
+003550.KS,LG Corp.,Corée du Sud,KRW,KSC,16114233901056.0,^KS11,
+042700.KS,"HANMI Semiconductor Co., Ltd.",Corée du Sud,KRW,KSC,15944789262336.0,^KS11,
+042660.KS,"Hanwha Ocean Co., Ltd.",Corée du Sud,KRW,KSC,15876528013312.0,^KS11,
+096770.KS,"SK Innovation Co., Ltd.",Corée du Sud,KRW,KSC,15723547066368.0,^KS11,
+017670.KS,"SK Telecom Co., Ltd.",Corée du Sud,KRW,KSC,15553305509888.0,^KS11,
+003670.KS,"Posco Future M Co., Ltd.",Corée du Sud,KRW,KSC,15458846638080.0,^KS11,
+006800.KS,"Mirae Asset Securities Co., Ltd.",Corée du Sud,KRW,KSC,14623911706624.0,^KS11,
+024110.KS,Industrial Bank of Korea,Corée du Sud,KRW,KSC,14529099464704.0,^KS11,
+028050.KS,"Samsung E&A Co., Ltd.",Corée du Sud,KRW,KSC,14112000049152.0,^KS11,
+010140.KS,"Samsung Heavy Industries Co., Ltd.",Corée du Sud,KRW,KSC,13717655781376.0,^KS11,
+272210.KS,"Hanwha Systems Co., Ltd.",Corée du Sud,KRW,KSC,13388717490176.0,^KS11,
+035720.KS,Kakao Corp.,Corée du Sud,KRW,KSC,13306879279104.0,^KS11,
+307950.KS,Hyundai Autoever Corporation,Corée du Sud,KRW,KSC,12779575574528.0,^KS11,
+196170.KQ,ALTEOGEN Inc.,Corée du Sud,KRW,KOE,12547203792896.0,^KS11,
+003490.KS,"Korean Airlines Co.,Ltd.",Corée du Sud,KRW,KSC,11611657994240.0,^KS11,
+180640.KS,Hanjin Kal,Corée du Sud,KRW,KSC,11574323445760.0,^KS11,
+000150.KS,Doosan Corporation,Corée du Sud,KRW,KSC,11176358445056.0,^KS11,
+030200.KS,KT Corporation,Corée du Sud,KRW,KSC,11078595510272.0,^KS11,
+010950.KS,S-Oil Corporation,Corée du Sud,KRW,KSC,10885329321984.0,^KS11,
+278470.KS,"APR Co., Ltd.",Corée du Sud,KRW,KSC,10594998550528.0,^KS11,
+267250.KS,"HD Hyundai Co., Ltd.",Corée du Sud,KRW,KSC,10423594123264.0,^KS11,
+047810.KS,"Korea Aerospace Industries, Ltd.",Corée du Sud,KRW,KSC,10381098483712.0,^KS11,
+247540.KQ,"EcoPro BM Co., Ltd.",Corée du Sud,KRW,KOE,10373973409792.0,^KS11,
+005830.KS,"DB Insurance Co., Ltd.",Corée du Sud,KRW,KSC,10321518395392.0,^KS11,
+0700.HK,Tencent Holdings Limited,Hong Kong,HKD,HKG,3102987780096.0,^HSI,
+1398.HK,Industrial and Commercial Bank of China Limited,Hong Kong,HKD,HKG,2810263371776.0,^HSI,
+0939.HK,China Construction Bank Corporation,Hong Kong,HKD,HKG,2678787932160.0,^HSI,
+1288.HK,Agricultural Bank of China Limited,Hong Kong,HKD,HKG,2393884065792.0,^HSI,
+0005.HK,HSBC Holdings plc,Hong Kong,HKD,HKG,2063414984704.0,^HSI,
+3988.HK,Bank of China Limited,Hong Kong,HKD,HKG,1926830096384.0,^HSI,
+0857.HK,PetroChina Company Limited,Hong Kong,HKD,HKG,1732293558272.0,^HSI,
+0941.HK,China Mobile Limited,Hong Kong,HKD,HKG,1695372804096.0,^HSI,
+9988.HK,Alibaba Group Holding Limited,Hong Kong,HKD,HKG,1623167074304.0,^HSI,
+3750.HK,"Contemporary Amperex Technology Co., Limited",Hong Kong,HKD,HKG,1390951268352.0,^HSI,
+3968.HK,"China Merchants Bank Co., Ltd.",Hong Kong,HKD,HKG,1321519939584.0,^HSI,
+6288.HK,"Fast Retailing Co., Ltd.",Hong Kong,HKD,HKG,1136041394176.0,^HSI,
+0883.HK,CNOOC Limited,Hong Kong,HKD,HKG,1026647064576.0,^HSI,
+2318.HK,"Ping An Insurance (Group) Company of China, Ltd.",Hong Kong,HKD,HKG,902847004672.0,^HSI,
+1088.HK,China Shenhua Energy Company Limited,Hong Kong,HKD,HKG,902209077248.0,^HSI,
+0300.HK,"Midea Group Co., Ltd.",Hong Kong,HKD,HKG,775147487232.0,^HSI,
+3328.HK,"Bank of Communications Co., Ltd.",Hong Kong,HKD,HKG,759044964352.0,^HSI,
+1299.HK,AIA Group Limited,Hong Kong,HKD,HKG,738231844864.0,^HSI,
+2899.HK,Zijin Mining Group Company Limited,Hong Kong,HKD,HKG,654778695680.0,^HSI,
+1658.HK,"Postal Savings Bank of China Co., Ltd.",Hong Kong,HKD,HKG,641908080640.0,^HSI,
+2628.HK,China Life Insurance Company Limited,Hong Kong,HKD,HKG,629172338688.0,^HSI,
+1810.HK,Xiaomi Corporation,Hong Kong,HKD,HKG,628838170624.0,^HSI,
+2359.HK,"WuXi AppTec Co., Ltd.",Hong Kong,HKD,HKG,597269151744.0,^HSI,
+0386.HK,China Petroleum & Chemical Corporation,Hong Kong,HKD,HKG,555326373888.0,^HSI,
+3308.HK,"Zhongji Innolight Co., Ltd.",Hong Kong,HKD,HKG,543927074816.0,^HSI,
+9633.HK,"Nongfu Spring Co., Ltd.",Hong Kong,HKD,HKG,542754439168.0,^HSI,
+9999.HK,"NetEase, Inc.",Hong Kong,HKD,HKG,535813586944.0,^HSI,
+0945.HK,Manulife Financial Corporation,Hong Kong,HKD,HKG,519050231808.0,^HSI,
+1211.HK,BYD Company Limited,Hong Kong,HKD,HKG,511930630144.0,^HSI,
+2388.HK,BOC Hong Kong (Holdings) Limited,Hong Kong,HKD,HKG,465202348032.0,^HSI,
+0998.HK,China CITIC Bank Corporation Limited,Hong Kong,HKD,HKG,462967734272.0,^HSI,
+0388.HK,Hong Kong Exchanges and Clearing Limited,Hong Kong,HKD,HKG,446697144320.0,^HSI,
+3690.HK,Meituan,Hong Kong,HKD,HKG,421845336064.0,^HSI,
+2888.HK,Standard Chartered PLC,Hong Kong,HKD,HKG,405022343168.0,^HSI,
+6160.HK,BeOne Medicines AG,Hong Kong,HKD,HKG,402121457664.0,^HSI,
+0728.HK,China Telecom Corporation Limited,Hong Kong,HKD,HKG,400800677888.0,^HSI,
+0981.HK,Semiconductor Manufacturing International Corporation,Hong Kong,HKD,HKG,393361391616.0,^HSI,
+0267.HK,CITIC Limited,Hong Kong,HKD,HKG,380500639744.0,^HSI,
+0019.HK,Swire Pacific Limited,Hong Kong,HKD,HKG,377303728128.0,^HSI,
+2328.HK,PICC Property and Casualty Company Limited,Hong Kong,HKD,HKG,375235444736.0,^HSI,
+2475.HK,"Luxshare Precision Industry Co., Ltd.",Hong Kong,HKD,HKG,336694018048.0,^HSI,
+6030.HK,CITIC Securities Company Limited,Hong Kong,HKD,HKG,307485671424.0,^HSI,
+0016.HK,Sun Hung Kai Properties Limited,Hong Kong,HKD,HKG,304266936320.0,^HSI,
+2259.HK,Zijin Gold International Company Limited,Hong Kong,HKD,HKG,303229239296.0,^HSI,
+1276.HK,"Jiangsu Hengrui Pharmaceuticals Co.,Ltd",Hong Kong,HKD,HKG,287523504128.0,^HSI,
+9618.HK,"JD.com, Inc.",Hong Kong,HKD,HKG,283817541632.0,^HSI,
+1919.HK,"COSCO SHIPPING Holdings Co., Ltd.",Hong Kong,HKD,HKG,270481457152.0,^HSI,
+2601.HK,"China Pacific Insurance (Group) Co., Ltd.",Hong Kong,HKD,HKG,251668135936.0,^HSI,
+0669.HK,Techtronic Industries Company Limited,Hong Kong,HKD,HKG,244120780800.0,^HSI,
+0001.HK,CK Hutchison Holdings Limited,Hong Kong,HKD,HKG,243207815168.0,^HSI,
+3993.HK,CMOC Group Limited,Hong Kong,HKD,HKG,240472047616.0,^HSI,
+2513.HK,"Z.AI Co., Ltd.",Hong Kong,HKD,HKG,237162840064.0,^HSI,
+0992.HK,Lenovo Group Limited,Hong Kong,HKD,HKG,232279670784.0,^HSI,
+2378.HK,Prudential plc,Hong Kong,HKD,HKG,226299625472.0,^HSI,
+1339.HK,The People's Insurance Company (Group) of China Limited,Hong Kong,HKD,HKG,225542356992.0,^HSI,
+2020.HK,ANTA Sports Products Limited,Hong Kong,HKD,HKG,219146518528.0,^HSI,
+2714.HK,"Muyuan Foods Group Co., Ltd.",Hong Kong,HKD,HKG,218450165760.0,^HSI,
+9961.HK,Trip.com Group Limited,Hong Kong,HKD,HKG,210573426688.0,^HSI,
+2269.HK,WuXi Biologics (Cayman) Inc.,Hong Kong,HKD,HKG,208080502784.0,^HSI,
+3692.HK,Hansoh Pharmaceutical Group Company Limited,Hong Kong,HKD,HKG,206496563200.0,^HSI,
+6690.HK,"Haier Smart Home Co., Ltd.",Hong Kong,HKD,HKG,206241579008.0,^HSI,
+2611.HK,"Guotai Haitong Securities Co., Ltd.",Hong Kong,HKD,HKG,204291899392.0,^HSI,
+6809.HK,"Montage Technology Co., Ltd.",Hong Kong,HKD,HKG,197849219072.0,^HSI,
+0002.HK,CLP Holdings Limited,Hong Kong,HKD,HKG,194031419392.0,^HSI,
+0066.HK,MTR Corporation Limited,Hong Kong,HKD,HKG,192494632960.0,^HSI,
+1109.HK,China Resources Land Limited,Hong Kong,HKD,HKG,189540368384.0,^HSI,
+9992.HK,Pop Mart International Group Limited,Hong Kong,HKD,HKG,184096653312.0,^HSI,
+2338.HK,"Weichai Power Co., Ltd.",Hong Kong,HKD,HKG,180407795712.0,^HSI,
+1038.HK,CK Infrastructure Holdings Limited,Hong Kong,HKD,HKG,178640420864.0,^HSI,
+1113.HK,CK Asset Holdings Limited,Hong Kong,HKD,HKG,175338881024.0,^HSI,
+6818.HK,China Everbright Bank Company Limited,Hong Kong,HKD,HKG,170166386688.0,^HSI,
+9888.HK,"Baidu, Inc.",Hong Kong,HKD,HKG,166859882496.0,^HSI,
+1378.HK,China Hongqiao Group Limited,Hong Kong,HKD,HKG,165774573568.0,^HSI,
+1766.HK,CRRC Corporation Limited,Hong Kong,HKD,HKG,164587978752.0,^HSI,
+3288.HK,Foshan Haitian Flavouring and Food Company Ltd.,Hong Kong,HKD,HKG,164098785280.0,^HSI,
+1816.HK,"CGN Power Co., Ltd.",Hong Kong,HKD,HKG,161848737792.0,^HSI,
+3986.HK,GigaDevice Semiconductor Inc.,Hong Kong,HKD,HKG,161209466880.0,^HSI,
+2423.HK,KE Holdings Inc.,Hong Kong,HKD,HKG,159439323136.0,^HSI,
+0788.HK,China Tower Corporation Limited,Hong Kong,HKD,HKG,153834553344.0,^HSI,
+6936.HK,"S.F. Holding Co., Ltd.",Hong Kong,HKD,HKG,153460736000.0,^HSI,
+601398.SS,Industrial and Commercial Bank of China Limited,Chine,CNY,SHH,3111426457600.0,000300.SS,
+601939.SS,China Construction Bank Corporation,Chine,CNY,SHH,3026716196864.0,000300.SS,
+601288.SS,Agricultural Bank of China Limited,Chine,CNY,SHH,,000300.SS,
+688825.SS,CXMT Corporation,Chine,CNY,SHH,2592493535232.0,000300.SS,
+601857.SS,PetroChina Company Limited,Chine,CNY,SHH,2300573646848.0,000300.SS,
+600941.SS,China Mobile Limited,Chine,CNY,SHH,2272798179328.0,000300.SS,
+601988.SS,Bank of China Limited,Chine,CNY,SHH,2197488664576.0,000300.SS,
+600938.SS,CNOOC Limited,Chine,CNY,SHH,1434454065152.0,000300.SS,
+601088.SS,China Shenhua Energy Company Limited,Chine,CNY,SHH,1116937519104.0,000300.SS,
+600036.SS,"China Merchants Bank Co., Ltd.",Chine,CNY,SHH,1082688012288.0,000300.SS,
+688981.SS,Semiconductor Manufacturing International Corporation,Chine,CNY,SHH,991958532096.0,000300.SS,
+601318.SS,"Ping An Insurance (Group) Company of China, Ltd.",Chine,CNY,SHH,,000300.SS,
+601628.SS,China Life Insurance Company Limited,Chine,CNY,SHH,975697608704.0,000300.SS,
+300750.SZ,"Contemporary Amperex Technology Co., Limited",Chine,CNY,SHZ,961357348864.0,000300.SS,
+601328.SS,"Bank of Communications Co., Ltd.",Chine,CNY,SHH,766997692416.0,000300.SS,
+600900.SS,"China Yangtze Power Co., Ltd.",Chine,CNY,SHH,747259363328.0,000300.SS,
+601138.SS,"Foxconn Industrial Internet Co., Ltd.",Chine,CNY,SHH,742565871616.0,000300.SS,
+000333.SZ,"Midea Group Co., Ltd.",Chine,CNY,SHZ,701074505728.0,000300.SS,
+600028.SS,China Petroleum & Chemical Corporation,Chine,CNY,SHH,696336056320.0,000300.SS,
+002594.SZ,BYD Company Limited,Chine,CNY,SHZ,680689991680.0,000300.SS,
+601658.SS,"Postal Savings Bank of China Co., Ltd.",Chine,CNY,SHH,673733279744.0,000300.SS,
+601899.SS,Zijin Mining Group Company Limited,Chine,CNY,SHH,659033948160.0,000300.SS,
+601728.SS,China Telecom Corporation Limited,Chine,CNY,SHH,640548995072.0,000300.SS,
+688256.SS,Cambricon Technologies Corporation Limited,Chine,CNY,SHH,565968633856.0,000300.SS,
+601998.SS,China CITIC Bank Corporation Limited,Chine,CNY,SHH,525290307584.0,000300.SS,
+603259.SS,"WuXi AppTec Co., Ltd.",Chine,CNY,SHH,474052001792.0,000300.SS,
+300308.SZ,"Zhongji Innolight Co., Ltd.",Chine,CNY,SHZ,470578987008.0,000300.SS,
+688041.SS,"Hygon Information Technology Co., Ltd.",Chine,CNY,SHH,420889886720.0,000300.SS,
+601166.SS,"Industrial Bank Co., Ltd.",Chine,CNY,SHH,416908443648.0,000300.SS,
+688235.SS,BeOne Medicines AG,Chine,CNY,SHH,410897448960.0,000300.SS,
+600030.SS,CITIC Securities Company Limited,Chine,CNY,SHH,391700480000.0,000300.SS,
+002371.SZ,"NAURA Technology Group Co., Ltd.",Chine,CNY,SHZ,384396918784.0,000300.SS,
+002475.SZ,"Luxshare Precision Industry Co., Ltd.",Chine,CNY,SHZ,377676791808.0,000300.SS,
+600000.SS,"Shanghai Pudong Development Bank Co., Ltd.",Chine,CNY,SHH,354374123520.0,000300.SS,
+002415.SZ,"Hangzhou Hikvision Digital Technology Co., Ltd.",Chine,CNY,SHZ,329477128192.0,000300.SS,
+688347.SS,Hua Hong Grace Semiconductor Limited,Chine,CNY,SHH,329386917888.0,000300.SS,
+601319.SS,The People's Insurance Company (Group) of China Limited,Chine,CNY,SHH,310894657536.0,000300.SS,
+601601.SS,"China Pacific Insurance (Group) Co., Ltd.",Chine,CNY,SHH,299385028608.0,000300.SS,
+600276.SS,"Jiangsu Hengrui Pharmaceuticals Co.,Ltd",Chine,CNY,SHH,298010279936.0,000300.SS,
+000858.SZ,"Wuliangye Yibin Co.,Ltd.",Chine,CNY,SHZ,296399568896.0,000300.SS,
+300059.SZ,"East Money Information Co.,Ltd.",Chine,CNY,SHZ,284483158016.0,000300.SS,
+601225.SS,Shaanxi Coal Industry Company Limited,Chine,CNY,SHH,284063465472.0,000300.SS,
+688836.SS,"Yushu Technology Co., Ltd.",Chine,CNY,SHH,282316111872.0,000300.SS,
+600150.SS,China CSSC Holdings Limited,Chine,CNY,SHH,275889258496.0,000300.SS,
+603993.SS,CMOC Group Limited,Chine,CNY,SHH,268147949568.0,000300.SS,
+601211.SS,"Guotai Haitong Securities Co., Ltd.",Chine,CNY,SHH,265122349056.0,000300.SS,
+601816.SS,"Beijing-Shanghai High-Speed Railway Co., Ltd.",Chine,CNY,SHH,262730891264.0,000300.SS,
+688012.SS,Advanced Micro-Fabrication Equipment Inc. China,Chine,CNY,SHH,246194225152.0,000300.SS,
+600919.SS,"Bank of Jiangsu Co., Ltd.",Chine,CNY,SHH,245907750912.0,000300.SS,
+002714.SZ,"Muyuan Foods Group Co., Ltd.",Chine,CNY,SHZ,245121400832.0,000300.SS,
+688820.SS,SJ Semiconductor Corporation,Chine,CNY,SHH,244847165440.0,000300.SS,
+300502.SZ,"Eoptolink Technology Inc., Ltd.",Chine,CNY,SHZ,242516918272.0,000300.SS,
+003816.SZ,"CGN Power Co., Ltd.",Chine,CNY,SHZ,233304571904.0,000300.SS,
+000001.SZ,"Ping An Bank Co., Ltd.",Chine,CNY,SHZ,231318552576.0,000300.SS,
+002142.SZ,"Bank of Ningbo Co., Ltd.",Chine,CNY,SHZ,230003081216.0,000300.SS,
+300760.SZ,"Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",Chine,CNY,SHZ,222425792512.0,000300.SS,
+000651.SZ,"Gree Electric Appliances, Inc. of Zhuhai",Chine,CNY,SHZ,220583378944.0,000300.SS,
+600690.SS,"Haier Smart Home Co., Ltd.",Chine,CNY,SHH,216098029568.0,000300.SS,
+600025.SS,Huaneng Lancang River Hydropower Inc.,Chine,CNY,SHH,215561748480.0,000300.SS,
+600887.SS,"Inner Mongolia Yili Industrial Group Co., Ltd.",Chine,CNY,SHH,214872506368.0,000300.SS,
+600309.SS,"Wanhua Chemical Group Co., Ltd.",Chine,CNY,SHH,213686009856.0,000300.SS,
+603288.SS,Foshan Haitian Flavouring and Food Company Ltd.,Chine,CNY,SHH,208922050560.0,000300.SS,
+601995.SS,China International Capital Corporation Limited,Chine,CNY,SHH,203915722752.0,000300.SS,
+600406.SS,"NARI Technology Co., Ltd.",Chine,CNY,SHH,200713584640.0,000300.SS,
+601668.SS,China State Construction Engineering Corporation Limited,Chine,CNY,SHH,195445440512.0,000300.SS,
+601985.SS,"China National Nuclear Power Co., Ltd.",Chine,CNY,SHH,194367619072.0,000300.SS,
+601869.SS,Yangtze Optical Fibre And Cable Joint Stock Limited Company,Chine,CNY,SHH,189818978304.0,000300.SS,
+601818.SS,China Everbright Bank Company Limited,Chine,CNY,SHH,189664608256.0,000300.SS,
+601898.SS,China Coal Energy Company Limited,Chine,CNY,SHH,188803350528.0,000300.SS,
+603268.SS,"Hengli Shipbuilding Heavy Industry Co.,Ltd.",Chine,CNY,SHH,185956581376.0,000300.SS,
+600809.SS,"Shanxi Xinghuacun Fen Wine Factory Co.,Ltd.",Chine,CNY,SHH,185190563840.0,000300.SS,
+600188.SS,Yankuang Energy Group Company Limited,Chine,CNY,SHH,183774756864.0,000300.SS,
+002352.SZ,"S.F. Holding Co., Ltd.",Chine,CNY,SHZ,172962414592.0,000300.SS,
+688008.SS,"Montage Technology Co., Ltd.",Chine,CNY,SHH,172645089280.0,000300.SS,
+600930.SS,Huadian New Energy Group Corporation Limited,Chine,CNY,SHH,171445731328.0,000300.SS,
+688072.SS,Piotech Inc.,Chine,CNY,SHH,164785733632.0,000300.SS,
+000338.SZ,"Weichai Power Co., Ltd.",Chine,CNY,SHZ,163991371776.0,000300.SS,
+600031.SS,"Sany Heavy Industry Co.,Ltd",Chine,CNY,SHH,163671080960.0,000300.SS,
+002379.SZ,Shandong Hongqiao Aluminum Industry Holding Company Limited,Chine,CNY,SHZ,163279896576.0,000300.SS,
+601336.SS,New China Life Insurance Company Ltd.,Chine,CNY,SHH,162528378880.0,000300.SS,
+601009.SS,"Bank of Nanjing Co., Ltd.",Chine,CNY,SHH,158871846912.0,000300.SS,
+600989.SS,"Ningxia Baofeng Energy Group Co., Ltd.",Chine,CNY,SHH,158180573184.0,000300.SS,
+688802.SS,"MetaX Integrated Circuits (Shanghai) Co., Ltd.",Chine,CNY,SHH,158039506944.0,000300.SS,
+000725.SZ,BOE Technology Group Company Limited,Chine,CNY,SHZ,157548445696.0,000300.SS,
+688795.SS,"Moore Threads Technology Co., Ltd.",Chine,CNY,SHH,157431250944.0,000300.SS,
+300124.SZ,"Shenzhen Inovance Technology Co.,Ltd",Chine,CNY,SHZ,157033906176.0,000300.SS,
+601688.SS,"Huatai Securities Co., Ltd.",Chine,CNY,SHH,152915083264.0,000300.SS,
+600016.SS,"China Minsheng Banking Corp., Ltd.",Chine,CNY,SHH,152362811392.0,000300.SS,
+601100.SS,"Jiangsu Hengli Hydraulic Co.,Ltd",Chine,CNY,SHH,151995465728.0,000300.SS,
+600660.SS,"Fuyao Glass Industry Group Co., Ltd.",Chine,CNY,SHH,151051960320.0,000300.SS,
+603986.SS,GigaDevice Semiconductor Inc.,Chine,CNY,SHH,149875523584.0,000300.SS,
+300394.SZ,"Suzhou TFC Optical Communication Co., Ltd.",Chine,CNY,SHZ,149519400960.0,000300.SS,
+002050.SZ,"Zhejiang Sanhua Intelligent Controls Co.,Ltd",Chine,CNY,SHZ,148435845120.0,000300.SS,
+300033.SZ,"Hithink RoyalFlush Information Network Co., Ltd.",Chine,CNY,SHZ,146915328000.0,000300.SS,
+600183.SS,"Shengyi Technology Co.,Ltd.",Chine,CNY,SHH,145497325568.0,000300.SS,
+302132.SZ,AVIC Chengdu Aircraft Company Limited,Chine,CNY,SHZ,142556069888.0,000300.SS,
+002463.SZ,"Wus Printed Circuit (Kunshan) Co., Ltd.",Chine,CNY,SHZ,141213990912.0,000300.SS,
+002384.SZ,"Suzhou Dongshan Precision Manufacturing Co., Ltd.",Chine,CNY,SHZ,139483693056.0,000300.SS,
+601600.SS,Aluminum Corporation of China Limited,Chine,CNY,SHH,138883088384.0,000300.SS,
+600018.SS,"Shanghai International Port (Group) Co., Ltd.",Chine,CNY,SHH,138515595264.0,000300.SS,
+BHG.JO,BHP Group Limited,Afrique du Sud,ZAc,JNB,3368575041536.0,^J203.JO,
+ANH.JO,Anheuser-Busch InBev SA/NV,Afrique du Sud,ZAc,JNB,2668327337984.0,^J203.JO,
+BTI.JO,British American Tobacco p.l.c.,Afrique du Sud,ZAc,JNB,2190223081472.0,^J203.JO,
+CFR.JO,Compagnie Financière Richemont SA,Afrique du Sud,ZAc,JNB,2021444419584.0,^J203.JO,
+PRX.JO,Prosus N.V.,Afrique du Sud,ZAc,JNB,1338104741888.0,^J203.JO,
+GLN.JO,Glencore plc,Afrique du Sud,ZAc,JNB,1275013758976.0,^J203.JO,
+AGL.JO,Anglo American plc,Afrique du Sud,ZAc,JNB,788390084608.0,^J203.JO,
+ANG.JO,AngloGold Ashanti plc,Afrique du Sud,ZAc,JNB,661679505408.0,^J203.JO,
+GFI.JO,Gold Fields Limited,Afrique du Sud,ZAc,JNB,557828800512.0,^J203.JO,
+CPI.JO,Capitec Limited,Afrique du Sud,ZAc,JNB,531527073792.0,^J203.JO,
+NPN.JO,Naspers Limited,Afrique du Sud,ZAc,JNB,515548217344.0,^J203.JO,
+FSR.JO,FirstRand Limited,Afrique du Sud,ZAc,JNB,488296120320.0,^J203.JO,
+SBK.JO,Standard Bank Group Limited,Afrique du Sud,ZAc,JNB,465518657536.0,^J203.JO,
+MTN.JO,MTN Group Limited,Afrique du Sud,ZAc,JNB,410054459392.0,^J203.JO,
+CHB.JO,Coca-Cola HBC AG,Afrique du Sud,ZAc,JNB,401135501312.0,^J203.JO,
+VOD.JO,Vodacom Group Limited,Afrique du Sud,ZAc,JNB,380306096128.0,^J203.JO,
+VAL.JO,Valterra Platinum Limited,Afrique du Sud,ZAc,JNB,301385744384.0,^J203.JO,
+S32.JO,South32 Limited,Afrique du Sud,ZAc,JNB,236375998464.0,^J203.JO,
+DSY.JO,Discovery Limited,Afrique du Sud,ZAc,JNB,203091738624.0,^J203.JO,
+SHP.JO,Shoprite Holdings Ltd,Afrique du Sud,ZAc,JNB,193784774656.0,^J203.JO,
+ABG.JO,Absa Group Limited,Afrique du Sud,ZAc,JNB,184433410048.0,^J203.JO,
+SLM.JO,Sanlam Limited,Afrique du Sud,ZAc,JNB,172383813632.0,^J203.JO,
+BID.JO,Bid Corporation Limited,Afrique du Sud,ZAc,JNB,165531156480.0,^J203.JO,
+IMP.JO,Impala Platinum Holdings Limited,Afrique du Sud,ZAc,JNB,164102193152.0,^J203.JO,
+OUT.JO,OUTsurance Group Limited,Afrique du Sud,ZAc,JNB,160335593472.0,^J203.JO,
+HAR.JO,Harmony Gold Mining Company Limited,Afrique du Sud,ZAc,JNB,157473210368.0,^J203.JO,
+NED.JO,Nedbank Group Limited,Afrique du Sud,ZAc,JNB,131525836800.0,^J203.JO,
+SOL.JO,Sasol Limited,Afrique du Sud,ZAc,JNB,125374152704.0,^J203.JO,
+REM.JO,Remgro Limited,Afrique du Sud,ZAc,JNB,116834459648.0,^J203.JO,
+SSW.JO,Sibanye Stillwater Limited,Afrique du Sud,ZAc,JNB,106469482496.0,^J203.JO,
+NRP.JO,NEPI Rockcastle N.V.,Afrique du Sud,ZAc,JNB,104305401856.0,^J203.JO,
+NPH.JO,Northam Platinum Holdings Limited,Afrique du Sud,ZAc,JNB,99411517440.0,^J203.JO,
+BVT.JO,The Bidvest Group Limited,Afrique du Sud,ZAc,JNB,86569410560.0,^J203.JO,
+RNI.JO,Reinet Investments S.C.A.,Afrique du Sud,ZAc,JNB,81861033984.0,^J203.JO,
+APN.JO,Aspen Pharmacare Holdings Limited,Afrique du Sud,ZAc,JNB,79866314752.0,^J203.JO,
+INP.JO,Investec Group,Afrique du Sud,ZAc,JNB,79498887168.0,^J203.JO,
+MNP.JO,Mondi plc,Afrique du Sud,ZAc,JNB,70968459264.0,^J203.JO,
+PPH.JO,Pepkor Holdings Limited,Afrique du Sud,ZAc,JNB,69040291840.0,^J203.JO,
+KIO.JO,Kumba Iron Ore Limited,Afrique du Sud,ZAc,JNB,65859563520.0,^J203.JO,
+OMU.JO,Old Mutual Limited,Afrique du Sud,ZAc,JNB,63468990464.0,^J203.JO,
+TSM,Taiwan Semiconductor Manufacturing Company Limited,Étrangers cotés aux US,USD,NYQ,1856964788224.0,SPY,1046179.0
+SKHY,SK hynix Inc.,Étrangers cotés aux US,USD,NMS,926386159616.0,SPY,2120882.0
+ASML,ASML Holding N.V.,Étrangers cotés aux US,USD,NMS,542884003840.0,SPY,937966.0
+NVS,Novartis AG,Étrangers cotés aux US,USD,NYQ,277287731200.0,SPY,1114448.0
+AZN,AstraZeneca PLC,Étrangers cotés aux US,USD,NYQ,269628260352.0,SPY,901832.0
+SHEL,Shell plc,Étrangers cotés aux US,USD,NYQ,266888101888.0,SPY,1306965.0
+HSBC,HSBC Holdings plc,Étrangers cotés aux US,USD,NYQ,262731284480.0,SPY,1089113.0
+TM,Toyota Motor Corporation,Étrangers cotés aux US,USD,NYQ,255260917760.0,SPY,1094517.0
+RY,Royal Bank of Canada,Étrangers cotés aux US,USD,NYQ,247604576256.0,SPY,1000275.0
+SAP,SAP SE,Étrangers cotés aux US,USD,NYQ,232168177664.0,SPY,1000184.0
+MUFG,"Mitsubishi UFJ Financial Group, Inc.",Étrangers cotés aux US,USD,NYQ,212481261568.0,SPY,67088.0
+ARM,Arm Holdings plc,Étrangers cotés aux US,USD,NMS,211003998208.0,SPY,1973239.0
+BABA,Alibaba Group Holding Limited,Étrangers cotés aux US,USD,NYQ,210912149504.0,SPY,1577552.0
+BHP,BHP Group Limited,Étrangers cotés aux US,USD,NYQ,192186482688.0,SPY,811809.0
+TTE,TotalEnergies SE,Étrangers cotés aux US,USD,NYQ,181494824960.0,SPY,879764.0
+TD,The Toronto-Dominion Bank,Étrangers cotés aux US,USD,NYQ,175111274496.0,SPY,947263.0
+NVO,Novo Nordisk A/S,Étrangers cotés aux US,USD,NYQ,167928397824.0,SPY,353278.0
+SAN,"Banco Santander, S.A.",Étrangers cotés aux US,USD,NYQ,160625639424.0,SPY,891478.0
+SONY,Sony Group Corporation,Étrangers cotés aux US,USD,NYQ,152615370752.0,SPY,313838.0
+BUD,Anheuser-Busch InBev SA/NV,Étrangers cotés aux US,USD,NYQ,147802816512.0,SPY,1668717.0
+HDB,HDFC Bank Limited,Étrangers cotés aux US,USD,NYQ,146952601600.0,SPY,1144967.0
+SMFG,"Sumitomo Mitsui Financial Group, Inc.",Étrangers cotés aux US,USD,NYQ,138424778752.0,SPY,1022837.0
+UL,Unilever PLC,Étrangers cotés aux US,USD,NYQ,138310828032.0,SPY,217410.0
+IBN,ICICI Bank Limited,Étrangers cotés aux US,USD,NYQ,131849936896.0,SPY,1103838.0
+UBS,UBS Group AG,Étrangers cotés aux US,USD,NYQ,131452502016.0,SPY,1610520.0
+RIO,Rio Tinto Group,Étrangers cotés aux US,USD,NYQ,127078260736.0,SPY,863064.0
+SPOT,Spotify Technology S.A.,Étrangers cotés aux US,USD,NYQ,125604831232.0,SPY,1639920.0
+SNY,Sanofi,Étrangers cotés aux US,USD,NMS,125577969664.0,SPY,1121404.0
+PDD,PDD Holdings Inc.,Étrangers cotés aux US,USD,NMS,124888801280.0,SPY,1737806.0
+BBVA,"Banco Bilbao Vizcaya Argentaria, S.A.",Étrangers cotés aux US,USD,NYQ,124319342592.0,SPY,842180.0
+BTI,British American Tobacco p.l.c.,Étrangers cotés aux US,USD,NYQ,122002038784.0,SPY,1303523.0
+MFG,"Mizuho Financial Group, Inc.",Étrangers cotés aux US,USD,NYQ,112789372928.0,SPY,1335730.0
+BP,BP p.l.c.,Étrangers cotés aux US,USD,NYQ,109854146560.0,SPY,313807.0
+PBR,Petróleo Brasileiro S.A. - Petrobras,Étrangers cotés aux US,USD,NYQ,105752051712.0,SPY,1119639.0
+BMO,Bank of Montreal,Étrangers cotés aux US,USD,NYQ,100866891776.0,SPY,927971.0
+GSK,GSK plc,Étrangers cotés aux US,USD,NYQ,96299458560.0,SPY,1131399.0
+CM,Canadian Imperial Bank of Commerce,Étrangers cotés aux US,USD,NYQ,93051469824.0,SPY,1045520.0
+BN,Brookfield Corporation Ltd.,Étrangers cotés aux US,USD,NYQ,92999532544.0,SPY,2161815.0
+CNQ,Canadian Natural Resources Limited,Étrangers cotés aux US,USD,NYQ,91356987392.0,SPY,1017413.0
+EQNR,Equinor ASA,Étrangers cotés aux US,USD,NYQ,90116423680.0,SPY,1140625.0
+AEM,Agnico Eagle Mines Limited,Étrangers cotés aux US,USD,NYQ,84997537792.0,SPY,2809.0
+ING,ING Groep N.V.,Étrangers cotés aux US,USD,NYQ,81158242304.0,SPY,1039765.0
+NGG,National Grid plc,Étrangers cotés aux US,USD,NYQ,80170319872.0,SPY,1004315.0
+SU,Suncor Energy Inc.,Étrangers cotés aux US,USD,NYQ,76613976064.0,SPY,311337.0
+ITUB,Itaú Unibanco Holding S.A.,Étrangers cotés aux US,USD,NYQ,75941756928.0,SPY,1132597.0
+AMX,"América Móvil, S.A.B. de C.V.",Étrangers cotés aux US,USD,NYQ,74074169344.0,SPY,1129137.0
+E,Eni S.p.A.,Étrangers cotés aux US,USD,NYQ,73485041664.0,SPY,1002242.0
+ASX,"ASE Technology Holding Co., Ltd.",Étrangers cotés aux US,USD,NYQ,72827863040.0,SPY,1122411.0
+CNI,Canadian National Railway Company,Étrangers cotés aux US,USD,NYQ,72113922048.0,SPY,16868.0
+RELX,RELX PLC,Étrangers cotés aux US,USD,NYQ,72048836608.0,SPY,929869.0
+ARGX,argenx SE,Étrangers cotés aux US,USD,NMS,71165657088.0,SPY,1697862.0
+RACE,Ferrari N.V.,Étrangers cotés aux US,USD,NYQ,70778200064.0,SPY,1648416.0
+TRP,TC Energy Corporation,Étrangers cotés aux US,USD,NYQ,70256762880.0,SPY,1232384.0
+BCS,Barclays PLC,Étrangers cotés aux US,USD,NYQ,68632342528.0,SPY,312069.0
+NTES,"NetEase, Inc.",Étrangers cotés aux US,USD,NMS,68554690560.0,SPY,1110646.0
+TAK,Takeda Pharmaceutical Company Limited,Étrangers cotés aux US,USD,NYQ,67827683328.0,SPY,1395064.0
+LYG,Lloyds Banking Group plc,Étrangers cotés aux US,USD,NYQ,66790727680.0,SPY,1160106.0
+MFC,Manulife Financial Corporation,Étrangers cotés aux US,USD,NYQ,66389000192.0,SPY,1086888.0
+NU,Nu Holdings Ltd.,Étrangers cotés aux US,USD,NYQ,62271934464.0,SPY,1691493.0
+WPM,Wheaton Precious Metals Corp.,Étrangers cotés aux US,USD,NYQ,60924907520.0,SPY,1323404.0
+NWG,NatWest Group plc,Étrangers cotés aux US,USD,NYQ,59024117760.0,SPY,844150.0
+DB,Deutsche Bank Aktiengesellschaft,Étrangers cotés aux US,USD,NYQ,58096635904.0,SPY,1159508.0
+B,Barrick Mining Corporation,Étrangers cotés aux US,USD,NYQ,57018437632.0,SPY,756894.0
+DEO,Diageo plc,Étrangers cotés aux US,USD,NYQ,53758377984.0,SPY,835403.0
+CCEP,Coca-Cola Europacific Partners PLC,Étrangers cotés aux US,USD,NMS,49906450432.0,SPY,1650107.0
+INFY,Infosys Limited,Étrangers cotés aux US,USD,NYQ,49134505984.0,SPY,1067491.0
+FNV,Franco-Nevada Corporation,Étrangers cotés aux US,USD,NYQ,48560680960.0,SPY,1456346.0
+CVE,Cenovus Energy Inc.,Étrangers cotés aux US,USD,NYQ,47943307264.0,SPY,1475260.0
+NOK,Nokia Oyj,Étrangers cotés aux US,USD,NYQ,47365292032.0,SPY,924613.0
+HMC,"Honda Motor Co., Ltd.",Étrangers cotés aux US,USD,NYQ,45366624256.0,SPY,715153.0
+MT,ArcelorMittal S.A.,Étrangers cotés aux US,USD,NYQ,45191290880.0,SPY,1243429.0
+FER,Ferrovial N.V.,Étrangers cotés aux US,USD,NMS,43659616256.0,SPY,1468522.0
+TRI,Thomson Reuters Corporation,Étrangers cotés aux US,USD,NMS,42955776000.0,SPY,1075124.0
+VIK,Viking Holdings Ltd,Étrangers cotés aux US,USD,NYQ,42667188224.0,SPY,1745201.0
+STM,STMicroelectronics N.V.,Étrangers cotés aux US,USD,NYQ,42028032000.0,SPY,932787.0
+VALE,Vale S.A.,Étrangers cotés aux US,USD,NYQ,41749045248.0,SPY,917851.0
+FMX,"Fomento Económico Mexicano, S.A.B. de C.V.",Étrangers cotés aux US,USD,NYQ,41188388864.0,SPY,1061736.0
+CHT,"Chunghwa Telecom Co., Ltd.",Étrangers cotés aux US,USD,NYQ,40889499648.0,SPY,1132924.0
+HLN,Haleon plc,Étrangers cotés aux US,USD,NYQ,40479490048.0,SPY,1900304.0
+ABEV,Ambev S.A.,Étrangers cotés aux US,USD,NYQ,40384745472.0,SPY,1565025.0
+ESLT,Elbit Systems Ltd.,Étrangers cotés aux US,USD,NMS,40163016704.0,SPY,1027664.0
+BIP,Brookfield Infrastructure Partners Inc.,Étrangers cotés aux US,USD,NYQ,53858353152.0,SPY,2155396.0
+AU,AngloGold Ashanti plc,Étrangers cotés aux US,USD,NYQ,37880500224.0,SPY,1973832.0
+SLF,Sun Life Financial Inc.,Étrangers cotés aux US,USD,NYQ,37580857344.0,SPY,1097362.0
+VOD,Vodafone Group Public Limited Company,Étrangers cotés aux US,USD,NMS,37235273728.0,SPY,839923.0
+ALC,Alcon Inc.,Étrangers cotés aux US,USD,NYQ,36894720000.0,SPY,1167379.0
+KB,KB Financial Group Inc.,Étrangers cotés aux US,USD,NYQ,36439928832.0,SPY,1445930.0
+JD,"JD.com, Inc.",Étrangers cotés aux US,USD,NMS,35450626048.0,SPY,1549802.0
+IX,ORIX Corporation,Étrangers cotés aux US,USD,NYQ,35237421056.0,SPY,1070304.0
+BSBR,Banco Santander (Brasil) S.A.,Étrangers cotés aux US,USD,NYQ,35043069952.0,SPY,1471055.0
+ERIC,Telefonaktiebolaget LM Ericsson (publ),Étrangers cotés aux US,USD,NMS,33938413568.0,SPY,717826.0
+UMC,United Microelectronics Corporation,Étrangers cotés aux US,USD,NYQ,33325197312.0,SPY,1033767.0
+GMAB,Genmab A/S,Étrangers cotés aux US,USD,NMS,32464906240.0,SPY,1434265.0
+NTR,Nutrien Ltd.,Étrangers cotés aux US,USD,NYQ,31662446592.0,SPY,1725964.0
+GFI,Gold Fields Limited,Étrangers cotés aux US,USD,NYQ,31567001600.0,SPY,1172724.0
+TS,Tenaris S.A.,Étrangers cotés aux US,USD,NYQ,30612277248.0,SPY,1190723.0
+RYAAY,Ryanair Holdings plc,Étrangers cotés aux US,USD,NMS,30200143872.0,SPY,1038683.0
+FTS,Fortis Inc.,Étrangers cotés aux US,USD,NYQ,30009243648.0,SPY,1666175.0
+PBA,Pembina Pipeline Corporation,Étrangers cotés aux US,USD,NYQ,29916936192.0,SPY,1546066.0
+CCJ,Cameco Corporation,Étrangers cotés aux US,USD,NYQ,29346211840.0,SPY,1009001.0
+NBIS,Nebius Group N.V.,Étrangers cotés aux US,USD,NMS,29105713152.0,SPY,1513845.0
+PUK,Prudential plc,Étrangers cotés aux US,USD,NYQ,29067900928.0,SPY,1116578.0
+SHG,"Shinhan Financial Group Co., Ltd.",Étrangers cotés aux US,USD,NYQ,28945868800.0,SPY,1263043.0
+BBD,Banco Bradesco S.A.,Étrangers cotés aux US,USD,NYQ,28025098240.0,SPY,1160330.0
+PHG,Koninklijke Philips N.V.,Étrangers cotés aux US,USD,NYQ,28008640512.0,SPY,313216.0
+BAP,Credicorp Ltd.,Étrangers cotés aux US,USD,NYQ,27620450304.0,SPY,1001290.0
+BSP,Bending Spoons S.p.A.,Étrangers cotés aux US,USD,NMS,27254673408.0,SPY,2004711.0
+TCOM,Trip.com Group Limited,Étrangers cotés aux US,USD,NMS,26630234112.0,SPY,1269238.0
+AER,AerCap Holdings N.V.,Étrangers cotés aux US,USD,NYQ,26126612480.0,SPY,1378789.0
+NMR,"Nomura Holdings, Inc.",Étrangers cotés aux US,USD,NYQ,25660348416.0,SPY,1163653.0
+IHG,InterContinental Hotels Group PLC,Étrangers cotés aux US,USD,NYQ,25149054976.0,SPY,858446.0
+EC,Ecopetrol S.A.,Étrangers cotés aux US,USD,NYQ,24731691008.0,SPY,1444406.0
+TECK,Teck Resources Limited,Étrangers cotés aux US,USD,NYQ,24657504256.0,SPY,886986.0
+GFS,GLOBALFOUNDRIES Inc.,Étrangers cotés aux US,USD,NMS,22019225600.0,SPY,1709048.0
+KGC,Kinross Gold Corporation,Étrangers cotés aux US,USD,NYQ,21663997952.0,SPY,701818.0
+BIDU,"Baidu, Inc.",Étrangers cotés aux US,USD,NMS,21451958272.0,SPY,1329099.0
+WIT,Wipro Limited,Étrangers cotés aux US,USD,NYQ,20976132096.0,SPY,1123799.0
+BNTX,BioNTech SE,Étrangers cotés aux US,USD,NMS,20932575232.0,SPY,1776985.0
+VIV,Telefônica Brasil S.A.,Étrangers cotés aux US,USD,NYQ,20276121600.0,SPY,1066119.0
+RCI,Rogers Communications Inc.,Étrangers cotés aux US,USD,NYQ,20188217344.0,SPY,733099.0
+BEKE,KE Holdings Inc.,Étrangers cotés aux US,USD,NYQ,19730096128.0,SPY,1809587.0
+BCE,BCE Inc.,Étrangers cotés aux US,USD,NYQ,19471138816.0,SPY,718940.0
+CIB,Grupo Cibest S.A.,Étrangers cotés aux US,USD,NYQ,19164829696.0,SPY,2058897.0
+BCH,Banco de Chile,Étrangers cotés aux US,USD,NYQ,18965956608.0,SPY,1161125.0
+CHKP,Check Point Software Technologies Ltd.,Étrangers cotés aux US,USD,NMS,18142261248.0,SPY,1015922.0
+AS,"Amer Sports, Inc.",Étrangers cotés aux US,USD,NYQ,17745571840.0,SPY,1988894.0
+ASND,Ascendis Pharma A/S,Étrangers cotés aux US,USD,NMS,17624614912.0,SPY,1612042.0
+SBS,Companhia de Saneamento Básico do Estado de São Paulo - SABESP,Étrangers cotés aux US,USD,NYQ,17314953216.0,SPY,1170858.0
+GIB,CGI Inc.,Étrangers cotés aux US,USD,NYQ,17032934400.0,SPY,1061574.0
+GFL,GFL Environmental Inc.,Étrangers cotés aux US,USD,NYQ,17003995136.0,SPY,1780232.0
+KSPI,Joint Stock Company Kaspi.kz,Étrangers cotés aux US,USD,NMS,16663491584.0,SPY,1985487.0
+TSEM,Tower Semiconductor Ltd.,Étrangers cotés aux US,USD,NMS,16620122112.0,SPY,928876.0
+TME,Tencent Music Entertainment Group,Étrangers cotés aux US,USD,NYQ,16591009792.0,SPY,1744676.0
+HTHT,H World Group Limited,Étrangers cotés aux US,USD,NMS,16580892672.0,SPY,1483994.0
+WF,Woori Financial Group Inc.,Étrangers cotés aux US,USD,NYQ,16170780672.0,SPY,1264136.0
+ICLR,ICON Public Limited Company,Étrangers cotés aux US,USD,NMS,16095857664.0,SPY,1060955.0
+EMA,Emera Incorporated,Étrangers cotés aux US,USD,NYQ,15673971712.0,SPY,1127248.0
+PKX,POSCO Holdings Inc.,Étrangers cotés aux US,USD,NYQ,15626276864.0,SPY,889132.0
+MGA,Magna International Inc.,Étrangers cotés aux US,USD,NYQ,15611531264.0,SPY,749098.0
+TU,TELUS Corporation,Étrangers cotés aux US,USD,NYQ,15597900800.0,SPY,868675.0
+ZTO,ZTO Express (Cayman) Inc.,Étrangers cotés aux US,USD,NYQ,15089698816.0,SPY,1677250.0
+BSAC,Banco Santander-Chile,Étrangers cotés aux US,USD,NYQ,14717642752.0,SPY,1027552.0
+YPF,YPF Sociedad Anónima,Étrangers cotés aux US,USD,NYQ,14650901504.0,SPY,904851.0
+TIGO,Millicom International Cellular S.A.,Étrangers cotés aux US,USD,NMS,14589092864.0,SPY,912958.0
+LTM,LATAM Airlines Group S.A.,Étrangers cotés aux US,USD,NYQ,14572591104.0,SPY,1047716.0
+SQM,Sociedad Química y Minera de Chile S.A.,Étrangers cotés aux US,USD,NYQ,14076231680.0,SPY,909037.0
+EMBJ,Embraer S.A.,Étrangers cotés aux US,USD,NYQ,14037349376.0,SPY,1355444.0
+PAAS,Pan American Silver Corp.,Étrangers cotés aux US,USD,NYQ,13874642944.0,SPY,771992.0
+PAC,"Grupo Aeroportuario del Pacífico, S.A.B. de C.V.",Étrangers cotés aux US,USD,NYQ,13260575744.0,SPY,1347557.0
+PHYS,Sprott Physical Gold Trust,Étrangers cotés aux US,USD,ASE,13240010752.0,SPY,1477049.0
+SNN,Smith & Nephew plc,Étrangers cotés aux US,USD,NYQ,13116357632.0,SPY,845982.0
+CX,"CEMEX, S.A.B. de C.V.",Étrangers cotés aux US,USD,NYQ,13073149952.0,SPY,1076378.0
+KEP,Korea Electric Power Corporation,Étrangers cotés aux US,USD,NYQ,12890639360.0,SPY,887225.0
+FUTU,Futu Holdings Limited,Étrangers cotés aux US,USD,NGM,12760502272.0,SPY,1754581.0
+RDY,Dr. Reddy's Laboratories Limited,Étrangers cotés aux US,USD,NYQ,12180244480.0,SPY,1135951.0
+MICC,The Magnum Ice Cream Company N.V.,Étrangers cotés aux US,USD,NYQ,12034613248.0,SPY,2071668.0
+EQX,Equinox Gold Corp.,Étrangers cotés aux US,USD,ASE,11226600448.0,SPY,1756607.0
+RML,Resolution Minerals Ltd,Étrangers cotés aux US,USD,NCM,8729361408.0,SPY,2102907.0
+MAAS,Maase Inc.,Étrangers cotés aux US,USD,NGM,8485349888.0,SPY,1750264.0
+PSLV,Sprott Physical Silver Trust,Étrangers cotés aux US,USD,ASE,8233034752.0,SPY,1494728.0
+ABVX,ABIVAX Société Anonyme,Étrangers cotés aux US,USD,NGM,6657713152.0,SPY,1956827.0
+BTG,B2Gold Corp.,Étrangers cotés aux US,USD,ASE,6362175488.0,SPY,1429937.0
+CEF,Sprott Physical Gold and Silver Trust,Étrangers cotés aux US,USD,ASE,5742092288.0,SPY,1726122.0
+GGAL,Grupo Financiero Galicia S.A.,Étrangers cotés aux US,USD,NCM,5463179264.0,SPY,1114700.0
+CAMT,Camtek Ltd.,Étrangers cotés aux US,USD,NGM,4183778048.0,SPY,1109138.0
+SIM,"Grupo Simec, S.A.B. de C.V.",Étrangers cotés aux US,USD,ASE,3504378624.0,SPY,887153.0
+GDS,GDS Holdings Limited,Étrangers cotés aux US,USD,NGM,2823320576.0,SPY,1526125.0
+PLBL,Polibeli Group Ltd,Étrangers cotés aux US,USD,NGM,2762561280.0,SPY,2035697.0
+ALM,Almonty Industries Inc.,Étrangers cotés aux US,USD,NCM,2371063552.0,SPY,1670061.0
+MGRT,Mega Fortune Company Limited,Étrangers cotés aux US,USD,NCM,2322649856.0,SPY,2033377.0
+RGC,Regencell Bioscience Holdings Limited,Étrangers cotés aux US,USD,NCM,2305862400.0,SPY,1829667.0
+TGB,Trekor Metals Limited,Étrangers cotés aux US,USD,ASE,2226328320.0,SPY,878518.0
+BULL,Webull Corporation,Étrangers cotés aux US,USD,NCM,2146465792.0,SPY,1866364.0
