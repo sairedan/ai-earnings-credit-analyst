@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analyste IA des résultats</title>
-<meta name="claude:search" content="Site d'analyse des résultats trimestriels de 80 grandes entreprises américaines. Pour chaque action : cours comparé à son secteur et au S&P 500, derniers résultats, note sur 10 du bot et note des analystes, volatilité attendue avant les prochains résultats, note d'analyste d'une page. Ressemble à un terminal de recherche actions ou à une page boursière.">
+<meta name="claude:search" content="Site d'analyse des résultats trimestriels d'environ 2 000 entreprises (États-Unis, France, Japon, Corée, Hong Kong, Chine, Afrique du Sud). Pour chaque action : cours comparé à son secteur et au S&P 500, derniers résultats, note sur 10 du bot et note des analystes, volatilité attendue avant les prochains résultats, note d'analyste d'une page. Ressemble à un terminal de recherche actions ou à une page boursière.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -24,7 +24,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1 id="h-title">Les résultats des entreprises américaines, lus et notés sur 10</h1>
-        <p class="lede">Le bot lit chaque communiqué déposé à la SEC, vérifie les chiffres dans XBRL et note la publication. Les meilleures notes ont été suivies d'une hausse moyenne de <b id="h-top">…</b> sur deux jours, les pires d'une baisse de <b id="h-bot">…</b>, hors échantillon.</p>
+        <p class="lede">Aux États-Unis, le bot lit chaque communiqué déposé à la SEC, vérifie les chiffres dans XBRL et note la publication. Ailleurs (Paris, Tokyo, Séoul, Hong Kong, Chine, Johannesburg), il note le bénéfice publié face au consensus des analystes. Les meilleures notes ont été suivies d'une hausse moyenne de <b id="h-top">…</b> sur deux jours, les pires d'une baisse de <b id="h-bot">…</b>, hors échantillon.</p>
         <div class="kpis" id="kpis"></div>
       </div>
       <figure class="card val">
@@ -135,7 +135,7 @@
       <p class="crumbs"><a href="#accueil">Marché</a> · Méthode</p>
       <h1>Comment le bot note une publication, de A à Z</h1>
       <p class="lede2">Tout ce qu'il faut pour comprendre, refaire et critiquer la note sur 10 : les cinq ingrédients, d'où viennent leurs poids, deux calculs réels pas à pas et un simulateur.</p>
-      <nav class="toc" aria-label="Sommaire"><a href="#x-30s">En 30 secondes</a><a href="#x-ingr">Les 5 ingrédients</a><a href="#x-poids">Pourquoi ces poids</a><a href="#x-note">De la prédiction à la note</a><a href="#x-ex">Exemples réels</a><a href="#x-sim">Simulateur</a><a href="#x-test">Ça marche ?</a><a href="#x-lim">Limites</a></nav>
+      <nav class="toc" aria-label="Sommaire"><a href="#x-30s">En 30 secondes</a><a href="#x-ingr">Les 5 ingrédients</a><a href="#x-poids">Pourquoi ces poids</a><a href="#x-note">De la prédiction à la note</a><a href="#x-ex">Exemples réels</a><a href="#x-sim">Simulateur</a><a href="#x-test">Ça marche ?</a><a href="#x-monde">Hors États-Unis</a><a href="#x-lim">Limites</a></nav>
     </div>
   </section>
 
@@ -192,6 +192,14 @@
     <div class="grid2x">
       <div class="prose" id="x-valtext"></div>
       <div class="card"><div id="x-valchart" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="x-monde">
+    <h2>Hors des États-Unis : la note « surprise vs consensus »</h2>
+    <div class="grid2x">
+      <div class="prose" id="x-world"></div>
+      <div class="card"><div id="x-wvalchart" class="chart"></div><div class="scroll"><table id="x-wmarkets"><thead><tr><th>Marché</th><th>Publications testées</th><th>Note 8–10</th><th>Note 0–2</th></tr></thead><tbody></tbody></table></div></div>
     </div>
   </section>
 

@@ -45,12 +45,21 @@ jobs:
           gunzip -c state/events.csv.gz > data/events.csv
           cp -r state/site_data/. site_data/
           cp state/notes/*.html site/notes/
+          mkdir -p data/cache/edates
+          if [ -d state/world ]; then cp -r state/world/edates/. data/cache/edates/; gunzip -c state/world/world_events.csv.gz > data/world_events.csv; fi
       - name: New releases into the event panel
         if: github.event_name != 'push'
         run: python demo/update_panel.py
       - name: Market data (Yahoo)
         if: github.event_name != 'push'
         run: python demo/site_market.py site_data/raw
+      - name: World markets (consensus surprises, prices, analysts)
+        if: github.event_name != 'push'
+        run: |
+          # Keeps the file mtimes from the state so only stale companies are refetched.
+          python demo/world_fetch.py universe/world.csv data/cache/edates 7 site_data/raw
+          python demo/world_panel.py universe/world.csv data/cache/edates data/world_events.csv data/world_prices.csv
+          python demo/site_world.py site_data/raw universe/world.csv
       - name: One-page notes
         if: github.event_name != 'push'
         run: python demo/site_notes.py site site_data/notes.json
@@ -63,6 +72,9 @@ jobs:
           rm -rf state/site_data state/notes && mkdir -p state/notes
           cp -r site_data state/site_data
           cp site/notes/*.html state/notes/
+          rm -rf state/world && mkdir -p state/world
+          cp -r data/cache/edates state/world/edates
+          gzip -c data/world_events.csv > state/world/world_events.csv.gz
           cd state
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

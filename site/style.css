@@ -165,3 +165,5 @@ ul.acts span{color:var(--mut)}
 .bars.contrib u{position:absolute;top:0}
 .exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
 .sim + .card .steps-t th,.sim + .card .steps-t td,.exgrid .steps-t th,.exgrid .steps-t td{padding:8px 6px}
+.tag.cs{background:var(--soft);color:var(--em-d);border:1px solid var(--line)}
+.notegrid.solo{grid-template-columns:minmax(0,1fr)}

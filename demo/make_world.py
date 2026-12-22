@@ -27,7 +27,7 @@ CAC40 = ["AC.PA", "AI.PA", "AIR.PA", "MT.AS", "CS.PA", "BNP.PA", "EN.PA", "BVI.P
          "URW.PA", "VIE.PA", "DG.PA", "VIV.PA", "AM.PA"]
 MARKETS = [  # (Yahoo region, label, how many, local index for abnormal returns)
     ("jp", "Japon", 150, "^N225"), ("kr", "Corée du Sud", 60, "^KS11"), ("hk", "Hong Kong", 80, "^HSI"),
-    ("cn", "Chine", 100, "000300.SS"), ("za", "Afrique du Sud", 40, "^J203.JO"),
+    ("cn", "Chine", 100, "000001.SS"), ("za", "Afrique du Sud", 40, "^J203.JO"),
 ]
 INDEX = {"France": "^FCHI", **{m[1]: m[3] for m in MARKETS}, "Étrangers cotés aux US": "SPY"}
 

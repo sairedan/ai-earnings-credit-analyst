@@ -125,13 +125,85 @@ for t in U.ticker:
         "spark": px[t].dropna().tail(120).iloc[::4].round(2).tolist() if t in px else [],
     })
 
+# ---------- World universe (no 8-K): consensus-surprise score ----------
+world_val = world_markets = world_weights = None
+WEV = Path("data/world_events.csv")
+if WEV.exists() and (RAW / "_prices_world.json").exists():
+    from earnings_agent.world_score import WorldScorer, validate as wvalidate
+
+    wev = pd.read_csv(WEV)
+    wscorer = WorldScorer.fit(wev)
+    world_val, world_markets = wvalidate(wev)
+    world_weights = wscorer.weights()
+    wref = np.sort(wscorer.ref_pred)
+    from earnings_agent.evaluate import _prep
+    _, xall = _prep(wscorer.train, wev.assign(day0=pd.to_datetime(wev["day"])), ["surprise_px", "surprise_sue", "beat"])
+    wev["bot10"] = np.round(10 * np.searchsorted(wref, xall @ wscorer.beta) / len(wref), 1)
+    wpx = pd.read_json(RAW / "_prices_world.json", orient="split")
+    wpx.index = pd.to_datetime(wpx.index)
+    wu = pd.read_csv("universe/world.csv")
+    for r in wu.itertuples():
+        f = RAW / f"{r.ticker}.json"
+        e = wev[wev["ticker"] == r.ticker].sort_values("when")
+        if not f.exists() or r.ticker not in wpx:
+            continue
+        m = json.loads(f.read_text())
+        t, bench = r.ticker, r.index
+        last = e.iloc[-1] if len(e) else None
+        bot = wscorer.score(last) if last is not None else {"score10": None, "pred_bps": None, "steps": [], "kind": "consensus"}
+        s = wpx[t].dropna()
+        cur_ = m.get("currency") or "USD"
+        div = 100 if cur_ in ("ZAc", "GBp", "ILA") else 1
+        s = s / div
+        spot = (m.get("spot") or (float(s.iloc[-1]) * div if len(s) else None))
+        spot = None if spot is None else spot / div
+        cur_ = {"ZAc": "ZAR", "GBp": "GBP", "ILA": "ILS"}.get(cur_, cur_)
+        moves = e.dropna(subset=["car"]).tail(12)
+        hist_abs = float(moves["car"].abs().mean() * 100) if len(moves) else None
+        daily_vol = float(s.pct_change().tail(60).std()) if len(s) > 60 else None
+        a = m.get("analysts") or {}
+        tgt = (a.get("target") or {}).get("mean")
+        if tgt and div != 1:
+            a = {**a, "target": {k: (v / div if isinstance(v, (int, float)) else v) for k, v in (a.get("target") or {}).items()}}
+            tgt = tgt / div
+        bpx = wpx[bench] if bench in wpx else wpx[t] * np.nan
+        d = {
+            "ticker": t, "company": m.get("company") or r.company, "sector": m.get("sector") or "Autre", "kind": "world",
+            "market": r.market, "currency": cur_, "benchmark": bench, "spot": spot,
+            "prices": {"dates": [f"{x:%Y-%m-%d}" for x in wpx.index], "stock": (wpx[t] / div).round(4).tolist(),
+                       "bench": bpx.round(3).tolist(), "spy": wpx["SPY"].round(3).tolist() if "SPY" in wpx else []},
+            "releases": [{"day0": x.day, "filed": x.day, "url": None, "reaction_pct": None if pd.isna(x.car) else 100 * x.car,
+                          "drift_pct": None, "sue": x.surprise_sue, "guidance": None, "bot10": x.bot10,
+                          "eps": x.eps, "est": x.est} for x in e.tail(16).itertuples()],
+            "latest": {"kind": "consensus", "filed": None if last is None else last.day, "url": None,
+                       "eps": None if last is None else last.eps, "est": None if last is None else last.est,
+                       "surprise_px": None if last is None else last.surprise_px, "bot": bot, "figures": [], "credit": None},
+            "quarters": m.get("quarters") or [], "surprises": m.get("surprises") or [], "analysts": a,
+            "next": {**(m.get("next") or {}), "implied": None, "hist_abs_move_pct": hist_abs,
+                     "daily_vol_pct": None if daily_vol is None else daily_vol * 100},
+            "notes": {"free": None, "ia": None},
+        }
+        (OUT / "data" / f"{t}.json").write_text(json.dumps(clean(d), separators=(",", ":"), default=str))
+        peers_by_bench.setdefault(bench, []).append(t)
+        companies.append({
+            "ticker": t, "company": d["company"], "sector": d["sector"], "benchmark": bench, "spot": spot,
+            "universe": r.market, "currency": cur_, "kind": "world",
+            "chg_1d": ret(s, 1), "perf_1m": ret(s, 30), "perf_1y": ret(s, 365),
+            "bot10": bot["score10"], "analyst10": a.get("score10"), "n_analysts": a.get("n"),
+            "target_mean": tgt, "upside": (tgt / spot - 1) if tgt and spot else None,
+            "next_date": (m.get("next") or {}).get("date"), "next_estimated": (m.get("next") or {}).get("estimated"),
+            "implied_pct": None, "hist_move_pct": hist_abs, "last_release": None if last is None else last.day,
+            "last_reaction_pct": None if last is None or pd.isna(last.car) else 100 * last.car, "ai_note": False,
+            "spark": s.tail(120).iloc[::4].round(2).tolist(),
+        })
+
 # Peers: same SIC industry first, then the same sector ETF, at most 12.
 by_sector = {}
 for c in companies:
-    by_sector.setdefault(c["sector"], []).append(c["ticker"])
+    by_sector.setdefault((c["sector"], c.get("kind") == "world" and c["universe"]), []).append(c["ticker"])
 for c in companies:
     c.pop("_cap", None)
-    same = [p for p in by_sector[c["sector"]] if p != c["ticker"]]
+    same = [p for p in by_sector[(c["sector"], c.get("kind") == "world" and c["universe"])] if p != c["ticker"]]
     rest = [p for p in peers_by_bench[c["benchmark"]] if p != c["ticker"] and p not in same]
     c["peers"] = (same + rest)[:12]
 
@@ -155,6 +227,9 @@ for pick in [(up if len(up) else src)["bot_pred"].idxmax(), (down if len(down) e
     examples.append({"ticker": pick, "company": name, "filed": f"{r.filed:%Y-%m-%d}", "url": r.url,
                      "reaction_pct": None if pd.isna(r.car_reaction) else 100 * r.car_reaction, **decompose(scorer, r)})
 index["method"] = {**method(scorer), "examples": examples}
+if world_val is not None:
+    index["world"] = {"validation": world_val.to_dict("records"), "markets": world_markets.to_dict("records"),
+                      "weights": world_weights, "events": int(wev["car"].notna().sum()), "firms": int(wev["ticker"].nunique())}
 size_csv = Path("docs/size/size_study.csv")
 if size_csv.exists():
     index["size_study"] = pd.read_csv(size_csv).to_dict("records")

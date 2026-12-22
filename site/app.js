@@ -5,12 +5,15 @@ const nf = (d) => new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d, maxi
 const n0 = nf(0), n1 = nf(1), n2 = nf(2);
 const pct = (v, d = 1, sign = true) => v == null ? '–' : (sign && v > 0 ? '+' : '') + nf(d).format(v * 100) + ' %';
 const pp = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : '') + nf(d).format(v) + ' %';
+const SYM = {USD: '$', EUR: '€', JPY: '¥', KRW: '₩', HKD: 'HK$', CNY: '¥ CN', ZAR: 'R', TWD: 'NT$', GBP: '£', CHF: 'CHF'};
+let CUR = 'USD';
 const usd = (v) => {
   if (v == null) return '–';
-  const a = Math.abs(v);
-  if (a >= 1e9) return n1.format(v / 1e9) + ' Md$';
-  if (a >= 1e6) return n0.format(v / 1e6) + ' M$';
-  return n2.format(v) + ' $';
+  const a = Math.abs(v), sy = SYM[CUR] || CUR;
+  if (a >= 1e12) return n1.format(v / 1e12) + ' T' + sy;
+  if (a >= 1e9) return n1.format(v / 1e9) + ' Md' + sy;
+  if (a >= 1e6) return n0.format(v / 1e6) + ' M' + sy;
+  return nf(a >= 1000 ? 0 : 2).format(v) + ' ' + sy;
 };
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const dfr = (s) => { if (!s) return '–'; const [y, m, d] = s.slice(0, 10).split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
@@ -58,11 +61,14 @@ function drawHome() {
   $('h-top').textContent = pp(v[v.length - 1].mean_reaction_pct, 2);
   $('h-bot').textContent = pp(v[0].mean_reaction_pct, 2).replace('-', '−');
   const up = c.filter((x) => x.next_date && daysTo(x.next_date) >= 0 && daysTo(x.next_date) <= 45).length;
-  $('h-title').textContent = `Les résultats de ${n0.format(c.length)} entreprises américaines, lus et notés sur 10`;
+  $('h-title').textContent = `Les résultats de ${n0.format(c.length)} entreprises, des États-Unis à Tokyo, lus et notés sur 10`;
+  const UNIVS = [...new Set(c.map((x) => x.universe).filter(Boolean))];
+  const UL = {'S&P 500': 'S&P 500', 'Mid cap': 'Moyennes capitalisations US', 'US large': 'Grandes US hors S&P 500'};
+  $('univ').innerHTML = '<option value="">Tous les marchés</option>' + UNIVS.sort((a, b) => (a.length > 8) - (b.length > 8) || a.localeCompare(b)).map((u) => `<option value="${esc(u)}">${esc(UL[u] || u)} (${c.filter((x) => x.universe === u).length})</option>`).join('');
   $('m-events').textContent = n0.format(IDX.events);
   $('kpis').innerHTML = [
     [n0.format(IDX.events), `publications analysées depuis ${IDX.since || 2015}`],
-    [n0.format(IDX.firms), 'entreprises étudiées, y compris celles sorties du S&P 500'],
+    [n0.format(IDX.firms + (IDX.world?.firms || 0)), 'entreprises étudiées, dont ' + n0.format(IDX.world?.firms || 0) + ' hors des États-Unis ou cotées en ADR'],
     [up, 'résultats dans les 45 prochains jours'],
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
   drawValidation();
@@ -90,8 +96,8 @@ function drawSize() {
   }).join('');
   $('size-note').textContent = "Le texte et la surprise expliquent la réaction des deux premiers jours, plus fortement chez les moyennes capitalisations. Ensuite, aucune stratégie n'est rentable après coûts, dans aucun des deux univers : la dérive post-résultats décrite dans la littérature a disparu sur cet échantillon. Limite : la liste des moyennes capitalisations est celle d'aujourd'hui (biais de survie).";
 }
-function drawValidation() {
-  const el = $('valchart'), v = IDX.validation;
+function drawValidation(id = 'valchart', v = IDX.validation) {
+  const el = $(id);
   el.replaceChildren();
   const W = Math.max(280, el.clientWidth), H = 250, m = {t: 16, r: 10, b: 40, l: 44};
   const x = d3.scaleBand().domain(v.map((d) => d.bucket)).range([m.l, W - m.r]).padding(0.25);
@@ -128,7 +134,7 @@ function drawRank() {
   $('more').hidden = list.length <= shown;
   $('more').textContent = `Afficher plus (${n0.format(list.length - shown)} restantes)`;
   $('rank').tBodies[0].innerHTML = list.slice(0, shown).map((c) => `<tr data-t="${esc(c.ticker)}" tabindex="0">
-    <td><b>${esc(c.ticker)}</b>${c.ai_note ? '<span class="tag">IA</span>' : ''}<small>${esc(c.company)}</small></td>
+    <td><b>${esc(c.ticker)}</b>${c.ai_note ? '<span class="tag">IA</span>' : ''}${c.kind === 'world' ? '<span class="tag cs" title="Note surprise vs consensus">C</span>' : ''}<small>${esc(c.company)}</small></td>
     <td class="hide-s">${spark(c.spark)}</td>
     <td class="${sig(c.perf_1y)}">${pct(c.perf_1y, 0)}</td>
     <td>${pill(c.bot10)}</td><td>${pill(c.analyst10)}</td>
@@ -157,13 +163,14 @@ async function loadStock(t) {
 }
 function series(d) {
   const p = d.prices, out = [];
-  for (let i = 0; i < p.dates.length; i++) if (p.stock[i] != null) out.push({date: new Date(p.dates[i] + 'T00:00:00'), s: p.stock[i], b: p.bench[i], m: p.spy[i]});
+  for (let i = 0; i < p.dates.length; i++) if (p.stock[i] != null) out.push({date: new Date(p.dates[i] + 'T00:00:00'), s: p.stock[i], b: p.bench?.[i] ?? null, m: p.spy?.[i] ?? null});
   return out;
 }
 function drawStock(d) {
   const c = IDX.companies.find((x) => x.ticker === d.ticker) || {};
   document.title = `${d.ticker} · Analyste IA`;
-  $('s-sector').textContent = d.sector;
+  CUR = d.currency || 'USD';
+  $('s-sector').textContent = d.kind === 'world' ? `${d.market} · ${d.sector}` : d.sector;
   $('s-title').textContent = `${d.company} (${d.ticker})`;
   $('s-price').textContent = usd(d.spot);
   $('s-chg').textContent = c.chg_1d == null ? '' : pct(c.chg_1d, 2) + ' sur la séance';
@@ -182,9 +189,9 @@ function drawPrice(d) {
   const all = series(d); if (!all.length) { el.innerHTML = '<p class="empty">Pas de cours disponible.</p>'; return; }
   const data = all.slice(-Math.min(range, all.length));
   const cmp = show.bench || show.spy;
-  const base = data[0];
-  const val = (r, k) => cmp ? (r[k] / base[k] - 1) * 100 : r[k];
-  const keys = [['s', d.ticker, '#00a86b', true], ['b', `Secteur (${d.benchmark})`, '#e0607e', show.bench && d.benchmark !== 'SPY'], ['m', 'S&P 500 (SPY)', 'var(--mut)', show.spy]];
+  const base = {}; for (const k of ['s', 'b', 'm']) base[k] = (data.find((r) => r[k] != null) || {})[k];
+  const val = (r, k) => r[k] == null ? null : cmp ? (r[k] / base[k] - 1) * 100 : r[k];
+  const keys = [['s', d.ticker, '#00a86b', true], ['b', d.kind === 'world' && d.benchmark !== 'SPY' ? `Indice local (${d.benchmark})` : `Secteur (${d.benchmark})`, '#e0607e', show.bench && d.benchmark !== 'SPY'], ['m', 'S&P 500 (SPY)', 'var(--mut)', show.spy]];
   $('c-title').textContent = cmp ? 'Performance comparée' : 'Cours';
   $('c-legend').innerHTML = keys.map(([k, label, col], i) => i === 0 ? `<label><i style="background:${col}"></i><b>${esc(label)}</b></label>` :
     (k === 'b' && d.benchmark === 'SPY') ? '' : `<label><input type="checkbox" data-k="${k === 'b' ? 'bench' : 'spy'}" ${keys[i][3] ? 'checked' : ''}><i style="background:${col}"></i>${esc(label)}</label>`).join('');
@@ -210,7 +217,7 @@ function drawPrice(d) {
   const rel = (d.releases || []).map((r) => ({...r, date: new Date(r.day0 + 'T00:00:00')})).filter((r) => r.date >= from);
   const near = (dt) => data.reduce((a, b) => Math.abs(b.date - dt) < Math.abs(a.date - dt) ? b : a);
   svg.selectAll('circle.er').data(rel).join('circle').attr('class', 'er').attr('r', 6)
-    .attr('cx', (r) => x(near(r.date).date)).attr('cy', (r) => y(val(near(r.date), 's')))
+    .attr('cx', (r) => x(near(r.date).date)).attr('cy', (r) => y(val(near(r.date), 's') ?? 0))
     .attr('fill', (r) => r.reaction_pct == null ? '#9aa59f' : r.reaction_pct >= 0 ? '#00a86b' : '#c0143c').attr('stroke', 'var(--bg)').attr('stroke-width', 2)
     .on('pointermove', (e, r) => showTip(e, `<b>Résultats du ${dfr(r.day0)}</b><br>Réaction 2 jours : ${pp(r.reaction_pct, 1)} (nette du secteur)<br>Note du bot : ${r.bot10 == null ? '–' : n1.format(r.bot10) + '/10'}`))
     .on('pointerleave', hideTip);
@@ -235,13 +242,15 @@ $('range').addEventListener('click', (e) => {
 function drawBot(d) {
   const b = d.latest.bot, s = b.score10;
   const verdict = s == null ? '' : s >= 7 ? 'Publication nettement meilleure que la moyenne' : s >= 4 ? 'Publication dans la moyenne' : 'Publication nettement moins bonne que la moyenne';
-  $('botcard').innerHTML = `<h2>Note du bot</h2><p class="sub">Dernière publication, ${dfr(d.latest.filed)}</p>
+  const cs = b.kind === 'consensus';
+  $('botcard').innerHTML = `<h2>Note du bot${cs ? ' <span class="tag cs">surprise vs consensus</span>' : ''}</h2><p class="sub">${d.latest.filed ? 'Dernière publication, ' + dfr(d.latest.filed) : 'Pas de consensus publié pour cette société'}</p>
     <div class="big" style="color:${scoreColor(s)}">${s == null ? '–' : n1.format(s)}<small>/10</small></div>
     <div class="gauge"><i style="left:${(s ?? 5) * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
-    <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport au secteur.</p>
-    ${b.steps ? `<h3>Ce qui fait la note</h3><div class="bars contrib">${ORDER.map((f) => b.steps.find((x) => x.feature === f)).filter(Boolean).map((x) => `<div><span>${esc(ING[x.feature].short)}</span><s><u style="left:${x.contrib_bps >= 0 ? 50 : 50 - Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;width:${Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;background:${x.contrib_bps >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(x.contrib_bps)}">${bp(x.contrib_bps)}</em></div>`).join('')}</div>
+    <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport ${cs && d.benchmark !== 'SPY' ? "à l'indice local" : 'au secteur'}.</p>
+    ${cs && d.latest.eps != null ? `<p class="sub">Pas de communiqué au format SEC pour cette société : la note repose sur le BPA publié face au consensus des analystes (${usd(d.latest.eps)} contre ${usd(d.latest.est)} attendus).</p>` : ''}
+    ${b.steps ? `<h3>Ce qui fait la note</h3><div class="bars contrib">${(cs ? b.steps : ORDER.map((f) => b.steps.find((x) => x.feature === f)).filter(Boolean)).map((x) => `<div><span>${esc(ING[x.feature]?.short || x.label)}</span><s><u style="left:${x.contrib_bps >= 0 ? 50 : 50 - Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;width:${Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;background:${x.contrib_bps >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(x.contrib_bps)}">${bp(x.contrib_bps)}</em></div>`).join('')}</div>
     <p class="sub">Contribution de chaque ingrédient à la réaction prédite, en points de base.</p>` : ''}
-    <a class="howlink" href="#note-expliquee">Comment cette note est calculée : poids, exemples, simulateur →</a>`;
+    <a class="howlink" href="${cs ? '#x-monde' : '#note-expliquee'}">Comment cette note est calculée : poids, exemples${cs ? '' : ', simulateur'} →</a>`;
 }
 const LABELS = {'Earnings surprise (SUE)': 'Surprise de bénéfice (SUE)', 'Guidance': 'Guidance', 'Tone of the release': 'Ton du communiqué',
   "Tone vs the firm's own history": 'Ton vs son historique', 'Uncertainty vs own history': 'Incertitude (moins = mieux)', 'Balance sheet (debt / EBITDA)': 'Bilan (dette / EBITDA)'};
@@ -293,6 +302,16 @@ function drawNext(d) {
 
 function drawLatest(d) {
   const L = d.latest, el = $('latest');
+  if (L.kind === 'consensus') {
+    const sur = d.surprises || [], rel = (d.releases || []).slice().reverse().slice(0, 8);
+    el.innerHTML = `<h2>Derniers résultats</h2><p class="sub">Publiés le ${dfr(L.filed)} · BPA et consensus : Yahoo Finance</p>
+      <div class="kv"><span>BPA publié</span><b>${usd(L.eps)}</b><span>Consensus des analystes</span><b>${usd(L.est)}</b>
+      <span>Écart</span><b class="${sig(L.eps - L.est)}">${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}</b>
+      <span>Écart en % du cours</span><b class="${sig(L.surprise_px)}">${pct(L.surprise_px, 2)}</b></div>
+      <h3>Dernières publications</h3><div class="scroll"><table><thead><tr><th>Date</th><th>BPA</th><th>Consensus</th><th>Réaction 2 j</th><th>Note</th></tr></thead><tbody>
+      ${rel.map((r) => `<tr><td>${dfr(r.day0)}</td><td>${usd(r.eps)}</td><td>${usd(r.est)}</td><td class="${sig(r.reaction_pct)}">${pp(r.reaction_pct, 1)}</td><td>${pill(r.bot10)}</td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
   const figs = L.figures || [];
   const sur = d.surprises || [];
   const cr = L.credit || {};
@@ -310,7 +329,7 @@ const FIG = {revenue: "Chiffre d'affaires", operating_income: 'Résultat opérat
 function drawFund(d) {
   const el = $('fund');
   const qs = (d.quarters || []).filter((q) => q.revenue != null || q.eps != null);
-  el.innerHTML = `<h2>12 derniers trimestres</h2><p class="sub">Chiffres déposés à la SEC (XBRL). Survolez pour le détail.</p>
+  el.innerHTML = `<h2>Derniers trimestres</h2><p class="sub">${d.kind === 'world' ? 'Comptes publiés, via Yahoo Finance' : 'Chiffres déposés à la SEC (XBRL)'}. Survolez pour le détail.</p>
     <h3>Chiffre d'affaires</h3><div id="f-rev" class="chart" style="min-height:150px"></div>
     <h3>BPA dilué</h3><div id="f-eps" class="chart" style="min-height:150px"></div>
     <h3>Marge opérationnelle</h3><div id="f-mar" class="chart" style="min-height:120px"></div>`;
@@ -338,7 +357,7 @@ function bars(el, qs, k, fmt, H) {
 
 function drawHistory(d) {
   const el = $('history'); const r = (d.releases || []).filter((x) => x.reaction_pct != null);
-  el.innerHTML = `<h2>Le bot face au marché</h2><p class="sub">Pour chacune des dernières publications : la note du bot (point) et la réaction du cours sur 2 jours, nette du secteur (barre).</p><div id="h-chart" class="chart"></div>`;
+  el.innerHTML = `<h2>Le bot face au marché</h2><p class="sub">Pour chacune des dernières publications : la note du bot (point) et la réaction du cours sur 2 jours, nette ${d.kind === 'world' && d.benchmark !== 'SPY' ? "de l'indice local" : 'du secteur'} (barre).</p><div id="h-chart" class="chart"></div>`;
   if (!r.length) return;
   const c = $('h-chart'), W = Math.max(300, c.clientWidth), H = 260, m = {t: 14, r: 40, b: 34, l: 48};
   const x = d3.scaleBand().domain(r.map((e) => e.day0)).range([m.l, W - m.r]).padding(0.3);
@@ -366,7 +385,7 @@ function drawHistory(d) {
 function drawPeers(d) {
   const c = IDX.companies.find((x) => x.ticker === d.ticker) || {peers: []};
   const peers = [d.ticker, ...(c.peers || [])].map((t) => IDX.companies.find((x) => x.ticker === t)).filter(Boolean);
-  $('peers').innerHTML = `<h2>Comparaison avec le secteur</h2><p class="sub">Même industrie d'abord, puis même secteur (ETF ${esc(d.benchmark)})</p>
+  $('peers').innerHTML = `<h2>Comparaison avec le secteur</h2><p class="sub">${d.kind === 'world' ? `Même secteur sur le même marché (${esc(d.market)})` : `Même industrie d'abord, puis même secteur (ETF ${esc(d.benchmark)})`}</p>
     <div class="scroll"><table class="rank"><thead><tr><th>Action</th><th>1 an</th><th>Bot</th><th>Analystes</th><th>Résultats</th></tr></thead><tbody>
     ${peers.map((p) => `<tr data-t="${esc(p.ticker)}" style="${p.ticker === d.ticker ? 'background:var(--soft)' : ''}"><td><b>${esc(p.ticker)}</b><small>${esc(p.company)}</small></td>
       <td class="${sig(p.perf_1y)}">${pct(p.perf_1y, 0)}</td><td>${pill(p.bot10)}</td><td>${pill(p.analyst10)}</td><td>${p.next_date ? dfr(p.next_date) : '–'}</td></tr>`).join('')}
@@ -375,6 +394,9 @@ function drawPeers(d) {
 $('peers').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-t]'); if (tr) location.hash = tr.dataset.t; });
 
 function setNote(d, mode) {
+  const card = document.querySelector('.notecard');
+  card.hidden = !d.notes.free; card.parentElement.classList.toggle('solo', !d.notes.free);
+  if (!d.notes.free) { $('note').removeAttribute('src'); return; }
   if (mode) noteMode = mode;
   const m = noteMode === 'ia' && d.notes.ia ? 'ia' : 'free';
   $('note').src = m === 'ia' ? d.notes.ia : d.notes.free;
@@ -561,7 +583,25 @@ function drawExplain() {
     <p><b>Le test qui compte est hors échantillon.</b> Chaque année, les poids sont réestimés avec les seules publications des années précédentes (au moins 40 jours avant), puis appliqués aux publications de l'année, que le modèle n'a jamais vues. C'est ce qu'aurait obtenu quelqu'un qui utilisait le bot en temps réel.</p>
     <p>Résultat : les publications notées 8 à 10 ont été suivies de <b class="pos">${pp(v[v.length - 1].mean_reaction_pct, 2)}</b> en moyenne sur 2 jours (${n0.format(v[v.length - 1].share_positive_pct)} % de hausses), celles notées 0 à 2 de <b class="neg">${pp(v[0].mean_reaction_pct, 2)}</b> (${n0.format(v[0].share_positive_pct)} % de hausses). L'écart augmente régulièrement d'une tranche à l'autre.</p>
     <p><b>Mais ce n'est pas une boule de cristal.</b> Le modèle explique ${n1.format(M.r2 * 100)} % des variations (R²) : une note de 8 à 10 se trompe de sens ${n0.format(100 - v[v.length - 1].share_positive_pct)} fois sur 100. Les surprises de chiffre d'affaires, les commentaires en conférence téléphonique et ce que le marché attendait (le consensus) ne sont pas dans la note.</p>`;
-  { const el = $('x-valchart'); el.replaceChildren(); const keep = $('valchart'); el.id = 'valchart'; keep.id = 'valchart-home'; drawValidation(); el.id = 'x-valchart'; keep.id = 'valchart'; }
+  drawValidation('x-valchart');
+  const Wd = IDX.world;
+  if (Wd) {
+    const wv = Wd.validation, ww = Object.fromEntries(Wd.weights.map((x) => [x.feature, x]));
+    $('x-world').innerHTML = `
+      <p><b>Le problème.</b> Hors des États-Unis, il n'existe pas de base gratuite des communiqués de résultats comme la SEC : chaque entreprise publie sur son site, en japonais, coréen, chinois ou français, dans des formats différents. Le bot ne peut donc pas lire le texte (guidance, ton) de façon fiable et comparable.</p>
+      <p><b>La solution.</b> Pour ces ${n0.format(Wd.firms)} sociétés (Paris, Tokyo, Séoul, Hong Kong, Shanghai/Shenzhen, Johannesburg, et les sociétés étrangères cotées aux États-Unis comme Nebius, Alibaba ou Toyota), la note utilise l'information disponible partout : le <b>bénéfice par action publié face au consensus des analystes</b> (Yahoo Finance), sur ${n0.format(Wd.events)} publications depuis 2005.</p>
+      <p><b>Trois ingrédients</b>, combinés et classés exactement comme pour la note américaine :</p>
+      <ul>
+        <li><b>Surprise en % du cours</b> (${n0.format(ww.surprise_px.share * 100)} % du poids) : (BPA publié − consensus) ÷ cours de l'action. Diviser par le cours rend comparables un BPA de 300 ¥ et un BPA de 3 €. Ex. : BPA de 210 ¥, consensus 200 ¥, cours 2 500 ¥ → +0,4 %.</li>
+        <li><b>Surprise vs ses surprises passées</b> (${n0.format(ww.surprise_sue.share * 100)} %) : la même surprise divisée par la variabilité de ses 8 surprises précédentes. Certaines entreprises battent toujours le consensus de 5 % (la direction guide prudemment) : pour elles, +5 % n'est pas une nouvelle.</li>
+        <li><b>Bat ou manque</b> (${n0.format(ww.beat.share * 100)} %) : +1 si le BPA dépasse le consensus, −1 s'il est en dessous. Le marché réagit beaucoup au simple fait de rater, même de peu.</li>
+      </ul>
+      <p><b>La réaction mesurée</b> va de la clôture de la veille à la clôture du lendemain de l'annonce, moins l'indice local (Nikkei 225, KOSPI, Hang Seng, CSI 300, CAC 40, JSE Top 40 ; S&P 500 pour les sociétés cotées aux États-Unis). Ce fenêtrage couvre les annonces faites après la clôture, fréquentes en Asie.</p>
+      <p><b>Test hors échantillon</b> (réestimé chaque année, comme pour la note américaine) : notes 8 à 10 suivies de <b class="${sig(wv[wv.length - 1].mean_reaction_pct)}">${pp(wv[wv.length - 1].mean_reaction_pct, 2)}</b> en moyenne, notes 0 à 2 de <b class="${sig(wv[0].mean_reaction_pct)}">${pp(wv[0].mean_reaction_pct, 2)}</b>.</p>
+      <p class="sub">Limites : le consensus Yahoo est absent pour certaines sociétés européennes et sud-africaines qui publient tous les six mois (LVMH, Naspers) : leur fiche affiche cours, analystes et volatilité, sans note. Les listes de sociétés sont celles d'aujourd'hui (biais de survie).</p>`;
+    drawValidation('x-wvalchart', wv);
+    $('x-wmarkets').tBodies[0].innerHTML = Wd.markets.sort((a, b) => b.n - a.n).map((m) => `<tr><td>${esc(m.market)}</td><td>${n0.format(m.n)}</td><td class="${sig(m.top_pct)}">${pp(m.top_pct, 2)}</td><td class="${sig(m.bottom_pct)}">${pp(m.bottom_pct, 2)}</td></tr>`).join('');
+  } else $('x-monde').hidden = true;
 
   $('x-limits').innerHTML = [
     "<b>Ce n'est pas un conseil d'achat.</b> Le cours réagit à la publication en deux séances. Après, aucun ingrédient ne prédit le rendement des 20 jours suivants, une fois les frais déduits : quand la note est publiée, l'essentiel du mouvement a déjà eu lieu.",
@@ -575,7 +615,7 @@ function drawExplain() {
 // ---------- routing ----------
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'note-expliquee' || h.startsWith('x-')) {
+  if (h === 'note-expliquee' || /^x-/.test(h)) {
     $('home').hidden = true; $('stock').hidden = true; $('explain').hidden = false; cur = null;
     document.title = 'La note expliquée · Analyste IA';
     if (!explained) { drawExplain(); explained = true; }

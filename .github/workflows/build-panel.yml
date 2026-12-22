@@ -68,6 +68,7 @@ jobs:
           ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
           ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))
           ev["day0"] = pd.to_datetime(ev["day0"], format="mixed").dt.strftime("%Y-%m-%d")
+          import os; os.makedirs("data", exist_ok=True)
           name = "${{ inputs.universe }}".split("/")[-1].replace(".csv", "")
           ev.to_csv(f"data/events_{name}.csv", index=False)
           print(len(ev), "events,", ev.ticker.nunique(), "firms,", ev.car_reaction.notna().sum(), "with returns")

@@ -1,0 +1,52 @@
+name: Merge the shards of an earlier panel build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the build-panel run whose shards to merge"
+      universe:
+        default: "universe/us_large.csv"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Merge shards
+        run: |
+          python - <<'PY'
+          import glob, pandas as pd
+          from earnings_agent.dataset import add_changes
+          ev = pd.concat([pd.read_csv(f) for f in sorted(glob.glob("shard_*.csv"))], ignore_index=True)
+          ev = ev.drop_duplicates("accession")
+          ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
+          ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))
+          ev["day0"] = pd.to_datetime(ev["day0"], format="mixed").dt.strftime("%Y-%m-%d")
+          import os; os.makedirs("data", exist_ok=True)
+          name = "${{ inputs.universe }}".split("/")[-1].replace(".csv", "")
+          ev.to_csv(f"data/events_{name}.csv", index=False)
+          print(len(ev), "events,", ev.ticker.nunique(), "firms,", ev.car_reaction.notna().sum(), "with returns")
+          PY
+      - name: Push the panel to its own branch (data/ is not tracked on main)
+        run: |
+          name=$(basename "${{ inputs.universe }}" .csv)
+          mkdir /tmp/out && cp data/events_${name}.csv /tmp/out/
+          cd /tmp/out && git init -q -b panel-${name} && git add . \
+            && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Event panel for ${name}" \
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" panel-${name}
