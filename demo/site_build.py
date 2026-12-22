@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
 
 from earnings_agent.cli import _load
+from earnings_agent.dataset import add_changes
 from earnings_agent.score import BotScorer, decompose, method, validate
 
 RAW, NOTES, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -33,7 +34,7 @@ def clean(o):
     return o
 
 
-ev = _load("data/events.csv")
+ev = add_changes(_load("data/events.csv"))  # recomputed so a bad saved state cannot leak in
 scorer = BotScorer.fit(ev)
 ev["bot_pred"] = scorer.predict(ev)
 ref = np.sort(scorer.ref_pred)
