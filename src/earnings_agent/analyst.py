@@ -39,6 +39,7 @@ class Report:
     # Without the LLM: the quarter's headline figures straight from XBRL, and the rule-based guidance signal.
     xbrl_figures: list[dict] = field(default_factory=list)
     guidance_rule: int | None = None
+    credit_status: str = ""   # ok, financial (ratios do not apply) or incomplete
     guidance_evidence: list[dict] = field(default_factory=list)
 
 
@@ -53,7 +54,7 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
     if filings.empty:
         raise ValueError(f"No earnings 8-K (item 2.02) found for {ticker}")
     info = sec.company_info(cik)
-    store = FactStore.load(cik)
+    store = FactStore.load(cik, ticker.upper())
     i = filings.index[filings["accessionNumber"] == accession][0] if accession else filings.index[-1]
     f = filings.loc[i]
     rel = sec.fetch_release(ticker, cik, f["accessionNumber"], f["filed"], f["primaryDocument"])
@@ -70,7 +71,7 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
         except Exception as exc:  # the note still works from the release alone
             warnings.append(f"10-Q/10-K not read: {exc}")
     if periodic is None:
-        warnings.append("The 10-Q/10-K for this quarter is not filed yet: figures are checked against XBRL once it is.")
+        warnings.append("No XBRL figures for this quarter in the SEC database yet: figures are checked against them once there are.")
 
     ex, model = None, ""
     names = company_name_variants(info["name"], info["tickers"] or [ticker])
@@ -93,11 +94,14 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
     checks = verify.verify(ex, source_text, store, q_end, names=names) if ex else []
 
     cm = None
-    if q_end is not None:
+    if q_end is not None and not credit.is_financial(info.get("sic")):
         avail = [e for e in store.quarter_ends() if e <= q_end + pd.Timedelta(days=7)]
         cm = credit.metrics(store, avail[-1] if avail else q_end)
         if avail and abs((avail[-1] - q_end).days) > 7:
             warnings.append(f"Credit ratios use the last filed quarter ({avail[-1]:%Y-%m-%d}).")
+
+    credit_status = ("financial" if credit.is_financial(info.get("sic")) else
+                     "ok" if cm is not None and cm.leverage is not None and cm.coverage is not None else "incomplete")
 
     xbrl_figures: list[dict] = []
     if ex is None and q_end is not None:
@@ -117,7 +121,7 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
                   filed=f["filed"], quarter_end=q_end, release_url=rel.url,
                   periodic_url=periodic["url"] if periodic else None, extraction=ex, checks=checks,
                   credit=cm, lexicon=LexiconScorer().score(rel.text), model=model, warnings=warnings,
-                  xbrl_figures=xbrl_figures, guidance_rule=None if ex else guidance_rule(strip_safe_harbor(rel.text)),
+                  xbrl_figures=xbrl_figures, credit_status=credit_status, guidance_rule=None if ex else guidance_rule(strip_safe_harbor(rel.text)),
                   guidance_evidence=guidance_evidence(strip_safe_harbor(rel.text)))
 
 

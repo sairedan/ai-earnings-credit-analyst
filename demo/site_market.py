@@ -35,7 +35,7 @@ def stale(t: str) -> bool:
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -1 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     just = t in LAST and (pd.Timestamp.now(tz="UTC") - LAST[t]).days <= 4
-    return age >= 5 or soon or just
+    return age >= 5 or soon or just or d.get("schema") != 2
 
 
 T = sorted(U.ticker)
@@ -46,7 +46,7 @@ print(len(T), "companies,", len(TODO), "to refresh")
 def fundamentals(t):
     cik = int(CIK[t])
     info = sec.company_info(cik)
-    st = FactStore.load(cik)
+    st = FactStore.load(cik, t)
     rows = []
     for e in st.quarter_ends()[-12:]:
         def v(n):
@@ -64,7 +64,7 @@ def one(t):
             y = yf.Ticker(config.yahoo_symbol(t))
             spot = market._num(y.fast_info["lastPrice"])
             ne = market.next_earnings(y)
-            d = {"ticker": t, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),
+            d = {"ticker": t, "schema": 2, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),
                  "implied": market.implied_move(y, spot, ne.get("date")), **fundamentals(t)}
             d["benchmark"] = benchmark_for(d["sic"]) if d.get("sic") else "SPY"
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))

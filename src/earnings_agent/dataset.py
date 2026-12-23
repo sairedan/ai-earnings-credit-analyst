@@ -68,7 +68,7 @@ def build_events(universe: list[dict], start: str, end: str, use_llm: bool = Fal
             cik = int(member["cik"]) if pd.notna(member.get("cik", np.nan)) else sec.ticker_to_cik(t)
             filings = sec.earnings_8k_filings(cik)
             info = sec.company_info(cik)
-            store = xbrl.FactStore.load(cik)
+            store = xbrl.FactStore.load(cik, t)
         except Exception as exc:  # one bad ticker must not stop a 300-ticker run
             log.warning("%s skipped: %s", t, exc)
             continue

@@ -12,11 +12,22 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
-from . import sec
+from . import config, sec
+
+SPLITS_FILE = config.ROOT / "universe" / "splits.csv"
+
+@lru_cache(maxsize=1)
+def _all_splits() -> dict[str, list[tuple[pd.Timestamp, float]]]:
+    if not SPLITS_FILE.exists():
+        return {}
+    d = pd.read_csv(SPLITS_FILE)
+    return {t: [(pd.Timestamp(x), float(r)) for x, r in zip(g["date"], g["ratio"])] for t, g in d.groupby("ticker")}
+
 
 # First concept that has a value for the period wins, so order matters.
 DURATION = {
@@ -38,8 +49,14 @@ INSTANT = {
              "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash"],
     "short_term_investments": ["ShortTermInvestments", "MarketableSecuritiesCurrent",
                                "AvailableForSaleSecuritiesDebtSecuritiesCurrent"],
-    "debt_current": ["LongTermDebtCurrent", "DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"],
-    "debt_noncurrent": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"],
+    "debt_current": ["DebtCurrent", "LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent",
+                     "NotesPayableCurrent"],
+    "debt_noncurrent": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations",
+                        "LongTermNotesAndLoans", "LongTermNotesPayable"],
+    # One figure for current + non-current long-term debt, and one for all borrowings.
+    "debt_long_total": ["LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities", "LongTermDebt"],
+    "debt_all": ["DebtLongtermAndShorttermCombinedAmount"],
+    "notes_payable": ["NotesPayable"],
     "commercial_paper": ["CommercialPaper", "ShortTermBorrowings"],
     "total_assets": ["Assets"],
     "equity": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
@@ -72,7 +89,7 @@ class Fact:
 
 
 class FactStore:
-    def __init__(self, cik: int, raw: dict):
+    def __init__(self, cik: int, raw: dict, splits: list | None = None):
         self.cik = cik
         self.entity = raw.get("entityName", "")
         gaap = raw.get("facts", {}).get("us-gaap", {})
@@ -90,13 +107,20 @@ class FactStore:
         df["start"] = pd.to_datetime(df["start"])
         df["filed"] = pd.to_datetime(df["filed"])
         df["days"] = (df["end"] - df["start"]).dt.days
+        # Per-share figures are restated to today's share count: a figure filed before a split is
+        # divided by its ratio. Surprises and growth rates are ratios, so this adds no hindsight.
+        per_share = df["unit"] == "USD/shares"
+        for day, ratio in splits or []:
+            before = per_share & (df["filed"] < day)
+            df.loc[before, "val"] = df.loc[before, "val"].astype(float) / ratio
         self._df = df.sort_values("filed")
         self._by = {k: g for k, g in self._df.groupby(["concept", "unit"], sort=False)}
         self._empty = self._df.iloc[:0]
 
     @classmethod
-    def load(cls, cik: int) -> "FactStore":
-        return cls(cik, json.loads(sec._get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")))
+    def load(cls, cik: int, ticker: str | None = None) -> "FactStore":
+        raw = json.loads(sec._get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
+        return cls(cik, raw, _all_splits().get(ticker) if ticker else None)
 
     def _rows(self, concept: str, unit: str, as_of: pd.Timestamp | None) -> pd.DataFrame:
         d = self._by.get((concept, unit), self._empty)
@@ -184,3 +208,21 @@ def eps_series(store: FactStore) -> pd.DataFrame:
         if f is not None:
             rows.append({"end": f.end, "eps": f.value})
     return pd.DataFrame(rows, columns=["end", "eps"]).drop_duplicates("end").sort_values("end").reset_index(drop=True)
+
+
+IMPAIRMENTS = ["AssetImpairmentCharges", "GoodwillAndIntangibleAssetImpairment", "GoodwillImpairmentLoss",
+               "ImpairmentOfIntangibleAssetsExcludingGoodwill", "ImpairmentOfLongLivedAssetsHeldForUse"]
+for _name in IMPAIRMENTS:
+    DURATION[_name] = [_name]
+
+
+def impairment_ttm(store: FactStore, end, as_of=None) -> float:
+    """Non-cash write-downs booked over the last four quarters. Tags overlap (a total and its
+    parts), so each quarter counts the largest one rather than their sum."""
+    ends = [e for e in store.quarter_ends(as_of) if pd.Timestamp(end) - pd.Timedelta(days=350) < e
+            <= pd.Timestamp(end) + pd.Timedelta(days=7)]
+    total = 0.0
+    for e in ends:
+        vals = [f.value for f in (store.quarter(n, e, as_of) for n in IMPAIRMENTS) if f is not None]
+        total += max(vals + [0.0])
+    return total

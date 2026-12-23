@@ -45,8 +45,12 @@ jobs:
           gunzip -c state/events.csv.gz > data/events.csv
           cp -r state/site_data/. site_data/
           cp state/notes/*.html site/notes/
+          if [ -f state/splits.csv ]; then cp state/splits.csv universe/splits.csv; fi
           mkdir -p data/cache/edates
           if [ -d state/world ]; then cp -r state/world/edates/. data/cache/edates/; gunzip -c state/world/world_events.csv.gz > data/world_events.csv; fi
+      - name: Share splits (per-share figures are restated to today's share count)
+        if: github.event_name != 'push'
+        run: python demo/fetch_splits.py data/events.csv
       - name: New releases into the event panel
         if: github.event_name != 'push'
         run: python demo/update_panel.py
@@ -76,6 +80,7 @@ jobs:
           cp site/notes/*.html state/notes/
           rm -rf state/world && mkdir -p state/world
           cp -r data/cache/edates state/world/edates
+          cp universe/splits.csv state/splits.csv
           gzip -c data/world_events.csv > state/world/world_events.csv.gz
           cd state
           git config user.name "github-actions[bot]"

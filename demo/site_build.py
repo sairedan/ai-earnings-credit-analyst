@@ -129,7 +129,7 @@ for t in U.ticker:
                      # and joins the history once the market has traded on it.
                      for r in e[e["day0"].notna()].tail(16).itertuples()],
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
-                   "figures": nt.get("figures", []), "credit": nt.get("credit"), "tone": last.lex_tone,
+                   "figures": nt.get("figures", []), "credit": nt.get("credit"), "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
                    "guidance": last.lex_guidance, "sue": last.sue, "bot": bot,
                    "guidance_evidence": nt.get("guidance_evidence") or [], "accession": last.accession},
         "quarters": m["quarters"], "surprises": m["surprises"], "analysts": a,

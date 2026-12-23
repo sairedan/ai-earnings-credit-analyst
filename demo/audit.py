@@ -137,6 +137,15 @@ for c in idx["companies"]:
         empty.append(c["ticker"])
 for t in empty:
     flag(t, "", "check", "profile_missing", "Profil société non récupéré : consensus, secteur et devise absents")
+# Accounting sanity on the latest US release.
+for t, n in notes.items():
+    figs = {x["metric"]: x for x in n.get("figures") or []}
+    e, ni = (figs.get("eps_diluted") or {}).get("yoy"), (figs.get("net_income") or {}).get("yoy")
+    # EPS and net income move together unless the share count changed a lot: usually a split.
+    if e is not None and ni is not None and abs((1 + e) / (1 + ni) - 1) > 0.5:
+        flag(t, n.get("accession", ""), "block", "eps_ni_gap",
+             f"Bénéfice par action {e:+.0%} alors que le résultat net fait {ni:+.0%} : nombre d'actions à vérifier")
+
 # Completeness. The checks above test what a page shows; these test what it should show and does not.
 # 1. Per market: a field missing on many pages at once is a failed collection, not a quiet source.
 # 2. Per company: a field that was there once and is gone is a loss, flagged until it comes back.

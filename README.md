@@ -1,5 +1,7 @@
 # AI earnings & credit analyst, validated by the market
 
+**Live site:** https://sairedan.github.io/ai-earnings-credit-analyst/ (updated every weekday)
+
 **One sentence:** an agent reads a company's official SEC filings (earnings press release, 10-Q/10-K, XBRL data), writes a one-page analyst note in which every number is quoted and checked against XBRL, and an out-of-sample event study measures whether the signals it extracts (guidance revisions, management tone, credit deterioration) explain the stock's reaction beyond the plain earnings surprise.
 
 French version: [README.fr.md](README.fr.md) · 2-minute demo script: [DEMO.md](DEMO.md)
@@ -25,7 +27,7 @@ French version: [README.fr.md](README.fr.md) · 2-minute demo script: [DEMO.md](
 - **Costs.** Long-short top vs bottom third reported net of 10 bps per leg round trip (`EA_COST_BPS`). Only the +2 to +20 window is tradable; the 0 to +1 window is shown for information.
 - **Memory look-ahead.** An LLM may remember how a stock moved after releases older than its training cutoff, so the headline LLM result uses `test --after <cutoff>` (releases the model cannot have seen). The dictionary baseline (Loughran-McDonald) has no such risk.
 - **Frozen prompt.** `PROMPT_VERSION` is a hash of instructions and schema, stored with every extraction and in the note footer.
-- **The pipeline is tested** (15 tests): it finds an effect planted in synthetic data, finds nothing in a null world, never trains on the future, and rejects invented quotes and numbers.
+- **The pipeline is tested**: it finds an effect planted in synthetic data, finds nothing in a null world, never trains on the future, and rejects invented quotes and numbers.
 
 ## Results (dictionary + credit, no LLM)
 
@@ -42,7 +44,7 @@ French version: [README.fr.md](README.fr.md) · 2-minute demo script: [DEMO.md](
 
 - **Text matters beyond the surprise, more so in mid caps.** Guidance and tone add to the earnings surprise in both universes, and the 2-day reaction is more predictable in smaller, less-followed firms.
 - **The post-earnings drift is gone.** In the S&P 500 the surprise still ranks later returns a little (IC t = 2.1), but a long-short cannot earn it after costs; in mid caps there is nothing. The market prices the news within two sessions.
-- **The bot's 0-10 score** (rank of the predicted 2-day reaction) sorts releases cleanly out of sample: scores 8-10 were followed by +1.28% on average over two days and rose 59% of the time; scores 0-2 by −1.23%, rising 45% of the time.
+- **The bot's 0-10 score** (rank of the predicted 2-day reaction) sorts releases cleanly out of sample: scores 8-10 were followed by about +1.3% on average over two days and rose 59% of the time; scores 0-2 by about −1.2%, rising 45% of the time.
 - **Credit ratios add little** to the 2-day reaction.
 - Caveats: Yahoo has no prices for many delisted firms (2,266 of 5,067 departed-firm releases have returns), and the mid-cap list is today's, so it carries survivorship bias.
 
@@ -86,7 +88,7 @@ LLM cost for ~3,000 releases (~15k tokens in, ~1.5k out each): about $270 with C
 
 ## The website
 
-[`site/`](site/) is a static site: a ranking of ~1,300 companies (current S&P 500 members and mid caps), an earnings calendar and one page per stock (price vs sector ETF and S&P 500, the bot's 0-10 score and what drives it, the analysts' consensus and price targets, the move priced by options before the next release, the last 12 quarters, peers, and the one-page note). The bot's score ranks the release's predicted 2-day reaction against every release since 2015; out of sample, releases scored 8-10 were followed by +1.28% on average over two days, releases scored 0-2 by -1.23%.
+[`site/`](site/) is a static site: a ranking of about 2,000 companies (US large and mid caps, plus France, Japan, Korea, China, Hong Kong, South Africa and foreign issuers listed in the US), an earnings calendar and one page per stock (price vs sector ETF and S&P 500, the bot's 0-10 score and what drives it, the analysts' consensus and price targets, the move priced by options before the next release, the last 12 quarters, peers, and the one-page note). The bot's score ranks the release's predicted 2-day reaction against every release since 2015; out of sample, releases scored 8-10 were followed by about +1.3% on average over two days, releases scored 0-2 by about -1.2%.
 
 A GitHub Action ([`.github/workflows/site.yml`](.github/workflows/site.yml)) refreshes the data every weekday, keeping the panel and the site's data on the `data-state` branch (one commit, rewritten each run) (`demo/update_panel.py`, `site_market.py`, `site_notes.py`, `site_build.py`) and publishes it with GitHub Pages.
 

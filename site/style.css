@@ -28,7 +28,7 @@ nav#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18p
 #sugg li[aria-selected=true],#sugg li:hover{background:var(--soft)}
 #sugg b{min-width:54px}#sugg span{color:var(--mut);font-size:14px}
 .links{display:flex;gap:16px}.links a{color:#cfe9dc;text-decoration:none;min-height:44px;display:flex;align-items:center}
-@media(max-width:700px){.links{display:none}}
+@media(max-width:700px){.links{order:3;width:100%;overflow-x:auto;white-space:nowrap;gap:18px;font-size:14px}}
 
 .hero{background:var(--em);color:#fff;padding:36px 0 40px}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}

@@ -115,7 +115,7 @@ def render(r: Report) -> str:
         guid.append(f"<tr><td>{escape(g.metric)} · {escape(g.period)}</td><td><b>{escape(g.direction)}</b></td>"
                     f"<td class='num'>{rng}</td></tr><tr><td colspan=3 class='q'>“{escape(g.quote[:160])}”</td></tr>")
     if not ex and r.guidance_rule is not None:
-        word = {1: "raised", -1: "lowered or withdrawn", 0: "no change detected"}[r.guidance_rule]
+        word = {1: "raised", -1: "lowered or withdrawn", 0: "no change detected (ranges given only in tables are not read)"}[r.guidance_rule]
         guid.append(f"<tr><td>Rule-based reading of the release</td><td><b>{word}</b></td><td></td></tr>")
     guidance = "".join(guid) or "<tr><td colspan=3>No guidance in the release.</td></tr>"
 
@@ -144,7 +144,10 @@ def render(r: Report) -> str:
     alerts += [f"<li class='bad'>{escape(c.label)}: extracted {money(c.value, _ps(c))} "
                f"but XBRL says {money(c.xbrl_value, _ps(c))}</li>"
                for c in fig_checks if c.status == "mismatch"]
-    alerts_html = "".join(alerts) or "<li>None.</li>"
+    # "None" would read as a clean bill of health when nothing could be computed.
+    empty = {"financial": "Credit ratios do not apply to banks, brokers and insurers.",
+             "incomplete": "Not assessed: debt, earnings or interest cost is missing from XBRL, so some ratios cannot be computed."}
+    alerts_html = "".join(alerts) or f"<li>{empty.get(r.credit_status, 'None.')}</li>"
 
     rejected = [c for c in r.checks if c.status == "quote_not_found"]
     rejected_html = "".join(
@@ -167,14 +170,14 @@ def render(r: Report) -> str:
  <div class="kpi">{kpi1}</div>
  <div class="kpi"><b>{tone:+.2f}</b><span>management tone (-1 to +1)</span></div>
  <div class="kpi"><b>{ratio(cm.leverage) if cm else 'n/a'}</b><span>debt / EBITDA</span></div>
- <div class="kpi"><b>{len(alerts)}</b><span>alerts</span></div>
+ <div class="kpi"><b>{len(alerts) if alerts or r.credit_status not in empty else 'n/a'}</b><span>alerts</span></div>
 </div>
 <div class="grid"><div>
 <h2>Key figures</h2><table>{fig_head}{figures}</table>
 <h2>Guidance</h2><table><tr><th>Metric</th><th>Change</th><th>Range</th></tr>{guidance}</table>
 {f'<h2>Rejected by verification (not used above)</h2><ul class="alerts">{rejected_html}</ul>' if rejected else ''}
 </div><div>
-<h2>Credit (from XBRL)</h2><table>{credit_rows or '<tr><td>No XBRL data.</td></tr>'}</table>
+<h2>Credit (from XBRL)</h2><table>{credit_rows or f'<tr><td>{empty.get(r.credit_status, "No XBRL data.")}</td></tr>'}</table>
 <h2>Credit signals in the text</h2><ul class="alerts">{signals or '<li>None mentioned.</li>'}</ul>
 <h2>Alerts</h2><ul class="alerts">{alerts_html}</ul>
 </div></div>

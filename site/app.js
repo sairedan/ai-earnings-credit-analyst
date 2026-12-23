@@ -26,7 +26,7 @@ const daysTo = (s) => { const [y, m, d] = s.split('-').map(Number); return Math.
 const scoreColor = (s) => s == null ? '#9aa59f' : d3.interpolateRgbBasis(['#c0143c', '#b8bfbb', '#00a86b'])(s / 10);
 const pill = (s) => s == null ? '<span class="empty">–</span>' : `<span class="pill" style="background:${scoreColor(s)}">${n1.format(s)}</span>`;
 const sig = (v) => v == null ? '' : v >= 0 ? 'pos' : 'neg';
-const GUID = {1: 'relevée', '-1': 'abaissée', 0: 'pas de changement détecté'};
+const GUID = {1: 'relevée', '-1': 'abaissée', 0: 'aucune hausse ni baisse détectée'};
 const tip = $('tip');
 const showTip = (ev, html) => { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; };
 const hideTip = () => { tip.hidden = true; };
@@ -71,8 +71,8 @@ function drawHome() {
   $('univ').innerHTML = '<option value="">Tous les marchés</option>' + UNIVS.sort((a, b) => (a.length > 8) - (b.length > 8) || a.localeCompare(b)).map((u) => `<option value="${esc(u)}">${esc(UL[u] || u)} (${c.filter((x) => x.universe === u).length})</option>`).join('');
   $('m-events').textContent = n0.format(IDX.events);
   $('kpis').innerHTML = [
-    [n0.format(IDX.events), `publications analysées depuis ${IDX.since || 2015}`],
-    [n0.format(IDX.firms + (IDX.world?.firms || 0)), 'entreprises étudiées, dont ' + n0.format(IDX.world?.firms || 0) + ' hors des États-Unis ou cotées en ADR'],
+    [n0.format(IDX.events), `communiqués SEC lus depuis ${IDX.since || 2015}, dont ${n0.format(IDX.validation.reduce((a, x) => a + x.n, 0))} servent au test`],
+    [n0.format(c.length), 'entreprises avec une fiche, dont ' + n0.format(c.filter((x) => !UL[x.universe]).length) + ' hors des États-Unis ou étrangères cotées aux États-Unis'],
     [up, 'résultats dans les 45 prochains jours'],
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
   drawValidation();
@@ -330,12 +330,13 @@ function drawLatest(d) {
   el.innerHTML = `<h2>Derniers résultats</h2><p class="sub">Publiés le ${dfr(L.filed)} · <a href="${esc(L.url)}">communiqué SEC</a></p>
     ${figs.length ? `<div class="scroll"><table><thead><tr><th>Trimestre (XBRL)</th><th>Il y a un an</th><th>Ce trimestre</th><th>Évolution</th></tr></thead><tbody>
       ${figs.map((f) => `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td>${usd(f.prior_year)}</td><td><b>${usd(f.value)}</b></td><td class="${sig(f.yoy)}">${pct(f.yoy, 0)}</td></tr>`).join('')}
-    </tbody></table></div>` : '<p class="empty">Le rapport trimestriel (10-Q) n\'est pas encore déposé : chiffres XBRL à venir.</p>'}
+    </tbody></table></div>` : '<p class="empty">Les chiffres XBRL de ce trimestre ne sont pas encore disponibles dans la base de la SEC.</p>'}
     ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
     <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
-      <span>Dette / EBITDA</span><b>${cr.leverage == null ? '–' : n1.format(cr.leverage) + 'x'}</b><span>Couverture des intérêts</span><b>${cr.coverage == null ? '–' : n1.format(cr.coverage) + 'x'}</b></div>
+      <span>Dette / EBITDA</span><b>${ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${ratio(cr.coverage, L.credit_status)}</b></div>
     ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${eps(s.actual)} vs ${eps(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
 }
+const ratio = (v, status) => status === 'financial' ? 'non pertinent (banque ou assurance)' : v == null ? 'non évaluable' : n1.format(v) + 'x';
 const FIG = {revenue: "Chiffre d'affaires", operating_income: 'Résultat opérationnel', net_income: 'Résultat net', eps_diluted: 'BPA dilué', operating_cash_flow: "Flux de trésorerie d'exploitation"};
 
 function drawFund(d) {
@@ -438,7 +439,7 @@ function drawTakeaway(d) {
     const v = x.raw;
     switch (x.feature) {
       case 'lex_guidance': return v === 1 ? 'la direction a <b>relevé ses prévisions</b>' : v === -1 ? 'la direction a <b>abaissé ou retiré ses prévisions</b>' : "la direction <b>n'a pas changé ses prévisions</b> (ce qui est un peu moins bien que la moyenne, car beaucoup d'entreprises les relèvent)";
-      case 'sue': return v == null ? 'la surprise de bénéfice n\'est pas encore calculable (10-Q pas déposé)' : `le bénéfice par action est ${v > 1 ? 'nettement au-dessus' : v > 0.3 ? 'au-dessus' : v < -1 ? 'nettement en dessous' : v < -0.3 ? 'en dessous' : 'proche'} de celui du même trimestre l'an dernier, compte tenu de ses variations habituelles (SUE ${fmtRaw('sue', v)})`;
+      case 'sue': return v == null ? 'la surprise de bénéfice n\'est pas encore calculable (chiffres XBRL pas encore disponibles)' : `le bénéfice par action est ${v > 1 ? 'nettement au-dessus' : v > 0.3 ? 'au-dessus' : v < -1 ? 'nettement en dessous' : v < -0.3 ? 'en dessous' : 'proche'} de celui du même trimestre l'an dernier, compte tenu de ses variations habituelles (SUE ${fmtRaw('sue', v)})`;
       case 's_lex_tone': return v == null ? 'le ton ne peut pas encore être comparé à ses habitudes' : `le communiqué est écrit sur un ton ${v > 0.05 ? '<b>plus positif que d\'habitude</b>' : v < -0.05 ? '<b>moins positif que d\'habitude</b>' : 'proche de ses habitudes'}`;
       case 'lex_tone': return `le ton général du texte est ${v > 0.2 ? 'positif' : v < -0.2 ? 'négatif' : 'neutre'}`;
       case 's_lex_uncertainty': return `la direction emploie ${v > 0 ? 'plus' : 'moins'} de mots prudents que d'habitude`;
@@ -463,7 +464,7 @@ function drawTakeaway(d) {
   if (q.length >= 2) { const a = q[q.length - 2], c = q[q.length - 1]; out.push(`<b>Par rapport au trimestre précédent :</b> chiffre d'affaires ${pct(c.revenue / a.revenue - 1, 0)}${c.op_margin != null && a.op_margin != null ? `, marge opérationnelle ${pct(c.op_margin, 1, false)} contre ${pct(a.op_margin, 1, false)}` : ''}. À lire avec prudence : beaucoup d'activités sont saisonnières, d'où la comparaison avec l'an dernier dans la note.`); }
   // Guidance track record (US).
   if (!cs) { const g = (d.releases || []).slice(-4).map((r) => r.guidance); const up = g.filter((x) => x === 1).length, dn = g.filter((x) => x === -1).length;
-    if (g.length >= 3) out.push(`<b>Prévisions sur les 4 dernières publications :</b> relevées ${up} fois, abaissées ${dn} fois${up >= 3 ? ' : la direction relève régulièrement, le marché finit par l\'attendre' : ''}.`); }
+    if (g.length >= 3) out.push(`<b>Prévisions sur les ${g.length} dernières publications</b> (lecture automatique des phrases du communiqué) : ${up} relèvement${up > 1 ? 's' : ''} et ${dn} baisse${dn > 1 ? 's' : ''} détectés. Une prévision donnée seulement dans un tableau n'est pas lue : « aucun » ne veut pas dire « inchangée »${up >= 3 ? '. La direction relève régulièrement, le marché finit par l\'attendre' : ''}.`); }
   // Market reaction.
   if (last) {
     const r = last?.reaction_pct;
@@ -671,7 +672,7 @@ function drawExplain() {
   // Does it work?
   const v = IDX.validation;
   $('x-valtext').innerHTML = `
-    <p><b>Le test qui compte est hors échantillon.</b> Chaque année, les poids sont réestimés avec les seules publications des années précédentes (au moins 40 jours avant), puis appliqués aux publications de l'année, que le modèle n'a jamais vues. C'est ce qu'aurait obtenu quelqu'un qui utilisait le bot en temps réel.</p>
+    <p><b>Le test qui compte est hors échantillon.</b> Chaque année, les poids sont réestimés avec les seules publications des années précédentes (au moins 40 jours avant), puis appliqués aux publications de l'année, que le modèle n'a jamais vues. C'est proche de ce qu'aurait obtenu un utilisateur à l'époque, avec une réserve : le bénéfice XBRL est parfois publié après le communiqué, donc la note n'était pas toujours calculable le soir même.</p>
     <p>Résultat : les publications notées 8 à 10 ont été suivies de <b class="pos">${pp(v[v.length - 1].mean_reaction_pct, 2)}</b> en moyenne sur 2 jours (${n0.format(v[v.length - 1].share_positive_pct)} % de hausses), celles notées 0 à 2 de <b class="neg">${pp(v[0].mean_reaction_pct, 2)}</b> (${n0.format(v[0].share_positive_pct)} % de hausses). L'écart augmente régulièrement d'une tranche à l'autre.</p>
     <p><b>Mais ce n'est pas une boule de cristal.</b> Le modèle explique ${n1.format(M.r2 * 100)} % des variations (R²) : une note de 8 à 10 se trompe de sens ${n0.format(100 - v[v.length - 1].share_positive_pct)} fois sur 100. Les surprises de chiffre d'affaires, les commentaires en conférence téléphonique et ce que le marché attendait (le consensus) ne sont pas dans la note.</p>`;
   drawValidation('x-valchart');
@@ -709,7 +710,7 @@ function drawExplain() {
     "<b>La note juge la publication, pas l'entreprise.</b> Une excellente entreprise peut avoir un trimestre noté 2, une entreprise en difficulté un trimestre noté 9.",
     "<b>Pas de consensus des analystes dans la note.</b> La surprise est mesurée par rapport à l'an dernier, faute d'historique gratuit des prévisions des analystes. La fiche affiche à part le BPA face au consensus (Yahoo Finance).",
     "<b>Lecture par dictionnaire.</b> « Not strong » compte comme positif. La note IA (10 entreprises) lit le texte avec Claude et sert à vérifier ce que le dictionnaire rate.",
-    "<b>Quand une donnée manque</b> (10-Q pas encore déposé, moins de 2 communiqués passés), l'ingrédient compte comme moyen : la note se rapproche de 5.",
+    "<b>Quand une donnée manque</b> (chiffres XBRL pas encore disponibles, moins de 2 communiqués passés), l'ingrédient compte comme moyen : la note se rapproche de 5.",
   ].map((x) => `<li>${x}</li>`).join('');
 }
 
