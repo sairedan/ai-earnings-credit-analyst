@@ -23,9 +23,12 @@ SPLITS_FILE = config.ROOT / "universe" / "splits.csv"
 
 @lru_cache(maxsize=1)
 def _all_splits() -> dict[str, list[tuple[pd.Timestamp, float]]]:
-    if not SPLITS_FILE.exists():
+    # splits.csv is rewritten from Yahoo at every update; splits_manual.csv holds those Yahoo gets
+    # wrong (a reverse split merged with a spin-off), checked against the share counts in XBRL.
+    files = [p for p in (SPLITS_FILE, SPLITS_FILE.with_name("splits_manual.csv")) if p.exists()]
+    if not files:
         return {}
-    d = pd.read_csv(SPLITS_FILE)
+    d = pd.concat([pd.read_csv(p) for p in files])
     return {t: [(pd.Timestamp(x), float(r)) for x, r in zip(g["date"], g["ratio"])] for t, g in d.groupby("ticker")}
 
 
