@@ -137,11 +137,44 @@ for c in idx["companies"]:
         empty.append(c["ticker"])
 for t in empty:
     flag(t, "", "check", "profile_missing", "Profil société non récupéré : consensus, secteur et devise absents")
+# Completeness. The checks above test what a page shows; these test what it should show and does not.
+# 1. Per market: a field missing on many pages at once is a failed collection, not a quiet source.
+# 2. Per company: a field that was there once and is gone is a loss, flagged until it comes back.
+FIELDS = {"analysts": "note des analystes", "target": "objectif de cours", "sector": "secteur",
+          "quarters": "comptes trimestriels", "prices": "cours"}
+have_now, per_market = {k: set() for k in FIELDS}, {}
+for c in idx["companies"]:
+    f = SITE / "data" / f"{c['ticker']}.json"
+    d = json.loads(f.read_text()) if f.exists() else {}
+    a = d.get("analysts") or {}
+    got = {"analysts": a.get("score10") is not None, "target": bool((a.get("target") or {}).get("mean")),
+           "sector": d.get("sector") not in (None, "", "Autre"), "quarters": bool(d.get("quarters")),
+           "prices": any(v is not None for v in (d.get("prices") or {}).get("stock", []))}
+    m = per_market.setdefault(d.get("market") or "US", {"n": 0, **{k: 0 for k in FIELDS}})
+    m["n"] += 1
+    for k, ok_ in got.items():
+        if ok_:
+            have_now[k].add(c["ticker"])
+        else:
+            m[k] += 1
+for market, m in per_market.items():
+    for k, label in FIELDS.items():
+        if m["n"] >= 10 and m[k] / m["n"] > 0.25:
+            flag(f"Marché {market}", k, "check", "coverage_low", f"{label} : absent sur {m[k]} fiches sur {m['n']}, collecte à vérifier")
+prev = {}
+if (STATE / "audit.json").exists():
+    prev = json.loads((STATE / "audit.json").read_text()).get("seen", {})
+listed = {c["ticker"] for c in idx["companies"]}
+seen = {k: sorted((set(prev.get(k, [])) & listed) | have_now[k]) for k in FIELDS}
+for k, label in FIELDS.items():
+    for t in sorted(set(seen[k]) - have_now[k]):
+        flag(t, k, "check", "lost_data", f"Donnée disparue depuis une mise à jour précédente : {label}")
+
 out = {"generated": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC", "companies": len(idx["companies"]),
        "block": sum(f["level"] == "block" for f in flags), "check": sum(f["level"] == "check" for f in flags), "flags": flags}
 (SITE / "data" / "audit.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 STATE.mkdir(parents=True, exist_ok=True)
-(STATE / "audit.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+(STATE / "audit.json").write_text(json.dumps({**out, "coverage": per_market, "seen": seen}, ensure_ascii=False, indent=1))
 by = pd.Series([f["code"] for f in flags]).value_counts() if flags else pd.Series(dtype=int)
 print(f"audit: {out['companies']} companies, {out['block']} blocking, {out['check']} to check")
 print(by.to_string())
