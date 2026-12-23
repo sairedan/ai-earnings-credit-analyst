@@ -8,3 +8,7 @@ FOXA,,missing_company,"Deuxième classe d'actions : même société et mêmes r�
 NWSA,,missing_company,"Deuxième classe d'actions : même société et mêmes résultats que NWS",2026-12-22
 PHYS,,profile_missing,"Fonds (lingots d'or) : ni secteur ni consensus chez la source",2026-12-23
 Marché France,quarters,coverage_low,"Les sociétés françaises publient par semestre : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
+Marché Hong Kong,quarters,coverage_low,"Publication semestrielle : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
+Marché Afrique du Sud,quarters,coverage_low,"Publication semestrielle : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
+PSLV,,profile_missing,"Fonds (lingots d'argent) : ni secteur ni consensus chez la source",2026-12-23
+CHT,,profile_missing,"Yahoo ne fournit pas la devise de publication ni de consensus pour Chunghwa Telecom (vérifié en direct)",2026-12-23
