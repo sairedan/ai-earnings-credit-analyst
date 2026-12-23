@@ -4,7 +4,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+# The repository root. A regular (non editable) install puts this file in site-packages, so fall back
+# to the working directory: without it universe/splits.csv was silently not found on GitHub.
 ROOT = Path(__file__).resolve().parents[2]
+if not (ROOT / "universe").is_dir():
+    ROOT = Path.cwd()
 CACHE_DIR = Path(os.environ.get("EA_CACHE_DIR", ROOT / "data" / "cache"))
 RESULTS_DIR = Path(os.environ.get("EA_RESULTS_DIR", ROOT / "results"))
 
