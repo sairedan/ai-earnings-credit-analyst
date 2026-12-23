@@ -128,6 +128,15 @@ sp = pd.read_csv("universe/sp500.csv")
 for t in list(world) + list(sp[sp["end"].isna()]["ticker"]) + list(pd.read_csv("universe/us_large.csv")["ticker"]):
     if t not in have:
         flag(t, "", "check", "missing_company", "Société de la liste sans fiche sur le site")
+# A collection that fails for many companies at once must not pass unnoticed.
+empty = []
+for c in idx["companies"]:
+    f = SITE / "data" / f"{c['ticker']}.json"
+    d = json.loads(f.read_text()) if f.exists() else {}
+    if d.get("kind") == "world" and not d.get("fin_currency"):
+        empty.append(c["ticker"])
+for t in empty:
+    flag(t, "", "check", "profile_missing", "Profil société non récupéré : consensus, secteur et devise absents")
 out = {"generated": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC", "companies": len(idx["companies"]),
        "block": sum(f["level"] == "block" for f in flags), "check": sum(f["level"] == "check" for f in flags), "flags": flags}
 (SITE / "data" / "audit.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))

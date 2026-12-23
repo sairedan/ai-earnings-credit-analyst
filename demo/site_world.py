@@ -29,7 +29,8 @@ def stale(t):
     age = (datetime.now(timezone.utc) - datetime.fromisoformat(d.get("fetched", "2000-01-01T00:00:00+00:00"))).days
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -4 <= (date.fromisoformat(nxt) - date.today()).days <= 15
-    return age >= 5 or soon or "fin_currency" not in d
+    # fin_currency empty: the company profile never came through, so ask again.
+    return age >= 5 or soon or not d.get("fin_currency")
 
 
 SECTORS = {"Technology": "Technologie", "Financial Services": "Finance", "Healthcare": "Santé",
@@ -66,14 +67,21 @@ def one(r):
         try:
             y = yf.Ticker(t)
             info = y.info or {}
+            # A rate-limited Yahoo answers with an empty profile instead of an error: saving it
+            # would publish a page without consensus, sector or currency.
+            if not info.get("quoteType") or not (info.get("longName") or info.get("shortName")):
+                raise RuntimeError("empty profile")
             spot = market._num(y.fast_info["lastPrice"])
             ne = market.next_earnings(y)
             us = r.market == "Étrangers cotés aux US"
+            consensus = market.analysts(y)
+            if info.get("numberOfAnalystOpinions") and not consensus.get("counts"):
+                raise RuntimeError("analyst ratings missing")
             d = {"ticker": t, "kind": "world", "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot,
                  "company": info.get("longName") or info.get("shortName") or r.company, "market": r.market,
                  "currency": info.get("currency") or r.currency, "sector": SECTORS.get(info.get("sector"), info.get("sector") or "Autre"),
                  "industry": info.get("industry"), "country": info.get("country"), "benchmark": r.index,
-                 "market_cap": info.get("marketCap"), "fin_currency": info.get("financialCurrency"), "next": ne, "analysts": market.analysts(y),
+                 "market_cap": info.get("marketCap"), "fin_currency": info.get("financialCurrency"), "next": ne, "analysts": consensus,
                  "surprises": market.surprises(y), "quarters": quarters(y),
                  "implied": market.implied_move(y, spot, ne.get("date")) if us else None}
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
@@ -86,7 +94,7 @@ def one(r):
 
 todo = [r for r in U.itertuples() if stale(r.ticker)]
 print(len(U), "companies,", len(todo), "to refresh", flush=True)
-with ThreadPoolExecutor(3) as ex:
+with ThreadPoolExecutor(2) as ex:
     res = list(ex.map(one, todo))
 # Yahoo rate-limits a long run: ask again for whatever is missing, one at a time, after a pause.
 by = {r.ticker: r for r in todo}
