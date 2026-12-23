@@ -125,7 +125,9 @@ for t in U.ticker:
                       "url": r.url, "reaction_pct": None if pd.isna(r.car_reaction) else pct_move(r.car_reaction),
                       "drift_pct": None if pd.isna(r.car_drift) else pct_move(r.car_drift),
                       "sue": r.sue, "guidance": r.lex_guidance, "bot10": r.bot10}
-                     for r in e.tail(16).itertuples()],
+                     # A release filed since the last close has no reaction day yet: it is the "latest" one,
+                     # and joins the history once the market has traded on it.
+                     for r in e[e["day0"].notna()].tail(16).itertuples()],
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
                    "figures": nt.get("figures", []), "credit": nt.get("credit"), "tone": last.lex_tone,
                    "guidance": last.lex_guidance, "sue": last.sue, "bot": bot,
