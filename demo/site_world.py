@@ -33,7 +33,8 @@ def stale(t):
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -4 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     # fin_currency empty: the company profile never came through, so ask again.
-    return age >= 5 or soon or not d.get("fin_currency") or "multiples" not in d
+    return age >= 5 or soon or not d.get("fin_currency") or "multiples" not in d \
+        or d.get("sector") == "Autre" or (not d.get("quarters") and d.get("market") == "Étrangers cotés aux US")
 
 
 SECTORS = {"Technology": "Technologie", "Financial Services": "Finance", "Healthcare": "Santé",
