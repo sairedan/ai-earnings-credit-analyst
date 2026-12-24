@@ -164,7 +164,7 @@ def multiples(info: dict) -> dict:
         return v if v is not None and lo < v < hi else None
     return {"pe": pick("trailingPE", 0, 1000), "forward_pe": pick("forwardPE", 0, 1000),
             "ev_ebitda": pick("enterpriseToEbitda", 0, 500), "pb": pick("priceToBook", 0, 200),
-            "dividend_yield": pick("trailingAnnualDividendYield", -1e-9, 0.3),
+            "dividend_yield": pick("trailingAnnualDividendYield", -1e-9, 0.15),
             "roe": pick("returnOnEquity", -5, 5), "roa": pick("returnOnAssets", -2, 2)}
 
 

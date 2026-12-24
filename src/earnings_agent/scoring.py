@@ -88,6 +88,26 @@ def guidance_rule(text: str) -> int:
     return (seen["raise"] > seen["lower"]) - (seen["lower"] > seen["raise"])
 
 
+_KEPT = re.compile(
+    r"\b(reaffirm|reiterat|maintain|confirm|affirm|narrow|unchanged)\w*\b[^.]{0,100}?\b(guidance|outlook|forecast)"
+    r"|\b(guidance|outlook|forecast)\b[^.]{0,60}?\b(reaffirm|reiterat|maintain|affirm|narrow|unchanged)", re.I)
+# A forecast with a figure next to it; "Outlook Stable" is a credit rating, a quoted word is boilerplate.
+_FORECAST = re.compile(
+    r"\b(?:guidance|outlook|forecast)\b(?![,.]?[\"”])(?!\s*:?\s*\(?(?:stable|positive|negative))[\s\S]{0,300}?(?:\$\s?\d|\d\s?%)"
+    r"|\b(?:expects?|anticipates?|projects?)\b[^.]{0,120}\b(?:full[- ]year|fiscal|quarter|20\d\d)\b[^.]{0,150}(?:\$\s?\d|\d\s?%)", re.I)
+
+
+def guidance_status(text: str) -> str:
+    """change: raised, lowered or withdrawn. kept: said to be maintained or narrowed.
+    unread: the release gives forecasts (often a table) but no sentence says how they moved, so
+    nothing can be concluded. none: no forecast in the release."""
+    if guidance_rule(text) != 0:
+        return "change"
+    if _KEPT.search(text):
+        return "kept"
+    return "unread" if _FORECAST.search(text) else "none"
+
+
 def _sentence(text: str, start: int, end: int) -> str:
     a = max(text.rfind(". ", 0, start), text.rfind("•", 0, start), start - 300)
     b = text.find(". ", end)

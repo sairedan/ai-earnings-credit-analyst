@@ -16,7 +16,7 @@ def empty(key: str, v) -> bool:
     return v in (None, "", [], {}, False)
 
 
-def keep(new: dict, old: dict, keys=("analysts", "surprises", "next", "spot", "sector", "quarters") + PROFILE) -> dict:
+def keep(new: dict, old: dict, keys=("analysts", "surprises", "next", "spot", "sector", "quarters", "balance") + PROFILE) -> dict:
     for k in keys:
         if k in old and not empty(k, old[k]) and empty(k, new.get(k)):
             new[k] = old[k]

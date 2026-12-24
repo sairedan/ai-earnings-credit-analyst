@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from earnings_agent.dataset import add_changes, build_events
+from earnings_agent.dataset import add_changes, build_events, one_release_per_quarter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
@@ -32,6 +32,7 @@ print(len(u), "companies to rebuild")
 new = build_events(u.to_dict("records"), start, end)
 new["universe"] = new["ticker"].map(lambda t: old.loc[old.ticker == t, "universe"].iloc[0] if (old.ticker == t).any() else "midcap")
 ev = pd.concat([old, new]).drop_duplicates("accession", keep="last")
+ev = one_release_per_quarter(ev.reset_index(drop=True))
 ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
 ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))
 ev["day0"] = pd.to_datetime(ev["day0"], format="mixed").dt.strftime("%Y-%m-%d")

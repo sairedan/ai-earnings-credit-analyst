@@ -2,9 +2,11 @@
 
 Definitions (stated in the note so a reader can check them):
   total debt   = current debt + non-current debt + commercial paper / short-term borrowings
-  EBITDA (TTM) = operating income + depreciation & amortisation, last four quarters
+  EBITDA (TTM) = operating income + depreciation & amortisation, last four quarters, with
+                 write-downs and expensed acquired research added back. Without an operating
+                 income line: pre-tax income + interest
   leverage     = total debt / EBITDA;  net leverage = (debt - cash - short-term investments) / EBITDA
-  coverage     = operating income (TTM) / interest expense (TTM)
+  coverage     = operating income (TTM) / interest expense (TTM), or interest paid if not tagged
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from . import config
-from .xbrl import FactStore, impairment_ttm
+from .xbrl import ACQUIRED_RESEARCH, FactStore, impairment_ttm
 
 # The SEC code alone puts bitcoin miners, exchanges or insurance brokers among the banks.
 _path = config.ROOT / "universe" / "not_financial.csv"
@@ -80,12 +82,22 @@ def _point(store: FactStore, end, as_of) -> dict:
     cur = store.instant("debt_current", end, as_of)
     debt = total_debt(lambda n: (cur is not None and cur.concept == "DebtCurrent") if n == "current_is_all" else g(n))
     cash = _sum(g("cash"), g("short_term_investments"))
-    op = store.ttm("operating_income", end, as_of)
-    da = store.ttm("d_and_a", end, as_of)
     intexp = store.ttm("interest_expense", end, as_of)
+    if intexp is None:
+        intexp = store.ttm("interest_paid", end, as_of)   # cash interest, from the cash flow statement
+    op = store.ttm("operating_income", end, as_of)
+    if op is None:
+        # No operating income line (many property trusts, utilities): pre-tax income before interest.
+        pretax = store.ttm("pretax_income", end, as_of)
+        op = pretax + intexp if pretax is not None and intexp is not None else None
+    da = store.ttm("d_and_a", end, as_of)
+    if da is None:
+        da = store.ttm("depreciation_only", end, as_of)
+        if da is not None:
+            da += store.ttm("intangible_amortization", end, as_of) or 0.0
     # Write-downs are not cash: without this, one goodwill impairment reads as distress.
     if op is not None:
-        op += impairment_ttm(store, end, as_of)
+        op += impairment_ttm(store, end, as_of) + impairment_ttm(store, end, as_of, ACQUIRED_RESEARCH)
     # An interest bill worth a quarter of the debt a year means part of the debt is missing.
     if debt and intexp and intexp > 0.2 * debt:
         debt = None
@@ -129,6 +141,12 @@ def metrics(store: FactStore, period_end, as_of=None) -> CreditMetrics:
         m.principal = f.value if f else None
     m.alerts = alerts(m)
     return m
+
+
+def atypical(leverage, leverage_yoy) -> bool:
+    """A ratio this far from normal says EBITDA was hit by something one-off, or misread: it is
+    withheld from the site until someone has looked at it."""
+    return leverage is not None and (leverage > 25 or (leverage_yoy is not None and leverage_yoy > 10))
 
 
 def alerts(m: CreditMetrics) -> list[str]:

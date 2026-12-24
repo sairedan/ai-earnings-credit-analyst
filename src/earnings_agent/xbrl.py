@@ -45,9 +45,14 @@ DURATION = {
     "eps_diluted": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"],
     "operating_income": ["OperatingIncomeLoss"],
     "d_and_a": ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
-                "DepreciationAmortizationAndAccretionNet", "Depreciation"],
+                "DepreciationAmortizationAndAccretionNet"],
     "interest_expense": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt",
                          "InterestAndDebtExpense"],
+    "interest_paid": ["InterestPaidNet", "InterestPaid"],
+    "pretax_income": ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                      "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"],
+    "depreciation_only": ["Depreciation"],
+    "intangible_amortization": ["AdjustmentForAmortization", "AmortizationOfIntangibleAssets"],
     "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
     "capex": ["PaymentsToAcquirePropertyPlantAndEquipment"],
 }
@@ -237,19 +242,25 @@ IMPAIRMENTS = ["AssetImpairmentCharges", "GoodwillAndIntangibleAssetImpairment",
                "ImpairmentOfIntangibleAssetsExcludingGoodwill", "ImpairmentOfIntangibleAssetsIndefinitelivedExcludingGoodwill",
                "ImpairmentOfIntangibleAssetsFinitelived", "ImpairmentOfLongLivedAssetsHeldForUse",
                "ImpairmentOfLongLivedAssetsToBeDisposedOf", "ProductionRelatedImpairmentsOrCharges",
-               "ImpairmentOfOilAndGasProperties", "ImpairmentOfRealEstate"]
-for _name in IMPAIRMENTS:
+               "ImpairmentOfOilAndGasProperties", "ImpairmentOfRealEstate",
+               # Totals that hold the write-downs: a project abandoned (Air Products), a loss-making exit.
+               "RestructuringSettlementAndImpairmentProvisions", "RestructuringCostsAndAssetImpairmentCharges"]
+# Research bought with a company's rights and expensed at once (Gilead, 12 bn in nine months): an
+# investment, not a cost of the year.
+ACQUIRED_RESEARCH = ["ResearchAndDevelopmentAssetAcquiredOtherThanThroughBusinessCombinationWrittenOff",
+                     "ResearchAndDevelopmentInProcess"]
+for _name in IMPAIRMENTS + ACQUIRED_RESEARCH:
     DURATION[_name] = [_name]
 
 
-def impairment_ttm(store: FactStore, end, as_of=None) -> float:
+def impairment_ttm(store: FactStore, end, as_of=None, tags=IMPAIRMENTS) -> float:
     """Non-cash write-downs booked over the last four quarters. Tags overlap (a total and its
     parts), so the largest tag counts rather than their sum. A write-down tagged only in the annual
     report (Ford) has no quarterly figure to subtract from: the whole year counts."""
     end = pd.Timestamp(end)
     start = end - pd.Timedelta(days=372)
     best = 0.0
-    for name in IMPAIRMENTS:
+    for name in tags:
         rows = store._rows(name, "USD", as_of)
         rows = rows[rows["start"].notna() & (rows["end"] <= end + pd.Timedelta(days=7))]
         d = rows[rows["start"] >= start]

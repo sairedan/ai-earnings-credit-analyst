@@ -33,7 +33,7 @@ def stale(t):
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -4 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     # fin_currency empty: the company profile never came through, so ask again.
-    return age >= 5 or soon or not d.get("fin_currency") or "multiples" not in d \
+    return age >= 5 or soon or not d.get("fin_currency") or "multiples" not in d or "balance" not in d \
         or d.get("sector") == "Autre" or (not d.get("quarters") and d.get("market") == "Étrangers cotés aux US")
 
 
@@ -65,6 +65,28 @@ def quarters(y):
     return rows
 
 
+def balance(y, info):
+    """Debt and cash of the latest balance sheet, in the accounts' currency. Yahoo counts leases
+    in the debt, so they are given apart."""
+    try:
+        b = y.quarterly_balance_sheet
+    except Exception:  # noqa: BLE001
+        return {}
+    if b is None or b.empty or "Total Debt" not in b.index:
+        return {}
+    def get(name, c):
+        return float(b.at[name, c]) if name in b.index and pd.notna(b.at[name, c]) else None
+    cols = [c for c in sorted(b.columns, reverse=True) if get("Total Debt", c) is not None]
+    if not cols:
+        return {}
+    c = cols[0]
+    prior = [p for p in cols if 330 <= (c - p).days <= 400]
+    cash = get("Cash Cash Equivalents And Short Term Investments", c) or get("Cash And Cash Equivalents", c)
+    return {"end": f"{c:%Y-%m-%d}", "debt": get("Total Debt", c), "leases": get("Capital Lease Obligations", c), "cash": cash,
+            "due_12m": get("Current Debt", c), "ebitda": market._num(info.get("ebitda")),
+            "prior": get("Total Debt", prior[0]) if prior else None, "prior_end": f"{prior[0]:%Y-%m-%d}" if prior else None}
+
+
 def one(r):
     t = r.ticker
     for attempt in range(3):
@@ -86,7 +108,7 @@ def one(r):
                  "currency": info.get("currency") or r.currency, "sector": SECTORS.get(info.get("sector"), info.get("sector") or "Autre"),
                  "industry": info.get("industry"), "country": info.get("country"), "benchmark": r.index,
                  "market_cap": info.get("marketCap"), "fin_currency": info.get("financialCurrency"), "next": ne, "analysts": consensus,
-                 "surprises": market.surprises(y), "quarters": quarters(y),
+                 "surprises": market.surprises(y), "quarters": quarters(y), "balance": balance(y, info),
                  "implied": market.implied_move(y, spot, ne.get("date")) if us else None,
                  "multiples": market.multiples(info)}
             if (OUT / f"{t}.json").exists():

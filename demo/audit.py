@@ -52,6 +52,9 @@ for c in idx["companies"]:
         continue
     d = json.loads(f.read_text())
     L, key = d["latest"], d["latest"].get("filed")
+    cr = L.get("credit") or {}
+    if cr.get("leverage_doubt"):
+        flag(t, str(cr.get("period_end"))[:10], "check", "leverage", f"Dette / EBITDA de {cr['leverage_doubt']:.0f}x : ratio masqué, EBITDA à vérifier")
     if not c.get("company"):
         flag(t, "", "check", "no_name", "Nom de société vide")
     # Prices: present, recent, no impossible jumps (unadjusted split, bad tick).

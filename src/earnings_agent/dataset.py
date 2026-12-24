@@ -16,7 +16,7 @@ import pandas as pd
 
 from . import config, credit, prices, sec, xbrl
 from .extract import PROMPT_VERSION, Extractor, cached_extraction, company_name_variants, features
-from .scoring import LexiconScorer
+from .scoring import LexiconScorer, guidance_status, strip_safe_harbor
 
 log = logging.getLogger(__name__)
 
@@ -44,6 +44,34 @@ def match_eps_to_release(eps_ends: pd.Series, filed: pd.Series, max_days: int = 
         cand = ends[(ends <= np.datetime64(f_naive)) & (ends >= np.datetime64(f_naive - pd.Timedelta(days=max_days)))]
         out.append(pd.Timestamp(cand.max()) if len(cand) else pd.NaT)
     return pd.Series(out, index=filed.index)
+
+
+def one_release_per_quarter(ev: pd.DataFrame) -> pd.DataFrame:
+    """Keep the results release of each quarter, drop the other item 2.02 filings.
+
+    Many firms file twice for one quarter: Tesla its deliveries on the 2nd, its results on the
+    21st. Both used to carry the quarter's earnings surprise, so the first one held a number not
+    yet public. The results release is the one that is both long and filed at the firm's usual
+    delay after that quarter's end (year-end results take longer): share of the longest text
+    minus one point per 15 days away from the usual date."""
+    d = ev.copy()
+    q = pd.to_datetime(d["quarter_end"], format="mixed").dt.normalize()
+    t = pd.to_datetime(d["filed"], utc=True, format="mixed")
+    d["_q"], d["_t"], d["_m"] = q, t, q.dt.month
+    d["_lag"] = (t.dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize() - q).dt.days
+    d = d[d["_q"].notna()]
+    share = d["n_chars"] / d.groupby(["ticker", "_q"])["n_chars"].transform("max")
+    alone, longest = d[~d.duplicated(["ticker", "_q"], keep=False)], d[share == 1]
+    usual = pd.Series(np.nan, index=d.index)
+    for ref, keys in ((alone, ["ticker", "_m"]), (alone, ["ticker"]), (longest, ["ticker", "_m"]), (longest, ["ticker"])):
+        med = ref.groupby(keys)["_lag"].median().rename("_u").reset_index()
+        usual = usual.fillna(d[keys].merge(med, on=keys, how="left")["_u"].set_axis(d.index))
+    d["_score"] = share - (d["_lag"] - usual).abs() / 15
+    # Nobody closes a quarter in a week: that is a deliveries or volumes update.
+    d["_score"] -= (d["_lag"] < 9).astype(float)
+    order = d.sort_values(["_score", "_t"], ascending=[False, True])
+    extra = order.index[order.duplicated(["ticker", "_q"])]
+    return ev.drop(index=extra).reset_index(drop=True)
 
 
 def read_universe(path: str) -> list[dict]:
@@ -103,6 +131,8 @@ def build_events(universe: list[dict], start: str, end: str, use_llm: bool = Fal
                    "accession": f["accessionNumber"], "url": rel.url, "quarter_end": q_end,
                    "n_chars": len(rel.text), "sue": sue.get(q_end, np.nan) if pd.notna(q_end) else np.nan}
             row.update({f"lex_{k}": v for k, v in lex.score(rel.text).as_dict().items() if k != "source"})
+            if guidance_status(strip_safe_harbor(rel.text)) == "unread":
+                row["lex_guidance"] = np.nan  # not readable is not "unchanged": no effect on the score
             row.update(credit.credit_features(store, f["filed"]))
             if use_llm:
                 try:
@@ -119,7 +149,7 @@ def build_events(universe: list[dict], start: str, end: str, use_llm: bool = Fal
     ev = pd.DataFrame(rows)
     if ev.empty:
         return ev
-    return add_returns(add_changes(ev), start, end)
+    return add_returns(add_changes(one_release_per_quarter(ev)), start, end)
 
 
 def add_changes(ev: pd.DataFrame) -> pd.DataFrame:

@@ -4,7 +4,7 @@
 
 **One sentence:** an agent reads a company's official SEC filings (earnings press release, 10-Q/10-K, XBRL data), writes a one-page analyst note in which every number is quoted and checked against XBRL, and an out-of-sample event study measures whether the signals it extracts (guidance revisions, management tone, credit deterioration) explain the stock's reaction beyond the plain earnings surprise.
 
-French version: [README.fr.md](README.fr.md) · 2-minute demo script: [DEMO.md](DEMO.md)
+French version: [README.fr.md](README.fr.md)
 
 ## What it does
 
@@ -21,7 +21,7 @@ French version: [README.fr.md](README.fr.md) · 2-minute demo script: [DEMO.md](
 
 ## The test, and why it can be trusted
 
-- **No look-ahead.** Day 0 comes from the EDGAR acceptance time (after 16:00 New York → next session). Credit ratios use only XBRL facts filed *before* the release day. SUE uses only past quarters in its denominator.
+- **No look-ahead.** Day 0 comes from the EDGAR acceptance time (after 16:00 New York → next session). Credit ratios use only XBRL facts filed *before* the release day. SUE uses only past quarters in its denominator, and each quarter keeps one release, the results themselves: an earlier filing (Tesla's deliveries) no longer carries a surprise published three weeks later. That fix moved the 0-2 / 8-10 buckets from -1.26 / +1.31 % to -1.25 / +1.31 %.
 - **Out of sample.** Walk-forward OLS refitted each year (or quarter) on events whose return window had fully closed; winsorising and z-scores fitted on the training window only.
 - **Robust inference.** One rank IC and one long-short return per calendar quarter, Newey-West t-stats; permutation p-value (scores shuffled within quarter); Clark-West test that text signals add to SUE; in-sample regression with standard errors clustered by date and by firm.
 - **Costs.** Long-short top vs bottom third reported net of 10 bps per leg round trip (`EA_COST_BPS`). Only the +2 to +20 window is tradable; the 0 to +1 window is shown for information.

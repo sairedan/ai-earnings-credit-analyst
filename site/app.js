@@ -26,6 +26,7 @@ const daysTo = (s) => { const [y, m, d] = s.split('-').map(Number); return Math.
 const scoreColor = (s) => s == null ? '#9aa59f' : d3.interpolateRgbBasis(['#c0143c', '#b8bfbb', '#00a86b'])(s / 10);
 const pill = (s) => s == null ? '<span class="empty">–</span>' : `<span class="pill" style="background:${scoreColor(s)}">${n1.format(s)}</span>`;
 const sig = (v) => v == null ? '' : v >= 0 ? 'pos' : 'neg';
+const guidText = (L) => ({unread: 'non évaluée (sans effet sur la note)', kept: 'maintenue ou resserrée', none: 'aucune prévision détectée'})[L.guidance === 0 || L.guidance == null ? L.guidance_status : ''] ?? GUID[L.guidance] ?? '–';
 const GUID = {1: 'relevée', '-1': 'abaissée', 0: 'aucune hausse ni baisse détectée'};
 const tip = $('tip');
 const showTip = (ev, html) => { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; };
@@ -322,6 +323,7 @@ function drawLatest(d) {
       <div class="kv"><span>BPA publié (devise de publication)</span><b>${eps(L.eps)}</b><span>Consensus des analystes</span><b>${eps(L.est)}</b>
       <span>Écart</span><b class="${sig(L.eps - L.est)}">${L.est ? pct((L.eps - L.est) / Math.abs(L.est), 0) : '–'}</b>
       ${L.surprise_px == null ? '' : `<span>Écart en % du cours</span><b class="${sig(L.surprise_px)}">${pct(L.surprise_px, 2)}</b>`}</div>
+      ${balanceLines(d)}
       <h3>Dernières publications</h3><div class="scroll"><table><thead><tr><th>Date</th><th>BPA</th><th>Consensus</th><th>Réaction 2 j</th><th>Note</th></tr></thead><tbody>
       ${rel.map((r) => `<tr><td>${dfr(r.day0)}</td><td>${eps(r.eps)}</td><td>${eps(r.est)}</td><td class="${sig(r.reaction_pct)}">${pp(r.reaction_pct, 1)}</td><td>${pill(r.bot10)}</td></tr>`).join('')}</tbody></table></div>`;
     return;
@@ -334,18 +336,31 @@ function drawLatest(d) {
     ${figs.length ? `<div class="scroll"><table><thead><tr><th>Trimestre (XBRL)</th><th>Il y a un an</th><th>Ce trimestre</th><th>Évolution</th></tr></thead><tbody>
       ${figs.map((f) => f.doubt ? `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td colspan="3" class="empty">en vérification : les données XBRL (${usd(f.doubt.xbrl)}) et Yahoo (${usd(f.doubt.yahoo)}) ne concordent pas</td></tr>` : `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td>${usd(f.prior_year)}</td><td><b>${usd(f.value)}</b></td><td class="${sig(f.yoy)}">${pct(f.yoy, 0)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">Les chiffres XBRL de ce trimestre ne sont pas encore disponibles dans la base de la SEC.</p>'}
-    ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
-    <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
-      ${debtLines(cr, L.credit_status)}<span>Dette / EBITDA</span><b>${cr.leverage == null && cr.ebitda_ttm <= 0 && L.credit_status !== 'financial' ? '<span class="neg">non calculable : EBITDA négatif</span>' : ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${cr.coverage < 0 && L.credit_status !== 'financial' ? '<span class="neg">négative : exploitation en perte</span>' : ratio(cr.coverage, L.credit_status)}</b></div>
-    ${L.credit_status === 'financial' ? '' : `<p class="sub">Dette : emprunts courants et non courants, hors loyers de location simple (les locations-financements ne comptent que si la société les balise avec sa dette) et hors engagements de retraite. EBITDA : résultat opérationnel + amortissements sur 12 mois, dépréciations non monétaires réintégrées. Couverture : résultat opérationnel ÷ charge d'intérêts. « Non évaluable » : la société ne balise pas la donnée à la SEC.${CAPTIVE.includes(d.ticker) ? ' <b>Attention :</b> la dette inclut celle de la filiale de financement, les ratios ne disent pas l\'endettement de l\'activité industrielle.' : ''}</p>`}
+    ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${guidText(L)}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
+    <div class="kv"><span>Guidance</span><b>${guidText(L)}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
+      ${debtLines(cr, L.credit_status)}<span>Dette / EBITDA</span><b>${cr.leverage_doubt ? '<span>masqué : EBITDA atypique, en vérification</span>' : cr.leverage == null && cr.ebitda_ttm <= 0 && L.credit_status !== 'financial' ? '<span class="neg">non calculable : EBITDA négatif</span>' : ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${cr.coverage < 0 && L.credit_status !== 'financial' ? '<span class="neg">négative : exploitation en perte</span>' : ratio(cr.coverage, L.credit_status)}</b></div>
+    ${L.credit_status === 'financial' ? '' : `<p class="sub">Dette : emprunts courants et non courants, hors loyers de location simple (les locations-financements ne comptent que si la société les balise avec sa dette) et hors engagements de retraite. EBITDA : résultat opérationnel (à défaut, résultat avant impôt + intérêts) + amortissements sur 12 mois, dépréciations et recherche acquise passée en charge réintégrées. Couverture : même résultat opérationnel ÷ charge d'intérêts, ou intérêts payés si la charge n'est pas balisée. « Non évaluable » : il manque au moins une de ces données dans les comptes balisés à la SEC.${CAPTIVE.includes(d.ticker) ? ' <b>Attention :</b> la dette inclut celle de la filiale de financement, les ratios ne disent pas l\'endettement de l\'activité industrielle.' : ''}</p>`}
     ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${eps(s.actual)} vs ${eps(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
+}
+// Foreign companies: Yahoo's balance sheet, in the currency of the accounts.
+function balanceLines(d) {
+  const b = d.balance, cur = d.fin_currency || d.currency;
+  if (d.financial || !b || b.debt == null) return '';
+  const amt = (v) => inCur(cur, v);
+  const lines = [['Dette totale', amt(b.debt) + (b.prior != null ? ` <small>(${amt(b.prior)} au ${dfr(b.prior_end)})</small>` : '')]];
+  if (b.leases) lines.push(['dont contrats de location', amt(b.leases)]);
+  if (b.cash != null) lines.push(['Trésorerie et placements courts', amt(b.cash)], ['Dette nette', amt(b.debt - b.cash)]);
+  if (b.due_12m != null) lines.push(['Dette à rembourser sous 12 mois', amt(b.due_12m)]);
+  if (b.ebitda != null) lines.push(['Dette / EBITDA', b.ebitda > 0 ? ratio(b.debt / b.ebitda) : '<span class="neg">non calculable : EBITDA négatif</span>']);
+  return `<h3>Dette</h3><p class="sub">Bilan au ${dfr(b.end)}, source Yahoo Finance, montants en ${esc(cur)}. Contrairement aux fiches américaines, la dette inclut les contrats de location.</p><div class="kv">${lines.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>`;
 }
 // The amounts themselves: for a heavily borrowing company they matter more than any ratio, and stay
 // meaningful when EBITDA is negative.
 function debtLines(cr, status) {
   if (status === 'financial') return '';
   const lines = [];
-  if (cr.debt != null) lines.push(['Dette totale', usd(cr.debt) + (cr.debt_prior != null ? ` <small>(${usd(cr.debt_prior)} ${cr.debt_prior_end ? 'au ' + dfr(cr.debt_prior_end) : 'un an avant'})</small>` : '')]);
+  if (cr.period_end) lines.push(['Comptes utilisés pour la dette', dfr(String(cr.period_end).slice(0, 10))]);
+  if (cr.debt != null) lines.push(['Dette totale', usd(cr.debt) + (cr.debt_prior != null ? ` <small>(${usd(cr.debt_prior)} ${cr.debt_prior_end ? 'au ' + dfr(String(cr.debt_prior_end).slice(0, 10)) : 'un an avant'})</small>` : '')]);
   else if (cr.principal != null) lines.push(['Principal des emprunts (annexe aux comptes)', usd(cr.principal)]);
   else lines.push(['Dette totale', 'non balisée à la SEC']);
   if (cr.cash != null) lines.push(['Trésorerie et placements courts', usd(cr.cash)]);
@@ -460,7 +475,7 @@ function drawTakeaway(d) {
   const out = [];
   if (s == null) { el.innerHTML = '<h2>Ce qu\'il faut retenir</h2><p class="empty">Pas assez de données pour noter la dernière publication (pas de consensus publié, ou données manquantes).</p>'; return; }
   const lvl = s >= 8 ? 'très bonne' : s >= 6 ? 'plutôt bonne' : s > 4 ? 'ordinaire' : s > 2 ? 'plutôt décevante' : 'très décevante';
-  out.push(`<b>La publication du ${dfr(L.filed)} est ${lvl} : ${n1.format(s)}/10.</b> Cela veut dire qu'elle fait mieux que ${n0.format(s * 10)} % des publications ${cs ? 'étudiées dans le monde' : 'américaines'} depuis ${cs ? '2005' : '2015'}, toutes entreprises confondues. C'est une note de la publication, pas une recommandation sur l'action.`);
+  out.push(`<b>La publication du ${dfr(L.filed)} est ${lvl} : ${n1.format(s)}/10.</b> Cela veut dire qu'elle fait mieux que ${n0.format(Math.min(99, s * 10))} % des publications ${cs ? 'étudiées dans le monde' : 'américaines'} depuis ${cs ? '2005' : '2015'}, toutes entreprises confondues. C'est une note de la publication, pas une recommandation sur l'action.`);
   // Versus its own history.
   if (rel.length >= 3) {
     const past = rel.slice(0, -1), prev = past[past.length - 1];
@@ -476,7 +491,7 @@ function drawTakeaway(d) {
     if (x.feature === 'lex_tone' && v != null && x.contrib_bps < 0 && v > 0.2) return 'le ton, positif, l\'est moins que celui d\'un communiqué moyen';
     if (x.feature === 'lex_tone' && v != null && x.contrib_bps > 0 && v < -0.2) return 'le ton, négatif, l\'est moins que ce que le modèle considère comme pénalisant';
     switch (x.feature) {
-      case 'lex_guidance': return v === 1 ? 'la direction a <b>relevé ses prévisions</b>' : v === -1 ? 'la direction a <b>abaissé ou retiré ses prévisions</b>' : "la direction <b>n'a pas changé ses prévisions</b> (ce qui est un peu moins bien que la moyenne, car beaucoup d'entreprises les relèvent)";
+      case 'lex_guidance': return v == null ? 'les prévisions de la direction <b>n\'ont pas pu être évaluées</b> : elles ne pèsent pas dans la note' : v === 1 ? 'la direction a <b>relevé ses prévisions</b>' : v === -1 ? 'la direction a <b>abaissé ou retiré ses prévisions</b>' : "<b>aucune hausse ni baisse des prévisions</b> n'a été détectée (ce qui est un peu moins bien que la moyenne, car beaucoup d'entreprises les relèvent)";
       case 'sue': return v == null ? 'la surprise de bénéfice n\'est pas encore calculable (chiffres XBRL pas encore disponibles)' : `le bénéfice par action est ${v > 1 ? 'nettement au-dessus' : v > 0.3 ? 'au-dessus' : v < -1 ? 'nettement en dessous' : v < -0.3 ? 'en dessous' : 'proche'} de celui du même trimestre l'an dernier, compte tenu de ses variations habituelles (SUE ${fmtRaw('sue', v)})`;
       case 's_lex_tone': return v == null ? 'le ton ne peut pas encore être comparé à ses habitudes' : `le communiqué est écrit sur un ton ${v > 0.05 ? '<b>plus positif que d\'habitude</b>' : v < -0.05 ? '<b>moins positif que d\'habitude</b>' : 'proche de ses habitudes'}`;
       case 'lex_tone': return `le ton général du texte est ${v > 0.2 ? 'positif' : v < -0.2 ? 'négatif' : 'neutre'}`;
@@ -531,7 +546,7 @@ const ING = {
   lex_guidance: {
     title: 'Guidance (prévisions de la direction)', short: 'Guidance',
     what: "La direction relève-t-elle, maintient-elle ou abaisse-t-elle ses prévisions pour la suite ?",
-    how: "Des règles cherchent dans le texte un verbe de hausse ou de baisse à moins de 80 caractères des mots guidance, outlook ou forecast, dans la même phrase. +1 si relevée, −1 si abaissée, retirée ou suspendue, 0 sinon. Si les deux apparaissent, la baisse l'emporte : les entreprises n'écrivent presque jamais « nous baissons », un seul signal négatif compte donc beaucoup. Le paragraphe juridique « forward-looking statements » est retiré avant.",
+    how: "Des règles cherchent dans le texte un verbe de hausse ou de baisse à moins de 80 caractères des mots guidance, outlook ou forecast, dans la même phrase. Si le communiqué donne des prévisions (souvent un tableau) sans phrase qui dise dans quel sens elles ont bougé, la guidance est « non évaluée » et ne pèse pas dans la note. +1 si relevée, −1 si abaissée, retirée ou suspendue, 0 sinon. Si les deux apparaissent, la prévision la plus proche du bénéfice par action décide. Le paragraphe juridique « forward-looking statements » est retiré avant.",
     ex: "« The company <code>raises its full-year outlook</code> » → <code>+1</code>. « We are <code>lowering our guidance</code> for fiscal 2027 » → <code>−1</code>. « The company <code>withdrew its outlook</code> » → <code>−1</code>. « We <code>reaffirm</code> our guidance » → <code>0</code> (maintenue, pas de changement).",
   },
   lex_tone: {

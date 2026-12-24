@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
 
 from earnings_agent.cli import _load
+from earnings_agent.credit import atypical
 from earnings_agent.dataset import add_changes
 from earnings_agent.prices import OWN_BENCHMARK
 from earnings_agent.score import BotScorer, decompose, method, validate
@@ -54,7 +55,8 @@ acc_row = {a: i for i, a in enumerate(ev["accession"].astype(str))}
 for n in notes.values():
     i = acc_row.get(str(n.get("accession")))
     if i is not None and n.get("guidance") is not None:
-        ev.iat[i, ev.columns.get_loc("lex_guidance")] = n["guidance"]
+        # Forecasts given without saying how they moved: unknown, so no effect on the score.
+        ev.iat[i, ev.columns.get_loc("lex_guidance")] = np.nan if n.get("guidance_status") == "unread" else n["guidance"]
 OVR = Path("universe/overrides.csv")
 if OVR.exists():
     for o in pd.read_csv(OVR).itertuples():
@@ -99,6 +101,9 @@ def ret(s: pd.Series, days: int):
 
 
 _own = pd.read_csv("universe/not_financial.csv").dropna(subset=["sector"])
+# Unusual debt ratios a person has checked against the accounts (code leverage, key = quarter end).
+_rev = pd.read_csv("universe/reviewed.csv", dtype=str)
+LEVERAGE_OK = set(zip(_rev[_rev["code"] == "leverage"]["ticker"], _rev[_rev["code"] == "leverage"]["key"]))
 OWN_SECTOR = dict(zip(_own["ticker"], _own["sector"]))
 U = site_universe(ev)
 UNIV = dict(zip(U.ticker, U.universe))
@@ -142,6 +147,9 @@ for t in U.ticker:
     nt = notes.get(t, {})
     financial = nt.get("credit_status") == "financial"
     figures = check_revenue(nt.get("figures", []), m, financial)
+    cred = dict(nt.get("credit") or {}) or None
+    if cred and atypical(cred.get("leverage"), cred.get("leverage_yoy")) and (t, str(cred.get("period_end"))[:10]) not in LEVERAGE_OK:
+        cred.update(leverage_doubt=cred["leverage"], leverage=None, net_leverage=None)
     # A doubtful revenue figure is withheld from the quarterly chart too.
     quarters = m["quarters"]
     if any(f.get("doubt") for f in figures):
@@ -165,8 +173,8 @@ for t in U.ticker:
                      # and joins the history once the market has traded on it.
                      for r in e[e["day0"].notna()].tail(16).itertuples()],
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
-                   "figures": figures, "credit": nt.get("credit"), "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
-                   "guidance": last.lex_guidance, "sue": last.sue, "bot": bot,
+                   "figures": figures, "credit": cred, "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
+                   "guidance": last.lex_guidance, "guidance_status": nt.get("guidance_status"), "sue": last.sue, "bot": bot,
                    "guidance_evidence": nt.get("guidance_evidence") or [], "accession": last.accession},
         "quarters": quarters, "surprises": m["surprises"], "analysts": a,
         "industry": m.get("industry"), "market_cap": m.get("market_cap"), "multiples": m.get("multiples") or {},
@@ -241,6 +249,8 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         if not fin or fin != cur_:
             mult.pop("pb", None)
             mult.pop("ev_ebitda", None)
+            # The dividend is in the accounts' currency, the price is not (TSMC at 8 %, JD at 26 %).
+            mult.pop("dividend_yield", None)
         m["multiples"] = mult
         a = m.get("analysts") or {}
         tgt = (a.get("target") or {}).get("mean")
@@ -254,7 +264,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         d = {
             "ticker": t, "company": m.get("company") or r.company, "sector": m.get("sector") or "Autre", "kind": "world",
             "market": r.market, "currency": cur_, "benchmark": bench, "spot": spot,
-            "fin_currency": m.get("fin_currency"),
+            "fin_currency": m.get("fin_currency"), "balance": m.get("balance") or None,
             "prices": {"dates": [f"{x:%Y-%m-%d}" for x in wpx.index], "stock": (wpx[t] / div).round(4).tolist(),
                        "bench": bpx.round(3).tolist(), "spy": wpx["SPY"].round(3).tolist() if "SPY" in wpx else []},
             "releases": [{"day0": x.day, "filed": x.day, "url": None, "reaction_pct": None if pd.isna(x.car) else 100 * x.car,
@@ -302,6 +312,9 @@ for _, g in (pd.read_csv(dual).groupby("group") if dual.exists() else []):
         d = json.loads((OUT / "data" / f"{t}.json").read_text())
         d["latest"]["bot"] = src["latest"]["bot"]
         d["latest"]["bot_from"] = {"ticker": main, "company": src["company"], "filed": src["latest"]["filed"]}
+        # The history chart ends on the same verdict as the headline.
+        if d["releases"] and abs((pd.Timestamp(d["releases"][-1]["day0"]) - pd.Timestamp(rows_by[t]["last_release"])).days) <= 5:
+            d["releases"][-1]["bot10"] = src["latest"]["bot"]["score10"]
         (OUT / "data" / f"{t}.json").write_text(json.dumps(d, separators=(",", ":"), default=str))
         rows_by[t]["bot10"] = rows_by[main]["bot10"]
         rows_by[t]["bot_from"] = main

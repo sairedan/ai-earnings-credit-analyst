@@ -20,13 +20,14 @@
 - **Coûts** : long-short net de 10 pb par jambe ; seule la fenêtre J+2–J+20 est négociable.
 - **Mémoire du LLM** : le résultat principal du LLM se mesure sur les publications postérieures à sa date de fin d'entraînement (`test --after`).
 - **Prompt figé** : son empreinte est enregistrée avec chaque extraction.
-- **21 tests automatiques** : le pipeline retrouve un effet planté dans des données synthétiques, ne trouve rien dans un monde nul, n'apprend jamais sur le futur et rejette les citations et chiffres inventés.
+- **25 tests automatiques** : le pipeline retrouve un effet planté dans des données synthétiques, ne trouve rien dans un monde nul, n'apprend jamais sur le futur et rejette les citations et chiffres inventés.
 
 ## Résultats (dictionnaire + crédit, sans LLM)
 56 153 communiqués de 1 530 entreprises américaines, 2015 à décembre 2026 : tous les membres du S&P 500 depuis 2015 (y compris 257 sortis de l'indice depuis) et 956 moyennes capitalisations (2 à 12 Md$). Rendements nets de l'ETF sectoriel, test hors échantillon réentraîné chaque année.
 - **Le texte compte au-delà de la surprise**, encore plus chez les moyennes capitalisations : IC de la réaction J0–J+1 de 0,10 (S&P 500) et 0,13 (moyennes capitalisations), Clark-West p < 0,001 dans les deux cas.
 - **La dérive post-résultats a disparu** : de J+2 à J+20, aucun long-short n'est rentable après coûts (+18 pb par trimestre, t = 0,8, dans le S&P 500 ; −36 pb chez les moyennes capitalisations).
-- **La note du bot sur 10** trie bien les publications hors échantillon : notes 8 à 10, +1,31 % en moyenne sur deux jours (59 % de hausses) ; notes 0 à 2, −1,26 % (45 % de hausses). L'effet est plus faible dans le S&P 500 (+0,64 % et −1,30 %) que dans les moyennes capitalisations (+1,83 % et −1,33 %, avec un biais de survie).
+- **La note du bot sur 10** trie bien les publications hors échantillon : notes 8 à 10, +1,31 % en moyenne sur deux jours (59 % de hausses) ; notes 0 à 2, −1,25 % (45 % de hausses). L'effet est plus faible dans le S&P 500 (+0,63 % et −1,22 %) que dans les moyennes capitalisations (+1,84 % et −1,35 %, avec un biais de survie).
+- **Correction du 24/12/2026** : 3 870 dépôts en double pour un même trimestre ont été retirés (par exemple les livraisons de Tesla, publiées trois semaines avant ses résultats, portaient déjà la surprise de bénéfice). Avant ce retrait, les notes 0 à 2 donnaient −1,26 % et les notes 8 à 10 +1,31 % : l'effet mesuré ne venait pas de cette erreur.
 - Limites : pas de cours Yahoo pour beaucoup d'entreprises disparues, et liste actuelle des moyennes capitalisations (biais de survie).
 
 ## Contrôle de l'extraction IA (10 communiqués d'oct.–nov. 2026)
