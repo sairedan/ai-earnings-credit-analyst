@@ -27,7 +27,10 @@ u = pd.concat([site_universe(old)[["ticker", "cik"]],
 # and those that reported in the last 30 days (their returns are still filling in).
 last = pd.to_datetime(old["filed"], utc=True).groupby(old["ticker"]).max()
 age = (pd.Timestamp.now(tz="UTC") - u["ticker"].map(last)).dt.days
-u = u[age.isna() | (age > 70) | (age <= 30)]
+# Plus those whose latest surprise is still missing: the accounts may have been filed since.
+latest = old.assign(_t=pd.to_datetime(old["filed"], utc=True)).sort_values("_t").groupby("ticker").tail(1)
+no_sue = set(latest[latest["sue"].isna()]["ticker"])
+u = u[age.isna() | (age > 70) | (age <= 30) | ((age <= 95) & u["ticker"].isin(no_sue))]
 print(len(u), "companies to rebuild")
 new = build_events(u.to_dict("records"), start, end)
 new["universe"] = new["ticker"].map(lambda t: old.loc[old.ticker == t, "universe"].iloc[0] if (old.ticker == t).any() else "midcap")

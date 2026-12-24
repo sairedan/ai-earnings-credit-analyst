@@ -31,7 +31,8 @@ old = {r["ticker"]: r for r in json.loads(OUT.read_text())} if OUT.exists() else
 RULE_VERSION = 8
 def waiting(r):
     """Written before the accounts were filed: figures missing, read again until they are there."""
-    return not r.get("figures")
+    end = str((r.get("credit") or {}).get("period_end") or "")[:10]
+    return not r.get("figures") or (end and (pd.Timestamp(r["release"]) - pd.Timestamp(end)).days > 125)
 
 
 T = [t for t in U.ticker if waiting(old.get(t, {})) or old.get(t, {}).get("accession") != ACC[t] or old.get(t, {}).get("rule_version") != RULE_VERSION

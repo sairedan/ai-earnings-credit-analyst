@@ -10,6 +10,7 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pandas as pd
 import requests
@@ -125,6 +126,64 @@ def fetch_release(ticker: str, cik: int, accession: str, filed: pd.Timestamp, pr
     doc = pick_exhibit(items, primary)
     url = f"{folder}/{doc}"
     return Release(ticker, cik, accession, filed, url, _html_to_text(_get(url)))
+
+
+def missing_facts(cik: int, facts: dict, last: int = 6) -> dict:
+    """Add to a companyfacts answer the recent 10-Q / 10-K it lacks, read from the filings' own XBRL.
+
+    Since spring 2026 the SEC database omits reports filed jointly with a subsidiary (Duke,
+    Prologis and most utilities), which left those companies with accounts two quarters old."""
+    gaap = facts.setdefault("facts", {}).setdefault("us-gaap", {})
+    known = {x["accn"] for body in gaap.values() for rows in body["units"].values() for x in rows}
+    sub = json.loads(_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
+    df = pd.DataFrame(sub["filings"]["recent"])
+    df = df[df["form"].isin(["10-Q", "10-K"])].head(last)
+    for r in df[~df["accessionNumber"].isin(known)].itertuples():
+        if not r.primaryDocument.endswith(".htm"):
+            continue
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{r.accessionNumber.replace('-', '')}/{r.primaryDocument[:-4]}_htm.xml"
+        try:
+            rows = _instance_facts(_get(url), cik)
+        except (requests.RequestException, ElementTree.ParseError):
+            continue
+        for concept, unit, start, end, val in rows:
+            row = {"end": end, "val": val, "accn": r.accessionNumber, "form": r.form, "filed": r.filingDate}
+            if start:
+                row["start"] = start
+            gaap.setdefault(concept, {"units": {}})["units"].setdefault(unit, []).append(row)
+    return facts
+
+
+def _instance_facts(raw: bytes, cik: int) -> list[tuple]:
+    """(concept, unit, start, end, value) of the company-wide us-gaap figures of one filing:
+    contexts with a dimension (a segment, a subsidiary) are left out."""
+    root = ElementTree.fromstring(raw)
+    ns = "{http://www.xbrl.org/2003/instance}"
+    contexts, units = {}, {}
+    for c in root.iter(f"{ns}context"):
+        ident = c.find(f"{ns}entity/{ns}identifier")
+        if int(ident.text) != cik or c.find(f"{ns}entity/{ns}segment") is not None or c.find(f"{ns}scenario") is not None:
+            continue
+        p = c.find(f"{ns}period")
+        inst = p.findtext(f"{ns}instant")
+        contexts[c.get("id")] = (None, inst.strip()[:10]) if inst else (p.findtext(f"{ns}startDate", "").strip()[:10], p.findtext(f"{ns}endDate", "").strip()[:10])
+    for u in root.iter(f"{ns}unit"):
+        units[u.get("id")] = "/".join(m.text.strip().split(":")[-1] for m in u.iter(f"{ns}measure"))
+    out, seen = [], set()
+    for e in root:
+        uri, _, concept = e.tag[1:].partition("}")
+        ctx, unit = contexts.get(e.get("contextRef")), units.get(e.get("unitRef"))
+        if "/us-gaap/" not in uri or not ctx or not unit or not (e.text or "").strip():
+            continue
+        # The same figure can appear rounded in the text and exact in the tables: keep the first.
+        if (concept, unit, *ctx) in seen:
+            continue
+        try:
+            out.append((concept, unit, *ctx, float(e.text)))
+        except ValueError:
+            continue
+        seen.add((concept, unit, *ctx))
+    return out
 
 
 def periodic_report(cik: int, period_end, window_days: int = 7) -> dict | None:

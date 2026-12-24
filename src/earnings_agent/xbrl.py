@@ -133,6 +133,7 @@ class FactStore:
     @classmethod
     def load(cls, cik: int, ticker: str | None = None) -> "FactStore":
         raw = json.loads(sec._get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
+        raw = sec.missing_facts(cik, raw)
         return cls(cik, raw, _all_splits().get(ticker) if ticker else None)
 
     def _rows(self, concept: str, unit: str, as_of: pd.Timestamp | None) -> pd.DataFrame:

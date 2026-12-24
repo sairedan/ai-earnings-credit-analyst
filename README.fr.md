@@ -20,7 +20,7 @@
 - **Coûts** : long-short net de 10 pb par jambe ; seule la fenêtre J+2–J+20 est négociable.
 - **Mémoire du LLM** : le résultat principal du LLM se mesure sur les publications postérieures à sa date de fin d'entraînement (`test --after`).
 - **Prompt figé** : son empreinte est enregistrée avec chaque extraction.
-- **25 tests automatiques** : le pipeline retrouve un effet planté dans des données synthétiques, ne trouve rien dans un monde nul, n'apprend jamais sur le futur et rejette les citations et chiffres inventés.
+- **26 tests automatiques** : le pipeline retrouve un effet planté dans des données synthétiques, ne trouve rien dans un monde nul, n'apprend jamais sur le futur et rejette les citations et chiffres inventés.
 
 ## Résultats (dictionnaire + crédit, sans LLM)
 56 153 communiqués de 1 530 entreprises américaines, 2015 à décembre 2026 : tous les membres du S&P 500 depuis 2015 (y compris 257 sortis de l'indice depuis) et 956 moyennes capitalisations (2 à 12 Md$). Rendements nets de l'ETF sectoriel, test hors échantillon réentraîné chaque année.
