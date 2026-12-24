@@ -190,3 +190,9 @@ STATE.mkdir(parents=True, exist_ok=True)
 by = pd.Series([f["code"] for f in flags]).value_counts() if flags else pd.Series(dtype=int)
 print(f"audit: {out['companies']} companies, {out['block']} blocking, {out['check']} to check")
 print(by.to_string())
+# A field that vanished from many pages at once means a failed collection: stop here, so the run
+# neither publishes the pages nor saves the data, and the site stays as it was.
+for k, label in FIELDS.items():
+    lost = sum(f["code"] == "lost_data" and f["key"] == k for f in flags)
+    if lost > 0.05 * len(idx["companies"]):
+        sys.exit(f"audit: {label} lost on {lost} pages, not publishing")

@@ -16,6 +16,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -64,9 +65,21 @@ jobs:
           python demo/world_fetch.py universe/world.csv data/cache/edates 7 site_data/raw
           python demo/world_panel.py universe/world.csv data/cache/edates data/world_events.csv data/world_prices.csv
           python demo/site_world.py site_data/raw universe/world.csv
+      - name: Profiles and valuation ratios (Yahoo, slowly)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python demo/site_profiles.py site_data/raw 45
       - name: One-page notes
         if: github.event_name != 'push'
         run: python demo/site_notes.py site site_data/notes.json
+      - name: Repair analyst data lost by the 24 December update
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/old && gh run download 51489863623 -n github-pages -D /tmp/old
+          tar -xf /tmp/old/artifact.tar -C /tmp/old
+          python demo/restore_pages.py /tmp/old/data site_data/raw
       - name: Website data
         run: python demo/site_build.py site_data/raw site_data/notes.json site
       - name: Quality control of every page

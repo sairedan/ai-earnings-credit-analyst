@@ -15,6 +15,9 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
+sys.path.insert(0, str(Path(__file__).parent))
+from yahoo_keep import keep  # noqa: E402
+
 from earnings_agent import market
 
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
@@ -85,6 +88,8 @@ def one(r):
                  "surprises": market.surprises(y), "quarters": quarters(y),
                  "implied": market.implied_move(y, spot, ne.get("date")) if us else None,
                  "multiples": market.multiples(info)}
+            if (OUT / f"{t}.json").exists():
+                d = keep(d, json.loads((OUT / f"{t}.json").read_text()))
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
             return t, "ok"
         except Exception as e:  # noqa: BLE001

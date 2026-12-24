@@ -19,6 +19,7 @@ from earnings_agent.xbrl import FactStore
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
+from yahoo_keep import keep  # noqa: E402
 
 U = site_universe(pd.read_csv("data/events.csv", usecols=["ticker", "cik", "accession", "filed"]))
 CIK = dict(zip(U.ticker, U.cik))
@@ -35,7 +36,7 @@ def stale(t: str) -> bool:
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -1 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     just = t in LAST and (pd.Timestamp.now(tz="UTC") - LAST[t]).days <= 4
-    return age >= 5 or soon or just or d.get("schema") != 3
+    return age >= 5 or soon or just or d.get("schema") != 3 or not (d.get("analysts") or {}).get("n")
 
 
 T = sorted(U.ticker)
@@ -78,10 +79,10 @@ def one(t):
             spot = market._num(y.fast_info["lastPrice"])
             ne = market.next_earnings(y)
             d = {"ticker": t, "schema": 3, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),
-                 "implied": market.implied_move(y, spot, ne.get("date")), **market.profile(y), **fundamentals(t)}
-            # A rate-limited Yahoo answers with an empty profile: ask again at the next update.
-            if not d.get("profile_ok"):
-                d["schema"] = 2
+                 "implied": market.implied_move(y, spot, ne.get("date")), **fundamentals(t)}
+            f = OUT / f"{t}.json"
+            if f.exists():
+                d = keep(d, json.loads(f.read_text()))
             d["benchmark"] = benchmark_for(d["sic"]) if d.get("sic") else "SPY"
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
             return t, "ok"
@@ -91,8 +92,23 @@ def one(t):
     return t, ("stale" if (OUT / f"{t}.json").exists() else f"ERR {err}")
 
 
+def has_analysts(t):
+    f = OUT / f"{t}.json"
+    return f.exists() and bool((json.loads(f.read_text()).get("analysts") or {}).get("n"))
+
+
 with ThreadPoolExecutor(4) as ex:
     res = list(ex.map(one, TODO))
+# Companies still without ratings may have been throttled: ask again slowly, after a pause.
+for pause in (180, 600):
+    bad = [t for t in TODO if not has_analysts(t)]
+    if len(bad) < 40:  # a few dozen companies are simply not covered
+        break
+    print(len(bad), "without analyst ratings, retrying in", pause, "s", flush=True)
+    time.sleep(pause)
+    for t in bad:
+        one(t)
+        time.sleep(1)
 print("failed:", [r for r in res if r[1] not in ("ok", "stale")][:20])
 meta = [json.loads((OUT / f"{t}.json").read_text()) for t in T if (OUT / f"{t}.json").exists()]
 etfs = sorted({m["benchmark"] for m in meta} | {"SPY"})
