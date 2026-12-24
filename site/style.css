@@ -178,3 +178,7 @@ details.evid summary{cursor:pointer;min-height:32px}
 details.evid ul{margin:8px 0 0;padding-left:18px}details.evid li{margin:0 0 8px}
 .k{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;margin-right:4px;background:var(--soft)}
 .k.raise{color:var(--em-d)}.k.lower,.k.withdraw{color:var(--red)}.k.ignored{color:var(--mut)}
+
+/* phones: the whole ranking row, score included, stays on screen */
+@media(max-width:480px){.rank th,.rank td{padding:8px 4px;font-size:13px}.rank td small{max-width:104px}}
+.val .sub{margin:8px 0 0}

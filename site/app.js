@@ -70,6 +70,7 @@ function drawHome() {
   const UL = {'S&P 500': 'S&P 500', 'Mid cap': 'Moyennes capitalisations US', 'US large': 'Grandes US hors S&P 500'};
   $('univ').innerHTML = '<option value="">Tous les marchés</option>' + UNIVS.sort((a, b) => (a.length > 8) - (b.length > 8) || a.localeCompare(b)).map((u) => `<option value="${esc(u)}">${esc(UL[u] || u)} (${c.filter((x) => x.universe === u).length})</option>`).join('');
   $('m-events').textContent = n0.format(IDX.events);
+  if (IDX.validation_by) $('val-by').innerHTML = 'Le chiffre d\'ensemble mélange deux marchés différents. Notes 8 à 10 puis 0 à 2 : ' + Object.entries(IDX.validation_by).map(([k, t]) => `<b>${esc(k)}</b> ${pp(t[t.length - 1].mean_reaction_pct, 2)} et ${pp(t[0].mean_reaction_pct, 2).replace('-', '−')}`).join(' ; ') + '. La liste des moyennes capitalisations est celle d\'aujourd\'hui, ce qui embellit leur résultat (biais de survie).';
   $('kpis').innerHTML = [
     [n0.format(IDX.events), `communiqués SEC lus depuis ${IDX.since || 2015}, dont ${n0.format(IDX.validation.reduce((a, x) => a + x.n, 0))} servent au test`],
     [n0.format(c.length), 'entreprises avec une fiche, dont ' + n0.format(c.filter((x) => !UL[x.universe]).length) + ' hors des États-Unis ou étrangères cotées aux États-Unis'],
@@ -257,6 +258,8 @@ function drawBot(d) {
   $('botcard').innerHTML = `<h2>Note du bot${cs ? ' <span class="tag cs">surprise vs consensus</span>' : ''}</h2><p class="sub">${d.latest.filed ? 'Dernière publication, ' + dfr(d.latest.filed) : 'Pas de consensus publié pour cette société'}</p>
     <div class="big" style="color:${scoreColor(s)}">${s == null ? '–' : n1.format(s)}<small>/10</small></div>
     <div class="gauge"><i style="left:${(s ?? 5) * 10}%"></i></div><div class="scale"><span>0 pire</span><span>5 ordinaire</span><span>10 meilleure</span></div>
+    ${d.latest.bot_from ? `<p class="sub">Même société cotée deux fois : la publication n'a qu'une note, celle calculée pour <a href="#${esc(d.latest.bot_from.ticker)}">${esc(d.latest.bot_from.ticker)}</a> (publication du ${dfr(d.latest.bot_from.filed)}).</p>` : ''}
+    ${!cs && b.steps && b.steps.find((x) => x.feature === 'sue')?.raw == null ? '<p class="sub"><b>Attention :</b> la surprise de bénéfice n\'a pas pu être calculée pour ce trimestre (chiffres XBRL absents ou historique trop court). La note repose sur le texte seul.</p>' : ''}
     <p><b>${verdict}.</b> Réaction prédite sur 2 jours : ${pp(b.pred_bps / 100, 2)} par rapport ${cs && d.benchmark !== 'SPY' ? "à l'indice local" : 'au secteur'}.</p>
     ${cs && d.latest.eps != null ? `<p class="sub">Pas de communiqué au format SEC pour cette société : la note repose sur le BPA publié face au consensus des analystes (${eps(d.latest.eps)} contre ${eps(d.latest.est)} attendus).</p>` : ''}
     ${b.steps ? `<h3>Ce qui fait la note</h3><div class="bars contrib">${(cs ? b.steps : ORDER.map((f) => b.steps.find((x) => x.feature === f)).filter(Boolean)).map((x) => `<div><span>${esc(ING[x.feature]?.short || x.label)}</span><s><u style="left:${x.contrib_bps >= 0 ? 50 : 50 - Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;width:${Math.min(50, Math.abs(x.contrib_bps) / 1.5)}%;background:${x.contrib_bps >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(x.contrib_bps)}">${bp(x.contrib_bps)}</em></div>`).join('')}</div>
@@ -329,14 +332,18 @@ function drawLatest(d) {
   const mx = Math.min(Math.max(...sur.map((s) => Math.abs(s.surprise_pct ?? 0)), 0.01), 0.3);
   el.innerHTML = `<h2>Derniers résultats</h2><p class="sub">Publiés le ${dfr(L.filed)} · <a href="${esc(L.url)}">communiqué SEC</a></p>
     ${figs.length ? `<div class="scroll"><table><thead><tr><th>Trimestre (XBRL)</th><th>Il y a un an</th><th>Ce trimestre</th><th>Évolution</th></tr></thead><tbody>
-      ${figs.map((f) => `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td>${usd(f.prior_year)}</td><td><b>${usd(f.value)}</b></td><td class="${sig(f.yoy)}">${pct(f.yoy, 0)}</td></tr>`).join('')}
+      ${figs.map((f) => f.doubt ? `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td colspan="3" class="empty">en vérification : les données XBRL (${usd(f.doubt.xbrl)}) et Yahoo (${usd(f.doubt.yahoo)}) ne concordent pas</td></tr>` : `<tr><td>${esc(FIG[f.metric] || f.label)}</td><td>${usd(f.prior_year)}</td><td><b>${usd(f.value)}</b></td><td class="${sig(f.yoy)}">${pct(f.yoy, 0)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="empty">Les chiffres XBRL de ce trimestre ne sont pas encore disponibles dans la base de la SEC.</p>'}
     ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
     <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
       <span>Dette / EBITDA</span><b>${ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${ratio(cr.coverage, L.credit_status)}</b></div>
+    ${L.credit_status === 'financial' ? '' : `<p class="sub">Dette : emprunts courants et non courants, hors loyers de location simple (IFRS 16 / ASC 842) et hors engagements de retraite. EBITDA : résultat opérationnel + amortissements sur 12 mois, dépréciations non monétaires réintégrées. Couverture : résultat opérationnel ÷ charge d'intérêts. « Non évaluable » : la société ne balise pas la donnée à la SEC.${CAPTIVE.includes(d.ticker) ? ' <b>Attention :</b> la dette inclut celle de la filiale de financement, les ratios ne disent pas l\'endettement de l\'activité industrielle.' : ''}</p>`}
     ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${eps(s.actual)} vs ${eps(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
 }
-const ratio = (v, status) => status === 'financial' ? 'non pertinent (banque ou assurance)' : v == null ? 'non évaluable' : n1.format(v) + 'x';
+const ratio = (v, status) => status === 'financial' ? 'non pertinent (banque ou assurance)' : v == null ? 'non évaluable' : v > 100 ? 'plus de 100x' : n1.format(v).replace('-', '−') + 'x';
+// Companies whose debt is largely that of a lending arm: the ratios mix two businesses.
+const CAPTIVE = ['F', 'GM', 'DE', 'CAT', 'PCAR', 'HOG'];
+const median = (a) => { const v = a.filter((x) => x != null).sort((x, y) => x - y); return v.length < 3 ? null : (v[Math.floor((v.length - 1) / 2)] + v[Math.ceil((v.length - 1) / 2)]) / 2; };
 const FIG = {revenue: "Chiffre d'affaires", operating_income: 'Résultat opérationnel', net_income: 'Résultat net', eps_diluted: 'BPA dilué', operating_cash_flow: "Flux de trésorerie d'exploitation"};
 
 function drawFund(d) {
@@ -397,11 +404,25 @@ function drawHistory(d) {
 
 function drawPeers(d) {
   const c = IDX.companies.find((x) => x.ticker === d.ticker) || {peers: []};
-  const peers = [d.ticker, ...(c.peers || [])].map((t) => IDX.companies.find((x) => x.ticker === t)).filter(Boolean);
-  $('peers').innerHTML = `<h2>Comparaison avec le secteur</h2><p class="sub">${d.kind === 'world' ? `Même secteur sur le même marché (${esc(d.market)})` : `Même industrie d'abord, puis même secteur (ETF ${esc(d.benchmark)})`}</p>
-    <div class="scroll"><table class="rank"><thead><tr><th>Action</th><th>1 an</th><th>Bot</th><th>Analystes</th><th>Résultats</th></tr></thead><tbody>
+  const others = (c.peers || []).map((t) => IDX.companies.find((x) => x.ticker === t)).filter(Boolean);
+  const peers = [c, ...others].filter((x) => x.ticker);
+  const times = (v) => v == null ? '–' : n1.format(v) + 'x', rate = (v) => v == null ? '–' : pct(v, 1, false);
+  const col = d.financial ? [['pb', 'Cours / actif net', times], ['roe', 'ROE', rate]] : [['pe', 'PER', times], ['ev_ebitda', 'VE / EBITDA', times]];
+  const m = d.multiples || {};
+  const med = (k) => median(others.map((p) => p[k]));
+  const lines = [['PER (12 derniers mois)', times(m.pe), times(med('pe'))], ['PER prévisionnel', times(m.forward_pe), null]];
+  if (d.financial) lines.push(['Cours / actif net', times(m.pb), times(med('pb'))], ['Rentabilité des fonds propres (ROE)', rate(m.roe), rate(med('roe'))],
+    ['Rentabilité des actifs (ROA)', rate(m.roa), null], ['Fonds propres / total du bilan', rate(d.bank_ratios?.equity_to_assets), null]);
+  else lines.push(['VE / EBITDA', times(m.ev_ebitda), times(med('ev_ebitda'))], ['Cours / actif net', times(m.pb), times(med('pb'))]);
+  if (d.p_ffo != null) lines.push(['Cours / FFO approché (résultat net + amortissements)', times(d.p_ffo), null]);
+  lines.push(['Rendement du dividende', rate(m.dividend_yield), null]);
+  const known = lines.filter((l) => l[1] !== '–');
+  $('valo').innerHTML = `<h2>Valorisation${d.financial ? ' et rentabilité' : ''}</h2><p class="sub">Ratios publiés par Yahoo Finance, comparés à la médiane des pairs ci-contre. Un ratio négatif ou aberrant n'est pas affiché.</p>
+    ${known.length ? `<div class="scroll"><table><thead><tr><th>Ratio</th><th>${esc(d.ticker)}</th><th>Médiane des pairs</th></tr></thead><tbody>${known.map((l) => `<tr><td>${esc(l[0])}</td><td><b>${l[1]}</b></td><td>${l[2] ?? '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Pas de ratio disponible.</p>'}`;
+  $('peers').innerHTML = `<h2>Comparables</h2><p class="sub">Même industrie, les plus proches en capitalisation ; complétés par le même secteur quand l'industrie compte peu de sociétés${d.kind === 'world' ? `. Sur le même marché (${esc(d.market)})` : ''}.</p>
+    <div class="scroll"><table class="rank"><thead><tr><th>Action</th><th>1 an</th><th>Bot</th><th class="hide-s">Analystes</th>${col.map(([, l]) => `<th class="hide-s">${l}</th>`).join('')}</tr></thead><tbody>
     ${peers.map((p) => `<tr data-t="${esc(p.ticker)}" style="${p.ticker === d.ticker ? 'background:var(--soft)' : ''}"><td><b>${esc(p.ticker)}</b><small>${esc(p.company)}</small></td>
-      <td class="${sig(p.perf_1y)}">${pct(p.perf_1y, 0)}</td><td>${pill(p.bot10)}</td><td>${pill(p.analyst10)}</td><td>${p.next_date ? dfr(p.next_date) : '–'}</td></tr>`).join('')}
+      <td class="${sig(p.perf_1y)}">${pct(p.perf_1y, 0)}</td><td>${pill(p.bot10)}</td><td class="hide-s">${pill(p.analyst10)}</td>${col.map(([k, , f]) => `<td class="hide-s">${f(p[k])}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>`;
 }
 $('peers').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-t]'); if (tr) location.hash = tr.dataset.t; });
@@ -437,6 +458,9 @@ function drawTakeaway(d) {
   const st = (b.steps || []).filter((x) => x.contrib_bps != null).sort((a, c) => Math.abs(c.contrib_bps) - Math.abs(a.contrib_bps));
   const why = (x) => {
     const v = x.raw;
+    // Tone is judged against the average release: a positive tone can still weigh negatively.
+    if (x.feature === 'lex_tone' && v != null && x.contrib_bps < 0 && v > 0.2) return 'le ton, positif, l\'est moins que celui d\'un communiqué moyen';
+    if (x.feature === 'lex_tone' && v != null && x.contrib_bps > 0 && v < -0.2) return 'le ton, négatif, l\'est moins que ce que le modèle considère comme pénalisant';
     switch (x.feature) {
       case 'lex_guidance': return v === 1 ? 'la direction a <b>relevé ses prévisions</b>' : v === -1 ? 'la direction a <b>abaissé ou retiré ses prévisions</b>' : "la direction <b>n'a pas changé ses prévisions</b> (ce qui est un peu moins bien que la moyenne, car beaucoup d'entreprises les relèvent)";
       case 'sue': return v == null ? 'la surprise de bénéfice n\'est pas encore calculable (chiffres XBRL pas encore disponibles)' : `le bénéfice par action est ${v > 1 ? 'nettement au-dessus' : v > 0.3 ? 'au-dessus' : v < -1 ? 'nettement en dessous' : v < -0.3 ? 'en dessous' : 'proche'} de celui du même trimestre l'an dernier, compte tenu de ses variations habituelles (SUE ${fmtRaw('sue', v)})`;
@@ -700,6 +724,8 @@ function drawExplain() {
     <ul><li><b>Lecture des prévisions :</b> chaque phrase qui a servi à décider « relevée », « abaissée » ou « inchangée » est conservée et affichée sur la fiche (bloc « Voir les phrases lues »). Un communiqué qui contient à la fois une hausse et une baisse est mis de côté pour relecture humaine.</li>
     <li><b>Cours :</b> au moins 20 séances, dernière cotation récente, aucune variation de plus de 45 % en une séance sans explication (division d'action non ajustée), cours affiché cohérent avec la dernière clôture.</li>
     <li><b>Chiffres :</b> évolutions sur un an supérieures à 300 % vérifiées, BPA hors États-Unis comparé au consensus (un écart de plus de 200 % signale une erreur d'unité ou de devise), objectifs de cours aberrants repérés.</li>
+    <li><b>Chiffre d'affaires :</b> la valeur lue dans XBRL est comparée à celle de Yahoo pour le même trimestre ; si elles divergent nettement, la ligne est retirée et signalée « en vérification ».</li>
+    <li><b>Doubles cotations :</b> une société cotée à deux endroits (Toyota à New York et à Tokyo) n'a qu'une note par publication.</li>
     <li><b>Calendrier :</b> date de résultats dépassée sans publication enregistrée, publication de plus de 200 jours.</li></ul>
     <p>Quand une donnée est clairement suspecte, <b>la note de la fiche est masquée</b> (« note suspendue ») plutôt qu'affichée fausse. Les cas douteux sont relus chaque jour, et chaque correction est enregistrée avec sa raison dans le code public (fichiers <code>universe/overrides.csv</code> et <code>universe/reviewed.csv</code>).</p>
     ${A ? `<p class="sub">Dernier contrôle : ${esc(A.generated)} · ${n0.format(A.companies)} fiches · ${A.block} note(s) suspendue(s) · ${A.check} point(s) en relecture.</p>` : ''}`;
@@ -709,6 +735,8 @@ function drawExplain() {
     "<b>Pourquoi la note du bot peut être loin de celle des analystes.</b> Elles ne répondent pas à la même question. Le bot juge la dernière publication (meilleure ou moins bonne que prévu, sur deux séances). Les analystes recommandent d'acheter, garder ou vendre l'action pour les 12 mois à venir, en tenant compte du prix et de la stratégie. Une excellente entreprise peut publier un trimestre décevant : analystes à 8, bot à 3, et les deux ont raison. De plus, les analystes sont optimistes en moyenne (moins de 10 % d'avis « vendre ») : un 7/10 des analystes est une note moyenne, alors que la moyenne du bot est 5 par construction.",
     "<b>La note juge la publication, pas l'entreprise.</b> Une excellente entreprise peut avoir un trimestre noté 2, une entreprise en difficulté un trimestre noté 9.",
     "<b>Pas de consensus des analystes dans la note.</b> La surprise est mesurée par rapport à l'an dernier, faute d'historique gratuit des prévisions des analystes. La fiche affiche à part le BPA face au consensus (Yahoo Finance).",
+    "<b>Analyse de crédit incomplète pour beaucoup de sociétés.</b> Quand une société ne balise pas sa charge d'intérêts ou sa dette à la SEC, le ratio est marqué « non évaluable » plutôt qu'estimé. Les loyers de location simple ne sont pas comptés dans la dette.",
+    "<b>Le texte apporte moins que la surprise et la guidance.</b> Voir les poids ci-dessus : le ton pèse peu, et l'incertitude presque rien.",
     "<b>Lecture par dictionnaire.</b> « Not strong » compte comme positif. La note IA (10 entreprises) lit le texte avec Claude et sert à vérifier ce que le dictionnaire rate.",
     "<b>Quand une donnée manque</b> (chiffres XBRL pas encore disponibles, moins de 2 communiqués passés), l'ingrédient compte comme moyen : la note se rapproche de 5.",
   ].map((x) => `<li>${x}</li>`).join('');

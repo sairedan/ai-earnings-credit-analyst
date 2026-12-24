@@ -155,3 +155,32 @@ def prices(tickers: list[str], start: str, retries: int = 3, pause: float = 30) 
                 if s in px and px[s].count() > (got[t].count() if t in got else 0):
                     got[t] = px[s]
     return pd.DataFrame(got).sort_index()
+
+
+def multiples(info: dict) -> dict:
+    """Valuation and profitability ratios as Yahoo publishes them; anything odd is left out."""
+    def pick(key, lo, hi):
+        v = _num(info.get(key))
+        return v if v is not None and lo < v < hi else None
+    return {"pe": pick("trailingPE", 0, 1000), "forward_pe": pick("forwardPE", 0, 1000),
+            "ev_ebitda": pick("enterpriseToEbitda", 0, 500), "pb": pick("priceToBook", 0, 200),
+            "dividend_yield": pick("trailingAnnualDividendYield", -1e-9, 0.3),
+            "roe": pick("returnOnEquity", -5, 5), "roa": pick("returnOnAssets", -2, 2)}
+
+
+def profile(y) -> dict:
+    """Industry, size, valuation ratios and Yahoo's own quarterly revenue (an independent check of
+    the revenue read from XBRL). Missing values stay missing."""
+    try:
+        info = y.info or {}
+    except Exception:  # noqa: BLE001
+        info = {}
+    revenue = {}
+    try:
+        q = y.quarterly_income_stmt
+        if q is not None and "Total Revenue" in q.index:
+            revenue = {f"{pd.Timestamp(c):%Y-%m-%d}": float(v) for c, v in q.loc["Total Revenue"].items() if pd.notna(v)}
+    except Exception:  # noqa: BLE001
+        pass
+    return {"industry": info.get("industry"), "market_cap": _num(info.get("marketCap")),
+            "multiples": multiples(info), "y_revenue": revenue, "profile_ok": bool(info.get("quoteType"))}

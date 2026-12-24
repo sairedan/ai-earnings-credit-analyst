@@ -35,7 +35,7 @@ def stale(t: str) -> bool:
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -1 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     just = t in LAST and (pd.Timestamp.now(tz="UTC") - LAST[t]).days <= 4
-    return age >= 5 or soon or just or d.get("schema") != 2
+    return age >= 5 or soon or just or d.get("schema") != 3
 
 
 T = sorted(U.ticker)
@@ -55,7 +55,20 @@ def fundamentals(t):
         rev, oi = v("revenue"), v("operating_income")
         rows.append({"quarter": f"{e:%Y-%m-%d}", "revenue": rev, "eps": v("eps_diluted"), "net_income": v("net_income"),
                      "op_margin": (oi / rev) if rev and oi is not None else None})
-    return {"cik": cik, "company": info["name"], "sic": info.get("sic"), "sector": info["sic_description"], "quarters": rows}
+    assets, equity = None, None
+    ends = st.quarter_ends()
+    if ends:
+        a, b = st.instant("total_assets", ends[-1]), st.instant("equity", ends[-1])
+        assets, equity = a and a.value, b and b.value
+    return {"equity_to_assets": equity / assets if assets and equity is not None else None,
+            "ffo_ttm": ffo(st, ends[-1]) if ends and str(info.get("sic")) == "6798" else None,
+            "cik": cik, "company": info["name"], "sic": info.get("sic"), "sector": info["sic_description"], "quarters": rows}
+
+
+def ffo(st, end):
+    """Approximate funds from operations of a property trust: net income plus depreciation."""
+    ni, da = st.ttm("net_income", end), st.ttm("d_and_a", end)
+    return None if ni is None or da is None else ni + da
 
 
 def one(t):
@@ -64,8 +77,11 @@ def one(t):
             y = yf.Ticker(config.yahoo_symbol(t))
             spot = market._num(y.fast_info["lastPrice"])
             ne = market.next_earnings(y)
-            d = {"ticker": t, "schema": 2, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),
-                 "implied": market.implied_move(y, spot, ne.get("date")), **fundamentals(t)}
+            d = {"ticker": t, "schema": 3, "fetched": datetime.now(timezone.utc).isoformat(), "spot": spot, "next": ne, "analysts": market.analysts(y), "surprises": market.surprises(y),
+                 "implied": market.implied_move(y, spot, ne.get("date")), **market.profile(y), **fundamentals(t)}
+            # A rate-limited Yahoo answers with an empty profile: ask again at the next update.
+            if not d.get("profile_ok"):
+                d["schema"] = 2
             d["benchmark"] = benchmark_for(d["sic"]) if d.get("sic") else "SPY"
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
             return t, "ok"

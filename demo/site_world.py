@@ -30,7 +30,7 @@ def stale(t):
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -4 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     # fin_currency empty: the company profile never came through, so ask again.
-    return age >= 5 or soon or not d.get("fin_currency")
+    return age >= 5 or soon or not d.get("fin_currency") or "multiples" not in d
 
 
 SECTORS = {"Technology": "Technologie", "Financial Services": "Finance", "Healthcare": "Santé",
@@ -83,7 +83,8 @@ def one(r):
                  "industry": info.get("industry"), "country": info.get("country"), "benchmark": r.index,
                  "market_cap": info.get("marketCap"), "fin_currency": info.get("financialCurrency"), "next": ne, "analysts": consensus,
                  "surprises": market.surprises(y), "quarters": quarters(y),
-                 "implied": market.implied_move(y, spot, ne.get("date")) if us else None}
+                 "implied": market.implied_move(y, spot, ne.get("date")) if us else None,
+                 "multiples": market.multiples(info)}
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
             return t, "ok"
         except Exception as e:  # noqa: BLE001

@@ -40,6 +40,9 @@ ev["bot_pred"] = scorer.predict(ev)
 ref = np.sort(scorer.ref_pred)
 ev["bot10"] = np.round(10 * np.searchsorted(ref, ev["bot_pred"]) / len(ref), 1)
 val = validate(ev)
+# The headline mixes large and mid caps, where the effect is not the same size: show each.
+val_by = {"S&P 500": validate(ev, only=set(pd.read_csv("universe/sp500.csv")["ticker"])),
+          "Moyennes capitalisations": validate(ev, only=set(pd.read_csv("universe/midcaps.csv")["ticker"]) - set(pd.read_csv("universe/sp500.csv")["ticker"]))}
 
 px = pd.read_json(RAW / "_prices.json", orient="split")
 px.index = pd.to_datetime(px.index)
@@ -68,6 +71,22 @@ def pct_move(car: float) -> float:
     """Abnormal returns are summed in logs (they add up over days); pages show the move in %,
     so a +0.70 log move is shown as +101 %, the compounded figure a reader would recompute."""
     return 100 * math.expm1(car)
+
+
+def check_revenue(figures: list, m: dict, financial: bool) -> list:
+    """Compare the revenue read from XBRL with Yahoo's own figure for the same quarter. A clear gap
+    means one of the two is not total revenue: the line is withheld instead of shown."""
+    quarters = m.get("quarters") or []
+    lo, hi = (0.75, 1.3) if financial else (0.85, 1.18)
+    out = []
+    for f in figures:
+        if f["metric"] == "revenue" and f.get("value") and quarters:
+            end = pd.Timestamp(quarters[-1]["quarter"])
+            other = [v for k, v in (m.get("y_revenue") or {}).items() if abs((pd.Timestamp(k) - end).days) <= 12]
+            if other and other[0] and not lo <= f["value"] / other[0] <= hi:
+                f = {**f, "value": None, "prior_year": None, "yoy": None, "doubt": {"xbrl": f["value"], "yahoo": other[0]}}
+        out.append(f)
+    return out
 
 
 def ret(s: pd.Series, days: int):
@@ -116,6 +135,18 @@ for t in U.ticker:
     a = m.get("analysts", {})
     tgt = (a.get("target") or {}).get("mean")
     nt = notes.get(t, {})
+    financial = nt.get("credit_status") == "financial"
+    figures = check_revenue(nt.get("figures", []), m, financial)
+    # A doubtful revenue figure is withheld from the quarterly chart too.
+    quarters = m["quarters"]
+    if any(f.get("doubt") for f in figures):
+        quarters = quarters[:-1] + [{**quarters[-1], "revenue": None, "op_margin": None}]
+    note_file = OUT / "notes" / f"{t}.html"
+    if any(f.get("doubt") for f in figures) and note_file.exists():
+        html = note_file.read_text()
+        warning = '<p style="border:2px solid #c0143c;padding:8px"><b>Revenue under review:</b> the XBRL figure below does not match Yahoo Finance for the same quarter. Do not rely on it.</p>'
+        if warning not in html:
+            note_file.write_text(html.replace("<body>", "<body>" + warning, 1))
     d = {
         "ticker": t, "company": m["company"], "sector": m["sector"], "benchmark": bench, "spot": spot,
         "prices": {"dates": [f"{x:%Y-%m-%d}" for x in px.index],
@@ -129,10 +160,14 @@ for t in U.ticker:
                      # and joins the history once the market has traded on it.
                      for r in e[e["day0"].notna()].tail(16).itertuples()],
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
-                   "figures": nt.get("figures", []), "credit": nt.get("credit"), "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
+                   "figures": figures, "credit": nt.get("credit"), "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
                    "guidance": last.lex_guidance, "sue": last.sue, "bot": bot,
                    "guidance_evidence": nt.get("guidance_evidence") or [], "accession": last.accession},
-        "quarters": m["quarters"], "surprises": m["surprises"], "analysts": a,
+        "quarters": quarters, "surprises": m["surprises"], "analysts": a,
+        "industry": m.get("industry"), "market_cap": m.get("market_cap"), "multiples": m.get("multiples") or {},
+        "sic": m.get("sic"), "financial": financial,
+        "bank_ratios": {"equity_to_assets": m.get("equity_to_assets")} if financial else None,
+        "p_ffo": m["market_cap"] / m["ffo_ttm"] if m.get("market_cap") and (m.get("ffo_ttm") or 0) > 0 else None,
         "next": {**m["next"], "implied": imp, "hist_abs_move_pct": hist_abs,
                  "daily_vol_pct": None if daily_vol is None else daily_vol * 100},
         "notes": {"free": f"notes/{t}.html", "ia": f"notes/{t}_ia.html" if nt.get("ai") else None},
@@ -141,7 +176,9 @@ for t in U.ticker:
     peers_by_bench.setdefault(bench, []).append(t)
     companies.append({
         "ticker": t, "company": m["company"], "sector": m["sector"], "benchmark": bench, "spot": spot,
-        "universe": UNIV.get(t), "_cap": (spot or 0) * 0,
+        "universe": UNIV.get(t), "industry": m.get("industry"), "cap": m.get("market_cap"),
+        "pe": (m.get("multiples") or {}).get("pe"), "ev_ebitda": (m.get("multiples") or {}).get("ev_ebitda"),
+        "pb": (m.get("multiples") or {}).get("pb"), "roe": (m.get("multiples") or {}).get("roe"),
         "chg_1d": ret(s, 1), "perf_1m": ret(s, 30), "perf_1y": ret(s, 365),
         "bot10": bot["score10"], "analyst10": a.get("score10"), "n_analysts": a.get("n"),
         "target_mean": tgt, "upside": (tgt / spot - 1) if tgt and spot else None,
@@ -216,13 +253,17 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
             "quarters": m.get("quarters") or [], "surprises": m.get("surprises") or [], "analysts": a,
             "next": {**(m.get("next") or {}), "implied": None, "hist_abs_move_pct": hist_abs,
                      "daily_vol_pct": None if daily_vol is None else daily_vol * 100},
+            "industry": m.get("industry"), "market_cap": m.get("market_cap"), "multiples": m.get("multiples") or {},
+            "financial": m.get("sector") == "Finance",
             "notes": {"free": None, "ia": None},
         }
         (OUT / "data" / f"{t}.json").write_text(json.dumps(clean(d), separators=(",", ":"), default=str))
         peers_by_bench.setdefault(bench, []).append(t)
         companies.append({
             "ticker": t, "company": d["company"], "sector": d["sector"], "benchmark": bench, "spot": spot,
-            "universe": r.market, "currency": cur_, "kind": "world",
+            "universe": r.market, "currency": cur_, "kind": "world", "industry": m.get("industry"), "cap": m.get("market_cap"),
+            "pe": (m.get("multiples") or {}).get("pe"), "ev_ebitda": (m.get("multiples") or {}).get("ev_ebitda"),
+            "pb": (m.get("multiples") or {}).get("pb"), "roe": (m.get("multiples") or {}).get("roe"),
             "chg_1d": ret(s, 1), "perf_1m": ret(s, 30), "perf_1y": ret(s, 365),
             "bot10": bot["score10"], "analyst10": a.get("score10"), "n_analysts": a.get("n"),
             "target_mean": tgt, "upside": (tgt / spot - 1) if tgt and spot else None,
@@ -232,19 +273,61 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
             "spark": s.tail(120).iloc[::4].round(2).tolist(),
         })
 
-# Peers: same SIC industry first, then the same sector ETF, at most 12.
-by_sector = {}
+# One company listed twice published its results once, so it gets one verdict: the score of the US
+# filing when there is one, otherwise of the listing most analysts follow.
+rows_by = {c["ticker"]: c for c in companies}
+dual = Path("universe/dual_listings.csv")
+for _, g in (pd.read_csv(dual).groupby("group") if dual.exists() else []):
+    ts = [t for t in g["ticker"] if t in rows_by and rows_by[t].get("last_release")]
+    if len(ts) < 2:
+        continue
+    main = max(ts, key=lambda t: (rows_by[t].get("kind") != "world", rows_by[t].get("n_analysts") or 0))
+    src = json.loads((OUT / "data" / f"{main}.json").read_text())
+    for t in ts:
+        if t == main or abs((pd.Timestamp(rows_by[t]["last_release"]) - pd.Timestamp(rows_by[main]["last_release"])).days) > 45:
+            continue
+        d = json.loads((OUT / "data" / f"{t}.json").read_text())
+        d["latest"]["bot"] = src["latest"]["bot"]
+        d["latest"]["bot_from"] = {"ticker": main, "company": src["company"], "filed": src["latest"]["filed"]}
+        (OUT / "data" / f"{t}.json").write_text(json.dumps(d, separators=(",", ":"), default=str))
+        rows_by[t]["bot10"] = rows_by[main]["bot10"]
+        rows_by[t]["bot_from"] = main
+
+
+def by_size(c, others):
+    """Closest in market value first (a ratio of 2 is as far either way)."""
+    def gap(p):
+        a, b = c.get("cap"), rows_by[p].get("cap")
+        return abs(math.log(a / b)) if a and b and a > 0 and b > 0 else 99.0
+    return sorted(others, key=lambda p: (gap(p), p))
+
+
+# Peers: same industry closest in size first, then the same sector. World companies are compared
+# within their own market, where market values are in the same currency.
+def place(c):
+    return c["universe"] if c.get("kind") == "world" else False
+
+
+by_industry, by_sector = {}, {}
 for c in companies:
-    by_sector.setdefault((c["sector"], c.get("kind") == "world" and c["universe"]), []).append(c["ticker"])
+    by_sector.setdefault((c["sector"], place(c)), []).append(c["ticker"])
+    if c.get("industry"):
+        by_industry.setdefault((c["industry"], place(c)), []).append(c["ticker"])
 for c in companies:
-    c.pop("_cap", None)
-    same = [p for p in by_sector[(c["sector"], c.get("kind") == "world" and c["universe"])] if p != c["ticker"]]
-    rest = [p for p in peers_by_bench[c["benchmark"]] if p != c["ticker"] and p not in same]
-    c["peers"] = (same + rest)[:12]
+    same = by_size(c, [p for p in by_industry.get((c.get("industry"), place(c)), []) if p != c["ticker"]])[:8]
+    if len(same) < 8:
+        rest = [p for p in by_sector[(c["sector"], place(c))] if p != c["ticker"] and p not in same]
+        same += by_size(c, rest)[:8 - len(same)]
+    if len(same) < 8 and c.get("kind") != "world":
+        # A narrow SEC industry (Apple: "electronic computers") holds two names: widen to the sector.
+        wide = [p for p in peers_by_bench[c["benchmark"]] if p != c["ticker"] and p not in same and rows_by[p].get("kind") != "world"]
+        same += by_size(c, wide)[:8 - len(same)]
+    c["peers"] = same
 
 index = {"generated": f"{pd.Timestamp.today():%Y-%m-%d}", "events": len(ev), "firms": ev["ticker"].nunique(),
          "since": f"{pd.to_datetime(ev['filed'], utc=True).min():%Y}",
-         "validation": val.to_dict("records"), "companies": companies}
+         "validation": val.to_dict("records"), "companies": companies,
+         "validation_by": {k: v.to_dict("records") for k, v in val_by.items()}}
 # Worked examples for the "how the score works" page: well-known names first, one high and one low.
 FAMOUS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "NKE", "KO", "MCD", "DIS", "NFLX",
           "WMT", "PG", "INTC", "AMD", "BA", "SBUX", "PEP", "V", "MA", "COST", "ORCL", "CRM", "PFE", "XOM"]

@@ -70,11 +70,14 @@ class BotScorer:
         return {"score10": _rank10(self.ref_pred, pred), "pred_bps": round(1e4 * pred, 1), "subscores": subs}
 
 
-def validate(ev: pd.DataFrame, buckets: int = 5) -> pd.DataFrame:
+def validate(ev: pd.DataFrame, buckets: int = 5, only: set | None = None) -> pd.DataFrame:
     """Out-of-sample check: walk-forward predictions turned into 0-10 scores within each
     quarter, then the average 2-day abnormal reaction per score bucket."""
     oos = walk_forward(ev, SPEC, TARGET)
     oos["score10"] = oos.groupby("q")["pred"].rank(pct=True) * 10
+    # `only`: same model and same scores, results shown for one group of companies.
+    if only is not None:
+        oos = oos[oos["ticker"].isin(only)]
     oos["bucket"] = pd.cut(oos["score10"], np.linspace(0, 10, buckets + 1), include_lowest=True)
     g = oos.groupby("bucket", observed=True)["y"]
     return pd.DataFrame({

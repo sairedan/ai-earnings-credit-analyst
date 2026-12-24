@@ -35,8 +35,12 @@ def _all_splits() -> dict[str, list[tuple[pd.Timestamp, float]]]:
 # First concept that has a value for the period wins, so order matters.
 DURATION = {
     # "Revenues" is total revenue when a company files both (Walmart: net sales + membership income).
-    "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
-                "RevenueFromContractWithCustomerIncludingAssessedTax", "RevenuesNetOfInterestExpense"],
+    # A bank's or card issuer's revenue is net of interest expense; its "contract revenue" is only fees,
+    # so it comes before that tag (American Express: 20.1 bn, not 11.2).
+    "revenue": ["Revenues", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax"],
+    "net_interest_income": ["InterestIncomeExpenseNet"],
+    "noninterest_income": ["NoninterestIncome"],
     "net_income": ["NetIncomeLoss", "ProfitLoss"],
     "eps_diluted": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"],
     "operating_income": ["OperatingIncomeLoss"],
@@ -136,7 +140,22 @@ class FactStore:
         """Value for the fiscal quarter ending on `end` (within 7 days)."""
         end = pd.Timestamp(end)
         unit = UNIT.get(name, "USD")
-        for concept in DURATION[name]:
+        concepts = DURATION[name]
+        if name == "revenue" and ("NoninterestIncome", "USD") in self._by:
+            # A bank: total revenue if tagged, else net interest income + other income, never fees alone.
+            concepts = concepts[:2]
+            direct = self._quarter(name, concepts, unit, end, as_of)
+            if direct is not None:
+                return direct
+            a, b = self.quarter("net_interest_income", end, as_of), self.quarter("noninterest_income", end, as_of)
+            if a is None or b is None:
+                return None
+            return Fact(name, a.value + b.value, a.end, "NetInterestIncome+NoninterestIncome", a.accession, a.form,
+                        max(a.filed, b.filed), derived="net interest income + noninterest income")
+        return self._quarter(name, concepts, unit, end, as_of)
+
+    def _quarter(self, name, concepts, unit, end, as_of) -> Fact | None:
+        for concept in concepts:
             d = self._rows(concept, unit, as_of)
             if d.empty:
                 continue
@@ -214,18 +233,33 @@ def eps_series(store: FactStore) -> pd.DataFrame:
 
 
 IMPAIRMENTS = ["AssetImpairmentCharges", "GoodwillAndIntangibleAssetImpairment", "GoodwillImpairmentLoss",
-               "ImpairmentOfIntangibleAssetsExcludingGoodwill", "ImpairmentOfLongLivedAssetsHeldForUse"]
+               "ImpairmentOfIntangibleAssetsExcludingGoodwill", "ImpairmentOfIntangibleAssetsIndefinitelivedExcludingGoodwill",
+               "ImpairmentOfIntangibleAssetsFinitelived", "ImpairmentOfLongLivedAssetsHeldForUse",
+               "ImpairmentOfLongLivedAssetsToBeDisposedOf", "ProductionRelatedImpairmentsOrCharges",
+               "ImpairmentOfOilAndGasProperties", "ImpairmentOfRealEstate"]
 for _name in IMPAIRMENTS:
     DURATION[_name] = [_name]
 
 
 def impairment_ttm(store: FactStore, end, as_of=None) -> float:
     """Non-cash write-downs booked over the last four quarters. Tags overlap (a total and its
-    parts), so each quarter counts the largest one rather than their sum."""
-    ends = [e for e in store.quarter_ends(as_of) if pd.Timestamp(end) - pd.Timedelta(days=350) < e
-            <= pd.Timestamp(end) + pd.Timedelta(days=7)]
-    total = 0.0
-    for e in ends:
-        vals = [f.value for f in (store.quarter(n, e, as_of) for n in IMPAIRMENTS) if f is not None]
-        total += max(vals + [0.0])
-    return total
+    parts), so the largest tag counts rather than their sum. A write-down tagged only in the annual
+    report (Ford) has no quarterly figure to subtract from: the whole year counts."""
+    end = pd.Timestamp(end)
+    start = end - pd.Timedelta(days=372)
+    best = 0.0
+    for name in IMPAIRMENTS:
+        rows = store._rows(name, "USD", as_of)
+        rows = rows[rows["start"].notna() & (rows["end"] <= end + pd.Timedelta(days=7))]
+        d = rows[rows["start"] >= start]
+        # A year ending inside the window with no interim figure at all: booked in its last quarter.
+        for _, y in rows[(rows["start"] < start) & (rows["end"] > start + pd.Timedelta(days=22))].iterrows():
+            if not ((rows["start"] == y["start"]) & (rows["end"] < y["end"])).any():
+                best = max(best, float(y["val"]))
+        if d.empty:
+            continue
+        ends = [e for e in store.quarter_ends(as_of) if start + pd.Timedelta(days=22) < e <= end + pd.Timedelta(days=7)]
+        by_quarter = sum(max(f.value, 0.0) for f in (store.quarter(name, e, as_of) for e in ends) if f is not None)
+        # Year-to-date and annual figures lying entirely inside the twelve months.
+        best = max(best, by_quarter, float(d["val"].max()))
+    return float(best)

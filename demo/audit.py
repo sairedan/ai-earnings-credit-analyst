@@ -103,6 +103,8 @@ for c in idx["companies"]:
             if L.get("guidance") is not None and n.get("guidance") is not None and int(L["guidance"]) != int(n["guidance"]):
                 flag(t, acc, "block", "guidance_stale", f"Guidance du panel ({L['guidance']}) différente de la lecture actuelle ({n['guidance']})")
         for fig in L.get("figures") or []:
+            if fig.get("doubt"):
+                flag(t, key, "check", "revenue_mismatch", f"Chiffre d'affaires XBRL {fig['doubt']['xbrl']:.3g} contre {fig['doubt']['yahoo']:.3g} chez Yahoo : ligne retirée de la fiche")
             # Large changes from a small base are normal; a factor near 1,000 is a units mix-up.
             if fig.get("value") and fig.get("prior_year"):
                 k = abs(fig["value"] / fig["prior_year"])
@@ -150,7 +152,7 @@ for t, n in notes.items():
 # 1. Per market: a field missing on many pages at once is a failed collection, not a quiet source.
 # 2. Per company: a field that was there once and is gone is a loss, flagged until it comes back.
 FIELDS = {"analysts": "note des analystes", "target": "objectif de cours", "sector": "secteur",
-          "quarters": "comptes trimestriels", "prices": "cours"}
+          "quarters": "comptes trimestriels", "prices": "cours", "multiples": "ratios de valorisation"}
 have_now, per_market = {k: set() for k in FIELDS}, {}
 for c in idx["companies"]:
     f = SITE / "data" / f"{c['ticker']}.json"
@@ -158,7 +160,8 @@ for c in idx["companies"]:
     a = d.get("analysts") or {}
     got = {"analysts": a.get("score10") is not None, "target": bool((a.get("target") or {}).get("mean")),
            "sector": d.get("sector") not in (None, "", "Autre"), "quarters": bool(d.get("quarters")),
-           "prices": any(v is not None for v in (d.get("prices") or {}).get("stock", []))}
+           "prices": any(v is not None for v in (d.get("prices") or {}).get("stock", [])),
+           "multiples": any(v is not None for v in (d.get("multiples") or {}).values())}
     m = per_market.setdefault(d.get("market") or "US", {"n": 0, **{k: 0 for k in FIELDS}})
     m["n"] += 1
     for k, ok_ in got.items():

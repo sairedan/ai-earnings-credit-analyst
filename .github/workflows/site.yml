@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     env:
       # The SEC asks automated clients to identify themselves; set a repository variable to use your own.
       EA_SEC_USER_AGENT: ${{ vars.EA_SEC_USER_AGENT || 'EarningsAgentResearch research@example.org' }}

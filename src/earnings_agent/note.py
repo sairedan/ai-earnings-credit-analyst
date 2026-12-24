@@ -63,6 +63,8 @@ def money(v: float | None, per_share: bool = False) -> str:
 def ratio(v: float | None, suffix: str = "x", signed: bool = False) -> str:
     if v is None or pd.isna(v):
         return "n/a"
+    if abs(v) > 100:  # interest close to zero: the exact multiple means nothing
+        return f"{'-' if v < 0 else '>'}100{suffix}"
     return f"{v:+.1f}{suffix}" if signed else f"{v:.1f}{suffix}"
 
 
