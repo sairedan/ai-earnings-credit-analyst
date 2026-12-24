@@ -11,10 +11,12 @@ def empty(key: str, v) -> bool:
         return not (v or {}).get("date")
     if key == "multiples":
         return not any(x is not None for x in (v or {}).values())
+    if key == "sector":
+        return v in (None, "", "Autre")
     return v in (None, "", [], {}, False)
 
 
-def keep(new: dict, old: dict, keys=("analysts", "surprises", "next", "spot") + PROFILE) -> dict:
+def keep(new: dict, old: dict, keys=("analysts", "surprises", "next", "spot", "sector", "quarters") + PROFILE) -> dict:
     for k in keys:
         if k in old and not empty(k, old[k]) and empty(k, new.get(k)):
             new[k] = old[k]

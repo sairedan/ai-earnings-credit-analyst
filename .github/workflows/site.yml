@@ -16,7 +16,6 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  actions: read
 
 concurrency:
   group: pages
@@ -72,14 +71,6 @@ jobs:
       - name: One-page notes
         if: github.event_name != 'push'
         run: python demo/site_notes.py site site_data/notes.json
-      - name: Repair analyst data lost by the 24 December update
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/old && gh run download 51489863623 -n github-pages -D /tmp/old
-          tar -xf /tmp/old/artifact.tar -C /tmp/old
-          python demo/restore_pages.py /tmp/old/data site_data/raw
       - name: Website data
         run: python demo/site_build.py site_data/raw site_data/notes.json site
       - name: Quality control of every page

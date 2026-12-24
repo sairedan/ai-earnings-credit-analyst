@@ -229,6 +229,14 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         moves = e.dropna(subset=["car"]).tail(12)
         hist_abs = float(moves["car"].abs().mean() * 100) if len(moves) else None
         daily_vol = float(s.pct_change().tail(60).std()) if len(s) > 60 else None
+        # Price and accounts in different currencies (most ADRs): Yahoo's price-to-book and EV
+        # ratios mix the two (Toyota shown at 17.7 times its book value), so they are left out.
+        mult = dict(m.get("multiples") or {})
+        fin = m.get("fin_currency")
+        if not fin or fin != cur_:
+            mult.pop("pb", None)
+            mult.pop("ev_ebitda", None)
+        m["multiples"] = mult
         a = m.get("analysts") or {}
         tgt = (a.get("target") or {}).get("mean")
         # One or two analysts with a target several times the price: not a consensus, often a unit error.
