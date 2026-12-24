@@ -25,6 +25,8 @@ U = site_universe(pd.read_csv("data/events.csv", usecols=["ticker", "cik", "acce
 CIK = dict(zip(U.ticker, U.cik))
 LAST = pd.read_csv("data/events.csv", usecols=["ticker", "filed"]).assign(
     f=lambda d: pd.to_datetime(d.filed, utc=True)).groupby("ticker").f.max()
+_ev = pd.read_csv("data/events.csv", usecols=["ticker", "filed", "quarter_end"])
+QUARTER = _ev.assign(f=pd.to_datetime(_ev["filed"], utc=True)).sort_values("f").groupby("ticker").tail(1).set_index("ticker")["quarter_end"].to_dict()
 
 
 def stale(t: str) -> bool:
@@ -36,6 +38,10 @@ def stale(t: str) -> bool:
     nxt = (d.get("next") or {}).get("date")
     soon = nxt is not None and -1 <= (date.fromisoformat(nxt) - date.today()).days <= 15
     just = t in LAST and (pd.Timestamp.now(tz="UTC") - LAST[t]).days <= 4
+    # The accounts of the latest release are in, but the charts stop a quarter earlier.
+    shown = (d.get("quarters") or [{}])[-1].get("quarter")
+    if shown and pd.notna(QUARTER.get(t)) and (pd.Timestamp(QUARTER[t]) - pd.Timestamp(shown)).days > 20:
+        return True
     return age >= 5 or soon or just or d.get("schema") != 3 or not (d.get("analysts") or {}).get("n")
 
 

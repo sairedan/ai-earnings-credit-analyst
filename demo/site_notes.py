@@ -28,7 +28,7 @@ ACC = dict(zip(U.ticker, U.accession))
 old = {r["ticker"]: r for r in json.loads(OUT.read_text())} if OUT.exists() else {}
 # A note is rewritten when the company has published a new release since the last run, or when
 # the reading rules changed (RULE_VERSION), so every page shows the current reading.
-RULE_VERSION = 8
+RULE_VERSION = 9
 def waiting(r):
     """Written before the accounts were filed: figures missing, read again until they are there."""
     end = str((r.get("credit") or {}).get("period_end") or "")[:10]

@@ -76,15 +76,16 @@ def pct_move(car: float) -> float:
     return 100 * math.expm1(car)
 
 
-def check_revenue(figures: list, m: dict, financial: bool) -> list:
+def check_revenue(figures: list, m: dict, financial: bool, quarter_end=None) -> list:
     """Compare the revenue read from XBRL with Yahoo's own figure for the same quarter. A clear gap
     means one of the two is not total revenue: the line is withheld instead of shown."""
     quarters = m.get("quarters") or []
     lo, hi = (0.75, 1.3) if financial else (0.85, 1.18)
     out = []
     for f in figures:
-        if f["metric"] == "revenue" and f.get("value") and quarters:
-            end = pd.Timestamp(quarters[-1]["quarter"])
+        if f["metric"] == "revenue" and f.get("value") and (quarters or pd.notna(quarter_end)):
+            # The quarter of the release: the chart's last quarter can be older.
+            end = pd.Timestamp(quarter_end if pd.notna(quarter_end) else quarters[-1]["quarter"])
             other = [v for k, v in (m.get("y_revenue") or {}).items() if abs((pd.Timestamp(k) - end).days) <= 12]
             if other and other[0] and not lo <= f["value"] / other[0] <= hi:
                 f = {**f, "value": None, "prior_year": None, "yoy": None, "doubt": {"xbrl": f["value"], "yahoo": other[0]}}
@@ -146,7 +147,7 @@ for t in U.ticker:
     tgt = (a.get("target") or {}).get("mean")
     nt = notes.get(t, {})
     financial = nt.get("credit_status") == "financial"
-    figures = check_revenue(nt.get("figures", []), m, financial)
+    figures = check_revenue(nt.get("figures", []), m, financial, last.quarter_end)
     cred = dict(nt.get("credit") or {}) or None
     if cred and atypical(cred.get("leverage"), cred.get("leverage_yoy")) and (t, str(cred.get("period_end"))[:10]) not in LEVERAGE_OK:
         cred.update(leverage_doubt=cred["leverage"], leverage=None, net_leverage=None)

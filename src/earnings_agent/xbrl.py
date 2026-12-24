@@ -37,7 +37,7 @@ DURATION = {
     # "Revenues" is total revenue when a company files both (Walmart: net sales + membership income).
     # A bank's or card issuer's revenue is net of interest expense; its "contract revenue" is only fees,
     # so it comes before that tag (American Express: 20.1 bn, not 11.2).
-    "revenue": ["Revenues", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "revenue": ["Revenues", "RevenuesNetOfInterestExpense", "RegulatedAndUnregulatedOperatingRevenue", "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax"],
     "net_interest_income": ["InterestIncomeExpenseNet"],
     "noninterest_income": ["NoninterestIncome"],
