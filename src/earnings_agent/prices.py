@@ -69,8 +69,15 @@ SECTOR_ETF = [
 ]
 
 
-def benchmark_for(sic: int | float | None) -> str:
+_path = config.ROOT / "universe" / "not_financial.csv"
+_own = pd.read_csv(_path).dropna(subset=["benchmark"]) if _path.exists() else pd.DataFrame(columns=["ticker", "benchmark"])
+OWN_BENCHMARK = dict(zip(_own["ticker"], _own["benchmark"]))   # SIC code says finance, business says otherwise
+
+
+def benchmark_for(sic: int | float | None, ticker: str | None = None) -> str:
     """Sector ETF if config.BENCHMARK == 'sector' and the SIC code maps to one, else SPY."""
+    if config.BENCHMARK == "sector" and ticker in OWN_BENCHMARK:
+        return OWN_BENCHMARK[ticker]
     if config.BENCHMARK != "sector" or sic is None or pd.isna(sic):
         return config.MARKET_TICKER
     for (lo, hi), etf in SECTOR_ETF:

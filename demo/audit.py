@@ -173,6 +173,17 @@ for market, m in per_market.items():
     for k, label in FIELDS.items():
         if m["n"] >= 10 and m[k] / m["n"] > 0.25:
             flag(f"Marché {market}", k, "check", "coverage_low", f"{label} : absent sur {m[k]} fiches sur {m['n']}, collecte à vérifier")
+# A company listed as financial loses its debt ratios: its industry must say it lends, insures or
+# manages money, or it belongs in universe/not_financial.csv.
+LENDERS = ("Banks", "Insurance - ", "Credit Services", "Mortgage", "Asset Management", "Capital Markets",
+           "Healthcare Plans", "Financial Conglomerates")
+for c in idx["companies"]:
+    d = json.loads((SITE / "data" / f"{c['ticker']}.json").read_text())
+    ind = d.get("industry")
+    # 6099 and 6199 are catch-all codes: each company under them is checked by hand, never assumed.
+    catch_all = d.get("sic") in (6099, 6199) and c["ticker"] not in ("AXP", "SOFI", "SYF")
+    if d.get("financial") and (catch_all or (ind and not ind.startswith(LENDERS))):
+        flag(c["ticker"], "financial", "check", "debt_hidden", f"Classée société financière (ratios de dette masqués) alors que son secteur est « {ind} »")
 prev = {}
 if (STATE / "audit.json").exists():
     prev = json.loads((STATE / "audit.json").read_text()).get("seen", {})

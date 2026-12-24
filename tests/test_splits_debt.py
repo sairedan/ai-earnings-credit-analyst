@@ -25,3 +25,5 @@ def test_partial_debt_is_not_shown_as_total():
 
 def test_banks_and_insurers_have_no_leverage_ratios():
     assert is_financial(6021) and is_financial(6311) and not is_financial(6798) and not is_financial(3571)
+    # A bitcoin miner filed under "finance services": its debt is what matters most.
+    assert not is_financial(6199, "IREN") and is_financial(6199, "AXP")

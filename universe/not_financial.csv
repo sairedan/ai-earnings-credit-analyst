@@ -1,0 +1,38 @@
+ticker,business,benchmark,sector
+IREN,bitcoin mining and AI data centres,XLK,AI data centres and bitcoin mining
+CIFR,bitcoin mining and AI data centres,XLK,AI data centres and bitcoin mining
+CORZ,bitcoin mining and AI data centres,XLK,AI data centres and bitcoin mining
+HUT,bitcoin mining and AI data centres,XLK,AI data centres and bitcoin mining
+IOND,bitcoin mining and AI data centres,XLK,AI data centres and bitcoin mining
+COIN,"crypto exchange, stablecoin and bitcoin treasury",,Crypto exchange
+CRCL,"crypto exchange, stablecoin and bitcoin treasury",,Stablecoin issuer
+MSTR,"crypto exchange, stablecoin and bitcoin treasury",XLK,Software and bitcoin treasury
+CHYM,"software, fintech and payment services",,Fintech
+EEFT,"software, fintech and payment services",,Payment services
+GPGI,manufacturer,XLI,Metal products
+CBOE,exchange or data provider,,
+CME,exchange or data provider,,
+ICE,exchange or data provider,,
+NDAQ,exchange or data provider,,
+TW,exchange or data provider,,
+MIAX,exchange or data provider,,
+MORN,exchange or data provider,,
+BGC,broker without a lending business,,
+LPLA,broker without a lending business,,
+AJG,"insurance broker (sells policies, carries no underwriting risk)",,
+AON,"insurance broker (sells policies, carries no underwriting risk)",,
+ARX,"insurance broker (sells policies, carries no underwriting risk)",,
+BRO,"insurance broker (sells policies, carries no underwriting risk)",,
+BWIN,"insurance broker (sells policies, carries no underwriting risk)",,
+CRVL,"insurance broker (sells policies, carries no underwriting risk)",,
+ERIE,"insurance broker (sells policies, carries no underwriting risk)",,
+LIFE,"insurance broker (sells policies, carries no underwriting risk)",,
+MRSH,"insurance broker (sells policies, carries no underwriting risk)",,
+NP,"insurance broker (sells policies, carries no underwriting risk)",,
+RYAN,"insurance broker (sells policies, carries no underwriting risk)",,
+WTW,"insurance broker (sells policies, carries no underwriting risk)",,
+EVR,advisory firm,,
+HLI,advisory firm,,
+LAZ,advisory firm,,
+MC,advisory firm,,
+PJT,advisory firm,,

@@ -94,13 +94,13 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
     checks = verify.verify(ex, source_text, store, q_end, names=names) if ex else []
 
     cm = None
-    if q_end is not None and not credit.is_financial(info.get("sic")):
+    if q_end is not None and not credit.is_financial(info.get("sic"), ticker.upper()):
         avail = [e for e in store.quarter_ends() if e <= q_end + pd.Timedelta(days=7)]
         cm = credit.metrics(store, avail[-1] if avail else q_end)
         if avail and abs((avail[-1] - q_end).days) > 7:
             warnings.append(f"Credit ratios use the last filed quarter ({avail[-1]:%Y-%m-%d}).")
 
-    credit_status = ("financial" if credit.is_financial(info.get("sic")) else
+    credit_status = ("financial" if credit.is_financial(info.get("sic"), ticker.upper()) else
                      "ok" if cm is not None and cm.leverage is not None and cm.coverage is not None else "incomplete")
 
     xbrl_figures: list[dict] = []

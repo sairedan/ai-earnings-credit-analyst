@@ -336,11 +336,25 @@ function drawLatest(d) {
     </tbody></table></div>` : '<p class="empty">Les chiffres XBRL de ce trimestre ne sont pas encore disponibles dans la base de la SEC.</p>'}
     ${(L.guidance_evidence || []).length ? `<details class="evid"><summary>Guidance : <b>${GUID[L.guidance] ?? '–'}</b>. Voir les phrases lues dans le communiqué</summary><ul>${L.guidance_evidence.map((e) => `<li><span class="k ${e.kind}">${{raise: 'hausse', lower: 'baisse', withdraw: 'retrait', ignored: 'ignorée (comparaison)'}[e.kind]}</span> « ${esc(e.sentence)} »</li>`).join('')}</ul></details>` : ''}
     <div class="kv"><span>Guidance</span><b>${GUID[L.guidance] ?? '–'}</b><span>Ton du communiqué (−1 à +1)</span><b class="${sig(L.tone)}">${L.tone == null ? '–' : n2.format(L.tone)}</b>
-      <span>Dette / EBITDA</span><b>${ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${ratio(cr.coverage, L.credit_status)}</b></div>
-    ${L.credit_status === 'financial' ? '' : `<p class="sub">Dette : emprunts courants et non courants, hors loyers de location simple (IFRS 16 / ASC 842) et hors engagements de retraite. EBITDA : résultat opérationnel + amortissements sur 12 mois, dépréciations non monétaires réintégrées. Couverture : résultat opérationnel ÷ charge d'intérêts. « Non évaluable » : la société ne balise pas la donnée à la SEC.${CAPTIVE.includes(d.ticker) ? ' <b>Attention :</b> la dette inclut celle de la filiale de financement, les ratios ne disent pas l\'endettement de l\'activité industrielle.' : ''}</p>`}
+      ${debtLines(cr, L.credit_status)}<span>Dette / EBITDA</span><b>${cr.leverage == null && cr.ebitda_ttm <= 0 && L.credit_status !== 'financial' ? '<span class="neg">non calculable : EBITDA négatif</span>' : ratio(cr.leverage, L.credit_status)}</b><span>Couverture des intérêts</span><b>${cr.coverage < 0 && L.credit_status !== 'financial' ? '<span class="neg">négative : exploitation en perte</span>' : ratio(cr.coverage, L.credit_status)}</b></div>
+    ${L.credit_status === 'financial' ? '' : `<p class="sub">Dette : emprunts courants et non courants, hors loyers de location simple (les locations-financements ne comptent que si la société les balise avec sa dette) et hors engagements de retraite. EBITDA : résultat opérationnel + amortissements sur 12 mois, dépréciations non monétaires réintégrées. Couverture : résultat opérationnel ÷ charge d'intérêts. « Non évaluable » : la société ne balise pas la donnée à la SEC.${CAPTIVE.includes(d.ticker) ? ' <b>Attention :</b> la dette inclut celle de la filiale de financement, les ratios ne disent pas l\'endettement de l\'activité industrielle.' : ''}</p>`}
     ${sur.length ? `<h3>BPA publié face au consensus</h3><div class="bars">${sur.map((s) => `<div><span>${dfr(s.quarter)} · ${eps(s.actual)} vs ${eps(s.estimate)}</span><s><u style="width:${Math.min(1, Math.abs(s.surprise_pct ?? 0) / mx) * 100}%;background:${(s.surprise_pct ?? 0) >= 0 ? '#00a86b' : '#c0143c'}"></u></s><em class="${sig(s.surprise_pct)}">${pct(s.surprise_pct, 0)}</em></div>`).join('')}</div>` : ''}`;
 }
-const ratio = (v, status) => status === 'financial' ? 'non pertinent (banque ou assurance)' : v == null ? 'non évaluable' : v > 100 ? 'plus de 100x' : n1.format(v).replace('-', '−') + 'x';
+// The amounts themselves: for a heavily borrowing company they matter more than any ratio, and stay
+// meaningful when EBITDA is negative.
+function debtLines(cr, status) {
+  if (status === 'financial') return '';
+  const lines = [];
+  if (cr.debt != null) lines.push(['Dette totale', usd(cr.debt) + (cr.debt_prior != null ? ` <small>(${usd(cr.debt_prior)} ${cr.debt_prior_end ? 'au ' + dfr(cr.debt_prior_end) : 'un an avant'})</small>` : '')]);
+  else if (cr.principal != null) lines.push(['Principal des emprunts (annexe aux comptes)', usd(cr.principal)]);
+  else lines.push(['Dette totale', 'non balisée à la SEC']);
+  if (cr.cash != null) lines.push(['Trésorerie et placements courts', usd(cr.cash)]);
+  if (cr.net_debt != null) lines.push(['Dette nette', usd(cr.net_debt)]);
+  if (cr.debt_due_12m != null) lines.push(['Dette à rembourser sous 12 mois', usd(cr.debt_due_12m)]);
+  if (cr.ebitda_ttm != null) lines.push(['EBITDA sur 12 mois', `<span class="${sig(cr.ebitda_ttm)}">${usd(cr.ebitda_ttm)}</span>`]);
+  return lines.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+}
+const ratio = (v, status) => status === 'financial' ? 'non pertinent (société financière)' : v == null ? 'non évaluable' : v > 100 ? 'plus de 100x' : n1.format(v).replace('-', '−') + 'x';
 // Companies whose debt is largely that of a lending arm: the ratios mix two businesses.
 const CAPTIVE = ['F', 'GM', 'DE', 'CAT', 'PCAR', 'HOG'];
 const median = (a) => { const v = a.filter((x) => x != null).sort((x, y) => x - y); return v.length < 3 ? null : (v[Math.floor((v.length - 1) / 2)] + v[Math.ceil((v.length - 1) / 2)]) / 2; };

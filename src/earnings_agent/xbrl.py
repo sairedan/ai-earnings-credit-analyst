@@ -64,6 +64,7 @@ INSTANT = {
     "debt_long_total": ["LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities", "LongTermDebt"],
     "debt_all": ["DebtLongtermAndShorttermCombinedAmount"],
     "notes_payable": ["NotesPayable"],
+    "debt_principal": ["DebtInstrumentCarryingAmount"],
     "commercial_paper": ["CommercialPaper", "ShortTermBorrowings"],
     "total_assets": ["Assets"],
     "equity": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],

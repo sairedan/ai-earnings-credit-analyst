@@ -125,7 +125,8 @@ def render(r: Report) -> str:
     credit_rows = ""
     if cm:
         credit_rows = "".join(f"<tr><td>{k}</td><td class='num'>{v}</td></tr>" for k, v in [
-            ("Total debt", money(cm.debt)), ("Cash + short-term investments", money(cm.cash)),
+            ("Total debt", money(cm.debt)), (f"Total debt at {cm.debt_prior_end:%d %b %Y}" if cm.debt_prior_end else "Total debt a year earlier", money(cm.debt_prior)),
+            *([("Debt principal (notes to the accounts; no total tagged)", money(cm.principal))] if cm.principal else []), ("Cash + short-term investments", money(cm.cash)),
             ("Net debt", money(cm.net_debt)), ("EBITDA, last 12 months", money(cm.ebitda_ttm)),
             ("Debt / EBITDA", f"{ratio(cm.leverage)} ({ratio(cm.leverage_yoy, 'x', True)} y/y)"),
             ("Net debt / EBITDA", ratio(cm.net_leverage)),
@@ -147,7 +148,7 @@ def render(r: Report) -> str:
                f"but XBRL says {money(c.xbrl_value, _ps(c))}</li>"
                for c in fig_checks if c.status == "mismatch"]
     # "None" would read as a clean bill of health when nothing could be computed.
-    empty = {"financial": "Credit ratios do not apply to banks, brokers and insurers.",
+    empty = {"financial": "Credit ratios do not apply to financial companies: borrowing is part of their business.",
              "incomplete": "Not assessed: debt, earnings or interest cost is missing from XBRL, so some ratios cannot be computed."}
     alerts_html = "".join(alerts) or f"<li>{empty.get(r.credit_status, 'None.')}</li>"
 

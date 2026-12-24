@@ -16,6 +16,7 @@ from site_common import site_universe  # noqa: E402
 
 from earnings_agent.cli import _load
 from earnings_agent.dataset import add_changes
+from earnings_agent.prices import OWN_BENCHMARK
 from earnings_agent.score import BotScorer, decompose, method, validate
 
 RAW, NOTES, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -97,6 +98,8 @@ def ret(s: pd.Series, days: int):
     return None if past.empty else s.iloc[-1] / past.iloc[-1] - 1
 
 
+_own = pd.read_csv("universe/not_financial.csv").dropna(subset=["sector"])
+OWN_SECTOR = dict(zip(_own["ticker"], _own["sector"]))
 U = site_universe(ev)
 UNIV = dict(zip(U.ticker, U.universe))
 companies, peers_by_bench = [], {}
@@ -105,7 +108,9 @@ for t in U.ticker:
     if not f.exists():
         continue
     m = json.loads(f.read_text())
-    t, bench = m["ticker"], m["benchmark"]
+    t = m["ticker"]
+    bench = OWN_BENCHMARK.get(t, m["benchmark"])
+    m["sector"] = OWN_SECTOR.get(t, m["sector"])
     e = ev[ev["ticker"] == t].sort_values("filed")
     if e.empty:
         continue
@@ -262,7 +267,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
             "next": {**(m.get("next") or {}), "implied": None, "hist_abs_move_pct": hist_abs,
                      "daily_vol_pct": None if daily_vol is None else daily_vol * 100},
             "industry": m.get("industry"), "market_cap": m.get("market_cap"), "multiples": m.get("multiples") or {},
-            "financial": m.get("sector") == "Finance",
+            "financial": m.get("sector") == "Finance" and m.get("industry") not in ("Financial Data & Stock Exchanges", "Insurance Brokers"),
             "notes": {"free": None, "ia": None},
         }
         (OUT / "data" / f"{t}.json").write_text(json.dumps(clean(d), separators=(",", ":"), default=str))
@@ -316,12 +321,18 @@ def place(c):
     return c["universe"] if c.get("kind") == "world" else False
 
 
+# Businesses no industry code describes (AI data centres) are listed by hand and compared first.
+own_peers = pd.read_csv("universe/peer_groups.csv").groupby("group")["ticker"].apply(list).to_dict()
+own_group = {t: ts for ts in own_peers.values() for t in ts}
 by_industry, by_sector = {}, {}
 for c in companies:
     by_sector.setdefault((c["sector"], place(c)), []).append(c["ticker"])
     if c.get("industry"):
         by_industry.setdefault((c["industry"], place(c)), []).append(c["ticker"])
 for c in companies:
+    if c["ticker"] in own_group:
+        c["peers"] = by_size(c, [p for p in own_group[c["ticker"]] if p != c["ticker"] and p in rows_by])
+        continue
     same = by_size(c, [p for p in by_industry.get((c.get("industry"), place(c)), []) if p != c["ticker"]])[:8]
     if len(same) < 8:
         rest = [p for p in by_sector[(c["sector"], place(c))] if p != c["ticker"] and p not in same]

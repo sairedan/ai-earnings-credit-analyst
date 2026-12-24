@@ -13,7 +13,12 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 import pandas as pd
 
+from . import config
 from .xbrl import FactStore, impairment_ttm
+
+# The SEC code alone puts bitcoin miners, exchanges or insurance brokers among the banks.
+_path = config.ROOT / "universe" / "not_financial.csv"
+NOT_FINANCIAL = frozenset(pd.read_csv(_path)["ticker"]) if _path.exists() else frozenset()
 
 THRESHOLDS = {"leverage": 3.5, "coverage": 3.0, "leverage_jump": 0.5}
 
@@ -31,6 +36,9 @@ class CreditMetrics:
     leverage_yoy: float | None = None   # change in leverage vs four quarters earlier
     coverage_yoy: float | None = None
     debt_due_12m: float | None = None
+    debt_prior: float | None = None     # total debt about a year earlier, at debt_prior_end
+    debt_prior_end: pd.Timestamp | None = None
+    principal: float | None = None      # debt principal from the notes, when no total is tagged
     alerts: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
@@ -90,9 +98,12 @@ def _point(store: FactStore, end, as_of) -> dict:
     return out
 
 
-def is_financial(sic) -> bool:
+def is_financial(sic, ticker: str | None = None) -> bool:
     """Banks, brokers and insurers: borrowing is their raw material, so debt / EBITDA and interest
-    coverage say nothing about them. Property trusts (SIC 6798) keep their ratios."""
+    coverage say nothing about them. Property trusts (SIC 6798) keep their ratios, and so do the
+    companies of universe/not_financial.csv, whatever their SIC code says."""
+    if ticker in NOT_FINANCIAL:
+        return False
     return sic is not None and not pd.isna(sic) and 6000 <= int(sic) <= 6411
 
 
@@ -104,6 +115,18 @@ def metrics(store: FactStore, period_end, as_of=None) -> CreditMetrics:
         m.leverage_yoy = m.leverage - year_ago["leverage"]
     if m.coverage is not None and year_ago["coverage"] is not None:
         m.coverage_yoy = m.coverage - year_ago["coverage"]
+    # The same quarter a year before, or the one next to it when that quarter's total is not tagged.
+    base = pd.Timestamp(period_end) - pd.DateOffset(years=1)
+    if m.debt is not None:
+        for months in (0, -3, 3):
+            end = base + pd.offsets.MonthEnd(0) + pd.offsets.MonthEnd(months) if months else base
+            prior = year_ago["debt"] if not months else _point(store, end, as_of)["debt"]
+            if prior is not None:
+                m.debt_prior, m.debt_prior_end = prior, end
+                break
+    if m.debt is None:
+        f = store.instant("debt_principal", period_end, as_of)
+        m.principal = f.value if f else None
     m.alerts = alerts(m)
     return m
 

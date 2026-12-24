@@ -83,7 +83,7 @@ def one(t):
             f = OUT / f"{t}.json"
             if f.exists():
                 d = keep(d, json.loads(f.read_text()))
-            d["benchmark"] = benchmark_for(d["sic"]) if d.get("sic") else "SPY"
+            d["benchmark"] = benchmark_for(d.get("sic"), t)
             (OUT / f"{t}.json").write_text(json.dumps(d, default=str))
             return t, "ok"
         except Exception as e:

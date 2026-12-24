@@ -140,7 +140,7 @@ def add_changes(ev: pd.DataFrame) -> pd.DataFrame:
 
 def add_returns(ev: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     pad_end = (pd.Timestamp(end) + pd.Timedelta(days=60)).strftime("%Y-%m-%d")
-    bench = {t: prices.benchmark_for(s) for t, s in ev.groupby("ticker")["sic"].first().items()}
+    bench = {t: prices.benchmark_for(s, t) for t, s in ev.groupby("ticker")["sic"].first().items()}
     closes = prices.load_prices(ev["ticker"].unique().tolist() + list(set(bench.values())), start, pad_end)
     cal = closes.index
     out = {k: [] for k in ["day0", "benchmark", "car_reaction", "car_drift", "car_reaction_mkt", "car_drift_mkt"]}
