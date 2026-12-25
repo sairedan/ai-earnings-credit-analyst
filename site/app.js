@@ -28,7 +28,7 @@ const pill = (s) => s == null ? '<span class="empty">–</span>' : `<span class=
 const sig = (v) => v == null ? '' : v >= 0 ? 'pos' : 'neg';
 const FMETRIC = {revenue: 'chiffre d\'affaires', ebitda_adjusted: 'EBITDA ajusté', eps_adjusted: 'BPA ajusté', eps: 'BPA', ffo_per_share: 'FFO par action', ffo_per_share_adjusted: 'FFO ajusté par action',
   growth_total: 'croissance du CA', growth_organic: 'croissance organique', growth_comparable: 'croissance comparable', growth_same_store: 'croissance à magasins constants', growth_constant_currency: 'croissance à changes constants', growth_core: 'croissance sous-jacente'};
-const fperiod = (p) => p.startsWith('FY') ? 'exercice ' + p.slice(3) : 'T' + p.slice(1);
+const fperiod = (p) => p.startsWith('FY') ? 'exercice ' + p.slice(3) : 'T' + p[1] + ' exercice ' + p.slice(3);
 const frange = (f, lo, hi) => {
   const one = (v) => f.metric.startsWith('growth') ? n1.format(v * 100) + ' %' : f.metric === 'revenue' || f.metric === 'ebitda_adjusted' ? usd2(v) : n2.format(v) + ' $';
   return one(lo) === one(hi) ? one(lo) : one(lo) + ' à ' + one(hi);
@@ -39,7 +39,7 @@ const numbersText = (fs) => {
   if (!fs || !fs.length) return 'pas de fourchette chiffrée repérée';
   const s = new Set(fs.map((f) => f.status)); s.delete('new');
   if (!s.size) return 'chiffrée, ci-dessous';
-  return s.has('raised') && s.has('lowered') ? 'mitigée' : s.has('raised') ? 'relevée' : s.has('lowered') ? 'abaissée' : 'inchangée';
+  return (s.has('raised') && s.has('lowered') ? 'mitigée' : s.has('raised') ? 'relevée' : s.has('lowered') ? 'abaissée' : 'inchangée') + ' <small>(fourchettes comparées, sans effet sur la note)</small>';
 };
 const forecastRows = (L) => (L.forecasts || []).map((f) => `<span>Prévision ${esc(fperiod(f.period))}, ${FMETRIC[f.metric] || esc(f.metric)}</span><b title="${esc(f.sentence)}">${frange(f, f.low, f.high)}${f.old_low != null && f.status !== 'new' ? ` <small>(${f.status === 'kept' ? 'comme avant' : 'avant : ' + frange(f, f.old_low, f.old_high)})</small>` : ''}</b>`).join('');
 const guidText = (L) => ({unread: numbersText(L.forecasts), kept: 'maintenue ou resserrée', none: 'aucune prévision détectée'})[L.guidance === 0 || L.guidance == null ? L.guidance_status : ''] ?? GUID[L.guidance] ?? '–';
