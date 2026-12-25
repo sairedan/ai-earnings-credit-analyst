@@ -57,6 +57,8 @@ for c in idx["companies"]:
         flag(t, str(cr.get("period_end"))[:10], "check", "leverage", f"Dette / EBITDA de {cr['leverage_doubt']:.0f}x : ratio masqué, EBITDA à vérifier")
     if not c.get("company"):
         flag(t, "", "check", "no_name", "Nom de société vide")
+    if len(d["prices"]["stock"]) != len(d["prices"]["dates"]):
+        d["prices"]["stock"] = [np.nan] * len(d["prices"]["dates"])   # no price series yet: flagged below
     # Prices: present, recent, no impossible jumps (unadjusted split, bad tick).
     s = pd.Series(d["prices"]["stock"], index=pd.to_datetime(d["prices"]["dates"]), dtype=float).dropna()
     bser = pd.Series(d["prices"].get("bench") or [np.nan] * len(d["prices"]["dates"]), index=pd.to_datetime(d["prices"]["dates"]), dtype=float).dropna()
