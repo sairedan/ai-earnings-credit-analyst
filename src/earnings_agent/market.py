@@ -188,14 +188,32 @@ def income_ttm(y) -> dict:
     try:
         q = y.ttm_income_stmt
     except Exception:  # noqa: BLE001
+        q = None
+    if q is not None and not q.empty:
+        c = max(q.columns)
+        get = lambda n: float(q.at[n, c]) if n in q.index and pd.notna(q.at[n, c]) else None  # noqa: E731
+        out = {"end": f"{pd.Timestamp(c):%Y-%m-%d}", "ebitda": get("Normalized EBITDA") or get("EBITDA"), "ebit": get("EBIT"),
+               "interest": get("Interest Expense") or get("Interest Expense Non Operating")}
+        if out["ebitda"] is not None or out["ebit"] is not None:
+            return out
+    try:
+        return four_quarters(y.quarterly_income_stmt)
+    except Exception:  # noqa: BLE001
         return {}
-    if q is None or q.empty:
+
+
+def four_quarters(q) -> dict:
+    """The same from the last four quarters in a row, when Yahoo has not made its twelve-month
+    column yet: operating income plus depreciation, free of gains on businesses sold."""
+    if q is None or q.empty or "Operating Income" not in q.index or "Reconciled Depreciation" not in q.index:
         return {}
-    c = max(q.columns)
-    get = lambda n: float(q.at[n, c]) if n in q.index and pd.notna(q.at[n, c]) else None  # noqa: E731
-    out = {"end": f"{pd.Timestamp(c):%Y-%m-%d}", "ebitda": get("Normalized EBITDA") or get("EBITDA"), "ebit": get("EBIT"),
-           "interest": get("Interest Expense") or get("Interest Expense Non Operating")}
-    return out if out["ebitda"] is not None or out["ebit"] is not None else {}
+    q = q.loc[:, q.loc["Operating Income"].notna() & q.loc["Reconciled Depreciation"].notna()]
+    ends = sorted(pd.Timestamp(c) for c in q.columns)[-4:]
+    if len(ends) < 4 or any(not 80 <= (b - a).days <= 100 for a, b in zip(ends, ends[1:])):
+        return {}
+    total = lambda n: float(q.loc[n, ends].sum()) if n in q.index and q.loc[n, ends].notna().all() else None  # noqa: E731
+    op = total("Operating Income")
+    return {"end": f"{ends[-1]:%Y-%m-%d}", "ebitda": op + total("Reconciled Depreciation"), "ebit": op, "interest": total("Interest Expense")}
 
 
 def profile(y) -> dict:

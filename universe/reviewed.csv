@@ -38,3 +38,7 @@ SUPN,0001193125-26-436953,revenue_mismatch,Chiffre d'affaires confirmé par le c
 VYLR,0002128626-26-000009,revenue_mismatch,Chiffre d'affaires publié de 905 M$ cohérent avec le communiqué (938 M$ pro forma) ; Yahoo faux,2026-12-25
 XE,0001193125-26-456633,revenue_mismatch,"66,3 M$ confirmés par le communiqué (14,8 M$ de subventions inclus) ; Yahoo ne compte que les services",2026-12-25
 6594.T,2026-09-30,eps_units,"BPA de -565 yens cohérent avec la rentabilité des fonds propres de -41,7 % : perte réelle, pas une erreur d'unité",2026-12-25
+BWIN,2026-09-30,leverage,"Résultat opérationnel publié de -166 M$ sur 12 mois, amortissements de 215 M$ ; Yahoo donne aussi un EBITDA très faible (79 M$)",2026-12-25
+LGND,2026-09-30,leverage,"EBITDA de 59 M$ recalculé depuis les comptes (Yahoo : 73 M$) face à 1,13 Md$ d'obligations convertibles",2026-12-25
+XMTR,2026-09-30,leverage,"EBITDA à peine positif (2,5 M$ ; Yahoo : 12 M$) face à 335 M$ d'obligations convertibles",2026-12-25
+BTDR,,target_outlier,"Cours tombé de 11,5 à 3,45 $ en trois mois ; objectifs des analystes de novembre (12 à 18 $) pas encore revus",2026-12-25

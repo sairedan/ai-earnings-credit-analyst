@@ -177,8 +177,10 @@ def _point(store: FactStore, end, as_of, outside: dict | None = None) -> dict:
         if op > 0 and sales and written > 0.5 * sales:
             written = 0.0
         op += written + impairment_ttm(store, end, as_of, ACQUIRED_RESEARCH)
-    # An interest bill worth a quarter of the debt a year means part of the debt is missing.
-    if debt and intexp and intexp > 0.2 * debt:
+    # An interest bill worth a fifth of the debt a year means part of the debt is missing, unless a
+    # second balance sheet shows the same borrowings (repaid during the year, or royalties owed).
+    confirmed = as_of is None and other is not None and (other.get("long") or other.get("current"))
+    if debt and intexp and intexp > 0.2 * debt and not confirmed:
         debt = None
     ebitda = op + da if op is not None and da is not None else None
     out = {"debt": debt, "debt_basis": "none" if no_debt else basis, "debt_checked": other is not None, "work": (op, da, gains, intexp, from_pretax),
@@ -226,9 +228,11 @@ def reconcile(m: CreditMetrics, work: tuple, income: dict | None) -> None:
             m.coverage, m.coverage_source = (y - da) / interest, "yahoo"
 
 
-def fill_from(m: CreditMetrics, income: dict | None) -> None:
-    """Fill EBITDA and interest coverage with Yahoo's twelve months when XBRL cannot give them."""
-    income = income or {}
+def fill_from(m: CreditMetrics, income: dict | None, interest: float | None = None) -> None:
+    """Fill EBITDA and interest coverage with Yahoo's twelve months when XBRL cannot give them.
+    `interest`: the XBRL interest bill, used when Yahoo has none."""
+    income = dict(income or {})
+    income["interest"] = income.get("interest") or interest
     near = income.get("end") and abs((pd.Timestamp(income["end"]) - m.period_end).days) <= 100
     if near and m.ebitda_ttm is None and income.get("ebitda") is not None:
         _set_ebitda(m, income["ebitda"])
@@ -253,7 +257,7 @@ def metrics(store: FactStore, period_end, as_of=None, outside: dict | None = Non
     work = now.pop("work")
     m = CreditMetrics(period_end=pd.Timestamp(period_end), **now)
     reconcile(m, work, income)
-    fill_from(m, income)
+    fill_from(m, income, work[3])
     if m.leverage is not None and year_ago["leverage"] is not None and m.ebitda_source is None and m.ebitda_ttm == now["ebitda_ttm"]:
         m.leverage_yoy = m.leverage - year_ago["leverage"]
     if m.coverage is not None and year_ago["coverage"] is not None and m.coverage_source is None and m.coverage == now["coverage"]:

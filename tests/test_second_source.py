@@ -56,3 +56,13 @@ def test_what_is_not_a_forecast():
 def test_next_quarter_plus_or_minus():
     got = forecasts.read("Third quarter 2026 results. Fourth Quarter 2026 Guidance Revenue of $735 million +/- $25 million", 7e8)
     assert got[("revenue", "Q4 2026")]["low"] == 710e6 and got[("revenue", "Q4 2026")]["high"] == 760e6
+
+
+def test_four_quarters_needs_a_full_year_in_a_row():
+    import pandas as pd
+
+    from earnings_agent.market import four_quarters
+    ends = pd.to_datetime(["2025-10-31", "2026-01-31", "2026-04-30", "2026-07-31"])
+    q = pd.DataFrame([[10.0] * 4, [2.0] * 4], index=["Operating Income", "Reconciled Depreciation"], columns=ends)
+    assert four_quarters(q)["ebitda"] == 48 and four_quarters(q)["interest"] is None
+    assert four_quarters(q.drop(columns=ends[1])) == {}

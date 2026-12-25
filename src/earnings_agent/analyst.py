@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import pandas as pd
 
@@ -17,6 +18,12 @@ from .scoring import LexiconScorer, Score, guidance_evidence, guidance_status, g
 from .xbrl import FactStore
 
 log = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=1)
+def _lexicon() -> LexiconScorer:
+    """Loading the word lists takes a second: once per run, not per company."""
+    return LexiconScorer()
 
 
 @dataclass
@@ -107,10 +114,11 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
     avail = [e for e in store.quarter_ends() if e <= until + pd.Timedelta(days=7)]
     if avail and (until - avail[-1]).days < 250 and not financial:
         cm = credit.metrics(store, avail[-1], outside=outside_debt, income=outside_income)
-        # The latest quarter's debt cannot be told yet (Yahoo is a few weeks behind): the one before.
-        if cm.debt is None and cm.debt_basis != "none" and len(avail) > 1 and (avail[-1] - avail[-2]).days < 110:
+        # The latest quarter's debt or EBITDA cannot be told yet (Yahoo is a few weeks behind): the one before.
+        no_debt = cm.debt_basis == "none"
+        if not no_debt and (cm.debt is None or cm.ebitda_ttm is None) and len(avail) > 1 and (avail[-1] - avail[-2]).days < 110:
             older = credit.metrics(store, avail[-2], outside=outside_debt, income=outside_income)
-            if older.debt is not None:
+            if older.debt_basis == "none" or (older.debt is not None and (cm.debt is None or older.ebitda_ttm is not None)):
                 cm, credit_late = older, True
         if q_end is None or abs((cm.period_end - q_end).days) > 7:
             warnings.append(f"Credit ratios use an earlier quarter ({cm.period_end:%Y-%m-%d}).")
@@ -152,7 +160,7 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
     return Report(ticker=ticker.upper(), company=info["name"], cik=cik, sic_description=info["sic_description"],
                   filed=f["filed"], quarter_end=q_end, release_url=rel.url,
                   periodic_url=periodic["url"] if periodic else None, extraction=ex, checks=checks,
-                  credit=cm, lexicon=LexiconScorer().score(rel.text), model=model, warnings=warnings,
+                  credit=cm, lexicon=_lexicon().score(rel.text), model=model, warnings=warnings,
                   xbrl_figures=xbrl_figures, forecasts=numbers, credit_late=credit_late, credit_status=credit_status, guidance_rule=None if ex else guidance_rule(strip_safe_harbor(rel.text)),
                   guidance_evidence=guidance_evidence(strip_safe_harbor(rel.text)),
                   guidance_status=guidance_status(strip_safe_harbor(rel.text)))
