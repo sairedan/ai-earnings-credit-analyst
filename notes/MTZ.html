@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>MTZ — earnings & credit note</title><style>
+@page { size: A4; margin: 12mm; }
+:root { --ink:#1f2328; --muted:#6e7781; --line:#e6e8eb; --ok:#1a7f37; --bad:#cf222e; --accent:#2f6fdf; --bg:#f6f8fa; }
+* { box-sizing: border-box; }
+body { font: 10.5px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+.page { max-width: 186mm; margin: 0 auto; padding: 14px 0; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+h1 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+h1 small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.meta { color: var(--muted); text-align: right; font-size: 9.5px; }
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
+.summary { font-size: 12px; margin: 8px 0 2px; }
+.grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 9px; border-bottom: 1px solid var(--line); padding: 3px 4px; }
+td { border-bottom: 1px solid var(--line); padding: 3px 4px; vertical-align: top; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge { display: inline-block; font-size: 8.5px; padding: 0 5px; border-radius: 8px; white-space: nowrap; border: 1px solid; }
+.badge.ok { color: var(--ok); border-color: var(--ok); }
+.badge.bad { color: var(--bad); border-color: var(--bad); }
+.badge.muted { color: var(--muted); border-color: var(--line); }
+a { color: var(--accent); text-decoration: none; }
+.q { color: var(--muted); font-size: 9px; font-style: italic; }
+.alerts li { margin: 2px 0; }
+.alerts .bad { color: var(--bad); }
+.kpis { display: flex; gap: 8px; margin: 8px 0; }
+.kpi { flex: 1; background: var(--bg); border-radius: 6px; padding: 6px 8px; }
+.kpi b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 9px; }
+footer { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 5px; color: var(--muted); font-size: 8.5px; }
+</style></head><body><div class="page">
+<header><h1>MASTEC INC<small>MTZ · Water, Sewer, Pipeline, Comm &amp; Power Line Construction</small></h1>
+<div class="meta">quarter ended 30 Sep 2026<br>released 29 Oct 2026 16:49 New York · <a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000127/mtz930268-kex991.htm">press release</a> · <a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/mtz-20260930.htm">10-Q/10-K</a></div></header>
+<p class="summary">Free mode (no AI extraction): figures and ratios from XBRL, tone from the Loughran-McDonald dictionary, guidance from rules.</p>
+<div class="kpis">
+ <div class="kpi"><b>5</b><span>figures read from XBRL</span></div>
+ <div class="kpi"><b>+0.19</b><span>management tone (-1 to +1)</span></div>
+ <div class="kpi"><b>3.0x</b><span>debt / EBITDA</span></div>
+ <div class="kpi"><b>1</b><span>alerts</span></div>
+</div>
+<div class="grid"><div>
+<h2>Key figures</h2><table><tr><th>Item (XBRL, quarter)</th><th>Year before</th><th>This quarter</th><th>y/y</th></tr><tr><td>Revenue</td><td class='num'>$3.97B</td><td class='num'><a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/">$5.15B</a></td><td class='num'>+30%</td></tr><tr><td>Operating income</td><td class='num'>$249.61M</td><td class='num'><a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/">$275.45M</a></td><td class='num'>+10%</td></tr><tr><td>Net income</td><td class='num'>$160.66M</td><td class='num'><a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/">$150.57M</a></td><td class='num'>-6%</td></tr><tr><td>Diluted EPS</td><td class='num'>$2.04</td><td class='num'><a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/">$1.89</a></td><td class='num'>-7%</td></tr><tr><td>Operating cash flow</td><td class='num'>$88.97M</td><td class='num'><a href="https://www.sec.gov/Archives/edgar/data/15615/000001561526000125/">$267.45M</a></td><td class='num'>+201%</td></tr></table>
+<h2>Guidance</h2><table><tr><th>Metric</th><th>Change</th><th>Range</th></tr><tr><td>Rule-based reading of the release</td><td><b>no change stated in a sentence</b></td><td></td></tr><tr><td>Revenue · FY 2026</td><td><b>forecast</b></td><td class='num'>$18.30B</td></tr><tr><td colspan=3 class='q'>“oted 3Q&#x27;26 3Q&#x27;25 Change Revenue $ 806.9 $ 914.6 (11.8) % EBITDA $ 54.0 $ 103.0 (47.6) % EBITDA margin % 6.7 % 11.3 % (460) bps 2026 Financial Guidance Update Dollars in millions, except per share amounts Full Year 2026E Revenue $ 18,300 GAA”</td></tr><tr><td>Adjusted EPS · FY 2026</td><td><b>forecast</b></td><td class='num'>$8.92 – $9.30</td></tr><tr><td colspan=3 class='q'>“unts Full Year 2026E Revenue $ 18,300 GAAP net income $ 498 - 524 Adjusted net income $ 755 - 785 Adjusted EBITDA $ 1,565 - 1,600 Adjusted EBITDA margin 8.6% - 8.7% GAAP diluted earnings per share $ 5.69 - 6.01 Adjusted diluted earnings per”</td></tr><tr><td>Adjusted EBITDA · FY 2026</td><td><b>forecast</b></td><td class='num'>$1.56B – $1.60B</td></tr><tr><td colspan=3 class='q'>“0 (47.6) % EBITDA margin % 6.7 % 11.3 % (460) bps 2026 Financial Guidance Update Dollars in millions, except per share amounts Full Year 2026E Revenue $ 18,300 GAAP net income $ 498 - 524 Adjusted net income $ 755 - 785 Adjusted EBITDA $ 1,”</td></tr><tr><td>EPS · FY 2026</td><td><b>forecast</b></td><td class='num'>$5.69 – $6.01</td></tr><tr><td colspan=3 class='q'>“e Update Dollars in millions, except per share amounts Full Year 2026E Revenue $ 18,300 GAAP net income $ 498 - 524 Adjusted net income $ 755 - 785 Adjusted EBITDA $ 1,565 - 1,600 Adjusted EBITDA margin 8.6% - 8.7% GAAP diluted earnings per”</td></tr></table>
+
+</div><div>
+<h2>Credit (from XBRL)</h2><table><tr><td>Total debt</td><td class='num'>$4.17B</td></tr><tr><td>Total debt at 30 Sep 2025</td><td class='num'>$2.36B</td></tr><tr><td>Net debt</td><td class='num'>$3.69B</td></tr><tr><td>EBITDA, last 12 months</td><td class='num'>$1.40B</td></tr><tr><td>Debt / EBITDA</td><td class='num'>3.0x (+0.7x y/y)</td></tr><tr><td>Net debt / EBITDA</td><td class='num'>2.6x</td></tr><tr><td>Interest coverage (EBIT / interest)</td><td class='num'>4.5x (+1.0x y/y)</td></tr><tr><td>Debt due within 12 months</td><td class='num'>$180.70M</td></tr></table>
+<h2>Credit signals in the text</h2><ul class="alerts"><li>None mentioned.</li></ul>
+<h2>Alerts</h2><ul class="alerts"><li class='bad'>Leverage up +0.7x in a year</li></ul>
+</div></div>
+<footer>
+Free mode: no AI extraction. Figures are the company's own SEC XBRL facts for the quarter (links); guidance is a rule-based reading of the release.
+Credit ratios are computed from XBRL only. Dictionary tone (Loughran-McDonald) +0.19.
+Model none, prompt e57bdfac1dad. Not investment advice.
+</footer></div></body></html>
