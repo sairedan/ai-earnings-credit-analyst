@@ -3,12 +3,26 @@ APLD,,target_outlier,"Vérifié sur Yahoo le 22/12/2026 : 17 analystes, objectif
 MKL,,missing_company,"Aucun communiqué de résultats 8-K (item 2.02) depuis plus de 200 jours",2026-12-22
 FRHC,,missing_company,"Aucun communiqué de résultats 8-K (item 2.02) récent",2026-12-22
 ECHO,,missing_company,"Aucun communiqué de résultats 8-K (item 2.02) récent à la SEC",2026-12-22
-GOOGL,,missing_company,"Deuxième classe d'actions : même société et mêmes résultats que GOOG",2026-12-22
-FOXA,,missing_company,"Deuxième classe d'actions : même société et mêmes résultats que FOX",2026-12-22
-NWSA,,missing_company,"Deuxième classe d'actions : même société et mêmes résultats que NWS",2026-12-22
 PHYS,,profile_missing,"Fonds (lingots d'or) : ni secteur ni consensus chez la source",2026-12-23
 Marché France,quarters,coverage_low,"Les sociétés françaises publient par semestre : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
 Marché Hong Kong,quarters,coverage_low,"Publication semestrielle : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
 Marché Afrique du Sud,quarters,coverage_low,"Publication semestrielle : Yahoo n'a pas de comptes trimestriels (vérifié sur 6 sociétés), les comptes annuels existent",2026-12-23
 PSLV,,profile_missing,"Fonds (lingots d'argent) : ni secteur ni consensus chez la source",2026-12-23
 CHT,,profile_missing,"Yahoo ne fournit pas la devise de publication ni de consensus pour Chunghwa Telecom (vérifié en direct)",2026-12-23
+BATRA,2026-09-30,leverage,"Recalculé à partir des comptes SEC : 813 M$ de dette pour 12 M$ d'EBITDA : exploitation en perte. Ratio exact, EBITDA très faible",2026-12-25
+BILL,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 58 M$, dette 1,84 Md$. Ratio exact, EBITDA très faible",2026-12-25
+COIN,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 465 M$ après la chute des volumes, dette 6,7 Md$. Ratio exact, EBITDA très faible",2026-12-25
+CRC,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 27 M$ : pertes sur couvertures, dette 1,28 Md$. Ratio exact, EBITDA très faible",2026-12-25
+SNAP,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 61 M$, dette 3,5 Md$. Ratio exact, EBITDA très faible",2026-12-25
+TLN,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 506 M$, dette 9,6 Md$ après acquisitions. Ratio exact, EBITDA très faible",2026-12-25
+TTWO,2026-09-30,leverage,"Recalculé à partir des comptes SEC : EBITDA de 58 M$, dette 2,5 Md$. Ratio exact, EBITDA très faible",2026-12-25
+AMRX,0001723128-26-000035,guidance_conflict,"Phrases relues : prévisions 2026 relevées ; la baisse citée est une dépréciation de 2025",2026-12-25
+CHH,0001046311-26-000030,guidance_conflict,"Phrases relues : EBITDA et RevPAR relevés ; seul le résultat net publié est abaissé",2026-12-25
+CHRD,0001486159-26-000046,guidance_conflict,"Phrases relues : volumes et flux de trésorerie relevés",2026-12-25
+FTDR,0001727263-26-000020,guidance_conflict,"Phrases relues : prévisions relevées ; l'autre phrase est juridique",2026-12-25
+IDXX,0001104659-26-120892,guidance_conflict,"Phrases relues : chiffre d'affaires et BPA relevés ; seule la marge publiée baisse",2026-12-25
+KTB,0001760965-26-000072,guidance_conflict,"Phrases relues : résultat annuel relevé",2026-12-25
+OSK,0001193125-26-437039,guidance_conflict,"Phrases relues : prévision abaissée (production de camions de pompiers)",2026-12-25
+PEB-PE,0001474098-26-000074,guidance_conflict,"Phrases relues : prévisions relevées ; la baisse concerne les investissements",2026-12-25
+RGLD,0000085535-26-000049,guidance_conflict,"Phrases relues : prévisions relevées ; la baisse concerne la mine d'un tiers",2026-12-25
+SR,0001193125-26-464751,guidance_conflict,"Phrases relues : BPA 2027 abaissé",2026-12-25

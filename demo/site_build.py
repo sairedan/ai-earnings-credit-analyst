@@ -147,7 +147,8 @@ for t in U.ticker:
     tgt = (a.get("target") or {}).get("mean")
     nt = notes.get(t, {})
     financial = nt.get("credit_status") == "financial"
-    figures = check_revenue(nt.get("figures", []), m, financial, last.quarter_end)
+    figures = check_revenue(nt.get("figures", []), m, financial,
+                            last.quarter_end if pd.notna(last.quarter_end) else (nt.get("credit") or {}).get("period_end"))
     cred = dict(nt.get("credit") or {}) or None
     if cred and atypical(cred.get("leverage"), cred.get("leverage_yoy")) and (t, str(cred.get("period_end"))[:10]) not in LEVERAGE_OK:
         cred.update(leverage_doubt=cred["leverage"], leverage=None, net_leverage=None)

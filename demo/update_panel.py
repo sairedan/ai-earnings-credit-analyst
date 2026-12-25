@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from earnings_agent.dataset import add_changes, build_events, one_release_per_quarter
+from earnings_agent.dataset import add_changes, add_returns, build_events, one_release_per_quarter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from site_common import site_universe  # noqa: E402
@@ -23,6 +23,7 @@ u = pd.concat([site_universe(old)[["ticker", "cik"]],
                pd.read_csv("universe/sp500.csv").query("end != end")[["ticker", "cik"]],
                pd.read_csv("universe/midcaps.csv")[["ticker", "cik"]],
                pd.read_csv("universe/us_large.csv")[["ticker", "cik"]]]).drop_duplicates("ticker")
+current = u.assign(cik=u["cik"].astype(int))
 # Only firms that matter today: those due to report (last release over 70 days ago, or none)
 # and those that reported in the last 30 days (their returns are still filling in).
 last = pd.to_datetime(old["filed"], utc=True).groupby(old["ticker"]).max()
@@ -34,7 +35,22 @@ u = u[age.isna() | (age > 70) | (age <= 30) | ((age <= 95) & u["ticker"].isin(no
 print(len(u), "companies to rebuild")
 new = build_events(u.to_dict("records"), start, end)
 new["universe"] = new["ticker"].map(lambda t: old.loc[old.ticker == t, "universe"].iloc[0] if (old.ticker == t).any() else "midcap")
-ev = pd.concat([old, new]).drop_duplicates("accession", keep="last")
+ev = pd.concat([old, new]).drop_duplicates(["ticker", "accession"], keep="last")
+# Two share classes, one release (GOOG and GOOGL): each class keeps the whole history, with the
+# reaction of its own share price.
+copies = []
+for cik, g in current.groupby("cik")["ticker"]:
+    for t in g if len(g) > 1 else []:
+        known = set(ev[ev["ticker"] == t]["accession"])
+        other = ev[ev["ticker"].isin(set(g) - {t}) & ~ev["accession"].isin(known)].drop_duplicates("accession")
+        if len(other):
+            other = other.drop(columns=[c for c in other if c in ("day0", "benchmark") or c.startswith(("car_", "path_"))])
+            other = other.assign(ticker=t, filed=pd.to_datetime(other["filed"], utc=True).dt.tz_convert("America/New_York"))
+            copies.append(add_returns(other.reset_index(drop=True), "2015-01-01", end))
+            print(t, len(other), "releases taken from its other share class")
+if copies:
+    ev = pd.concat([ev, *copies], ignore_index=True)
+    ev["filed"] = ev["filed"].astype(str)
 ev = one_release_per_quarter(ev.reset_index(drop=True))
 ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
 ev = add_changes(ev.sort_values(["ticker", "_t"]).drop(columns="_t"))

@@ -133,6 +133,10 @@ sp = pd.read_csv("universe/sp500.csv")
 for t in list(world) + list(sp[sp["end"].isna()]["ticker"]) + list(pd.read_csv("universe/us_large.csv")["ticker"]):
     if t not in have:
         flag(t, "", "check", "missing_company", "Société de la liste sans fiche sur le site")
+# A page that was on the site at the last update and is not any more.
+if (STATE / "audit.json").exists():
+    for t in sorted(set(json.loads((STATE / "audit.json").read_text()).get("listed", [])) - have):
+        flag(t, "", "block", "page_lost", "Fiche présente à la mise à jour précédente, absente aujourd'hui")
 # A collection that fails for many companies at once must not pass unnoticed.
 empty = []
 for c in idx["companies"]:
@@ -200,7 +204,7 @@ out = {"generated": f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC", "compani
        "block": sum(f["level"] == "block" for f in flags), "check": sum(f["level"] == "check" for f in flags), "flags": flags}
 (SITE / "data" / "audit.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 STATE.mkdir(parents=True, exist_ok=True)
-(STATE / "audit.json").write_text(json.dumps({**out, "coverage": per_market, "seen": seen}, ensure_ascii=False, indent=1))
+(STATE / "audit.json").write_text(json.dumps({**out, "coverage": per_market, "seen": seen, "listed": sorted(have)}, ensure_ascii=False, indent=1))
 by = pd.Series([f["code"] for f in flags]).value_counts() if flags else pd.Series(dtype=int)
 print(f"audit: {out['companies']} companies, {out['block']} blocking, {out['check']} to check")
 print(by.to_string())
