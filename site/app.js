@@ -10,6 +10,7 @@ let CUR = 'USD';
 const usd = (v) => {
   if (v == null) return '–';
   const a = Math.abs(v), sy = SYM[CUR] || CUR || '';
+  if (v === 0) return '0' + (sy ? ' ' + sy : '');
   if (a >= 1e12) return n1.format(v / 1e12) + ' T' + sy;
   if (a >= 1e9) return n1.format(v / 1e9) + ' Md' + sy;
   if (a >= 1e6) return n0.format(v / 1e6) + ' M' + sy;
