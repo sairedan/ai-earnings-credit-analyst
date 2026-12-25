@@ -1,7 +1,7 @@
 """Yahoo answers a throttled request with an empty result, not an error. Nothing that was known
 is ever replaced by nothing: these helpers carry it over to the new file."""
 
-PROFILE = ("industry", "market_cap", "multiples", "y_revenue", "profile_ok", "profile_date")
+PROFILE = ("industry", "market_cap", "multiples", "y_revenue", "y_debt", "y_ttm", "profile_ok", "profile_date")
 
 
 def empty(key: str, v) -> bool:

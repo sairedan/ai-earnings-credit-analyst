@@ -132,12 +132,13 @@ for c in idx["companies"]:
 have = {c["ticker"] for c in idx["companies"]}
 world = pd.read_csv("universe/world.csv")["ticker"]
 sp = pd.read_csv("universe/sp500.csv")
-for t in list(world) + list(sp[sp["end"].isna()]["ticker"]) + list(pd.read_csv("universe/us_large.csv")["ticker"]):
+for t in list(world) + list(sp[sp["end"].isna()]["ticker"]) + list(pd.read_csv("universe/us_large.csv").query("end != end")["ticker"]):
     if t not in have:
         flag(t, "", "check", "missing_company", "Société de la liste sans fiche sur le site")
 # A page that was on the site at the last update and is not any more.
 if (STATE / "audit.json").exists():
-    for t in sorted(set(json.loads((STATE / "audit.json").read_text()).get("listed", [])) - have):
+    promised = set(world) | {t for n in ("sp500", "midcaps", "us_large") for t in pd.read_csv(f"universe/{n}.csv").query("end != end")["ticker"]}
+    for t in sorted((set(json.loads((STATE / "audit.json").read_text()).get("listed", [])) & promised) - have):
         flag(t, "", "block", "page_lost", "Fiche présente à la mise à jour précédente, absente aujourd'hui")
 # A collection that fails for many companies at once must not pass unnoticed.
 empty = []
@@ -153,9 +154,15 @@ for t, n in notes.items():
     figs = {x["metric"]: x for x in n.get("figures") or []}
     e, ni = (figs.get("eps_diluted") or {}).get("yoy"), (figs.get("net_income") or {}).get("yoy")
     # EPS and net income move together unless the share count changed a lot: usually a split.
-    if e is not None and ni is not None and abs((1 + e) / (1 + ni) - 1) > 0.5:
+    # Unless both quarters' EPS equal the income of common shares over the diluted share count.
+    if e is not None and ni is not None and not figs["eps_diluted"].get("ties") and abs((1 + e) / (1 + ni) - 1) > 0.5:
         flag(t, n.get("accession", ""), "block", "eps_ni_gap",
              f"Bénéfice par action {e:+.0%} alors que le résultat net fait {ni:+.0%} : nombre d'actions à vérifier")
+
+    # The sentences say one thing and the ranges, compared with the last release, the opposite.
+    moves = {f["status"] for f in n.get("forecasts") or [] if f["period"].startswith("FY") and f["metric"] in ("revenue", "eps_adjusted", "eps")} - {"new", "kept"}
+    if n.get("guidance") in (1, -1) and moves == ({"lowered"} if n["guidance"] == 1 else {"raised"}):
+        flag(t, n.get("accession", ""), "check", "guidance_numbers", "Guidance lue dans les phrases contraire aux fourchettes chiffrées du communiqué")
 
 # Completeness. The checks above test what a page shows; these test what it should show and does not.
 # 1. Per market: a field missing on many pages at once is a failed collection, not a quiet source.
@@ -184,13 +191,13 @@ for market, m in per_market.items():
             flag(f"Marché {market}", k, "check", "coverage_low", f"{label} : absent sur {m[k]} fiches sur {m['n']}, collecte à vérifier")
 # A company listed as financial loses its debt ratios: its industry must say it lends, insures or
 # manages money, or it belongs in universe/not_financial.csv.
-LENDERS = ("Banks", "Insurance - ", "Credit Services", "Mortgage", "Asset Management", "Capital Markets",
+LENDERS = ("Banks", "Insurance - ", "Credit Services", "Mortgage", "REIT - Mortgage", "Asset Management", "Capital Markets",
            "Healthcare Plans", "Financial Conglomerates")
 for c in idx["companies"]:
     d = json.loads((SITE / "data" / f"{c['ticker']}.json").read_text())
     ind = d.get("industry")
     # 6099 and 6199 are catch-all codes: each company under them is checked by hand, never assumed.
-    catch_all = d.get("sic") in (6099, 6199) and c["ticker"] not in ("AXP", "SOFI", "SYF")
+    catch_all = d.get("sic") in (6099, 6199) and c["ticker"] not in ("AXP", "SOFI", "SYF", "DAVE")
     if d.get("financial") and (catch_all or (ind and not ind.startswith(LENDERS))):
         flag(c["ticker"], "financial", "check", "debt_hidden", f"Classée société financière (ratios de dette masqués) alors que son secteur est « {ind} »")
 prev = {}

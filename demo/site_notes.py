@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from earnings_agent import analyst, note
+from earnings_agent import analyst, credit, note
 
 SITE, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 (SITE / "notes").mkdir(parents=True, exist_ok=True)
@@ -28,10 +28,26 @@ ACC = dict(zip(U.ticker, U.accession))
 old = {r["ticker"]: r for r in json.loads(OUT.read_text())} if OUT.exists() else {}
 # A note is rewritten when the company has published a new release since the last run, or when
 # the reading rules changed (RULE_VERSION), so every page shows the current reading.
-RULE_VERSION = 9
+RULE_VERSION = 10
+RAW = OUT.parent / "raw"
+
+
+def yahoo(t):
+    """What site_profiles.py saved: the debt by quarter and the industry, both checks on the filings,
+    and the last twelve months."""
+    f = RAW / f"{t}.json"
+    d = json.loads(f.read_text()) if f.exists() else {}
+    return d.get("y_debt") or {}, d.get("y_ttm") or {}, d.get("industry") in ("REIT - Mortgage", "Asset Management")
+
+
 def waiting(r):
-    """Written before the accounts were filed: figures missing, read again until they are there."""
+    """Written before the accounts were filed: figures missing, read again until they are there.
+    Or written before Yahoo had the balance sheet that checks the debt."""
     end = str((r.get("credit") or {}).get("period_end") or "")[:10]
+    if r.get("credit_late"):
+        return True
+    if end and not r["credit"].get("debt_checked") and credit.second_source(yahoo(r["ticker"])[0], end) is not None:
+        return True
     return not r.get("figures") or (end and (pd.Timestamp(r["release"]) - pd.Timestamp(end)).days > 125)
 
 
@@ -42,13 +58,14 @@ print(len(U), "companies,", len(T), "notes to write")
 
 def one(t):
     try:
-        r = analyst.analyse(t, ACC[t], use_llm=False)
+        debt, income, lender = yahoo(t)
+        r = analyst.analyse(t, ACC[t], use_llm=False, outside_debt=debt, outside_income=income, lender=lender)
         cm = r.credit
         (SITE / "notes" / f"{t}.html").write_text(note.render(r))
         return dict(ticker=t, accession=ACC[t], company=r.company, release=f"{r.filed:%Y-%m-%d}", figures=r.xbrl_figures,
                     credit={k: (str(v) if hasattr(v, "isoformat") else v) for k, v in cm.as_dict().items()} if cm else None,
-                    credit_alerts=cm.alerts if cm else [], credit_status=r.credit_status, ai=t in AI,
-                    guidance=r.guidance_rule, guidance_status=r.guidance_status, guidance_evidence=r.guidance_evidence, rule_version=RULE_VERSION)
+                    credit_alerts=cm.alerts if cm else [], credit_status=r.credit_status, credit_late=r.credit_late, ai=t in AI,
+                    guidance=r.guidance_rule, guidance_status=r.guidance_status, guidance_evidence=r.guidance_evidence, forecasts=r.forecasts, rule_version=RULE_VERSION)
     except Exception as e:  # keep yesterday's note rather than drop the company
         print(t, "ERR", e, file=sys.stderr)
         return old.get(t)

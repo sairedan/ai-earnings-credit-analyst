@@ -26,3 +26,15 @@ OSK,0001193125-26-437039,guidance_conflict,"Phrases relues : prévision abaissé
 PEB-PE,0001474098-26-000074,guidance_conflict,"Phrases relues : prévisions relevées ; la baisse concerne les investissements",2026-12-25
 RGLD,0000085535-26-000049,guidance_conflict,"Phrases relues : prévisions relevées ; la baisse concerne la mine d'un tiers",2026-12-25
 SR,0001193125-26-464751,guidance_conflict,"Phrases relues : BPA 2027 abaissé",2026-12-25
+FA,0001193125-26-448337,eps_ni_gap,BPA correct : résultat revenant aux actions ordinaires (après dividendes préférentiels) divisé par les actions diluées,2026-12-25
+HG,0001593275-26-000119,eps_ni_gap,BPA correct ; le résultat net affiché inclut les minoritaires,2026-12-25
+KNTK,0001692787-26-000142,eps_ni_gap,BPA correct : résultat revenant aux actions ordinaires (après dividendes préférentiels) divisé par les actions diluées,2026-12-25
+LIVN,0001639691-26-000111,eps_ni_gap,"BPA dilué de 0,11 confirmé par le communiqué (0,62 en BPA de base) : effet des titres dilutifs",2026-12-25
+LYV,0001335258-26-000052,eps_ni_gap,BPA correct : résultat revenant aux actions ordinaires (après dividendes préférentiels) divisé par les actions diluées,2026-12-25
+MCHP,0000827054-26-000061,eps_ni_gap,BPA correct : résultat revenant aux actions ordinaires (après dividendes préférentiels) divisé par les actions diluées,2026-12-25
+OPLN,0001395942-26-000036,eps_ni_gap,BPA correct : résultat revenant aux actions ordinaires (après dividendes préférentiels) divisé par les actions diluées,2026-12-25
+SM,0000893538-26-000143,eps_ni_gap,BPA correct : le nombre d'actions a changé,2026-12-25
+SUPN,0001193125-26-436953,revenue_mismatch,Chiffre d'affaires confirmé par le communiqué ; Yahoo suit encore l'ancienne société Supernus,2026-12-25
+VYLR,0002128626-26-000009,revenue_mismatch,Chiffre d'affaires publié de 905 M$ cohérent avec le communiqué (938 M$ pro forma) ; Yahoo faux,2026-12-25
+XE,0001193125-26-456633,revenue_mismatch,"66,3 M$ confirmés par le communiqué (14,8 M$ de subventions inclus) ; Yahoo ne compte que les services",2026-12-25
+6594.T,2026-09-30,eps_units,"BPA de -565 yens cohérent avec la rentabilité des fonds propres de -41,7 % : perte réelle, pas une erreur d'unité",2026-12-25

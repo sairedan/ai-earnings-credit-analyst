@@ -51,11 +51,32 @@ DURATION = {
     "interest_paid": ["InterestPaidNet", "InterestPaid"],
     "pretax_income": ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
                       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"],
+    "lease_income": ["OperatingLeaseLeaseIncome", "OperatingLeasesIncomeStatementLeaseRevenue", "LeaseIncome"],
+    "income_all_holders": ["ProfitLoss", "IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest", "NetIncomeLoss"],
+    "income_tax": ["IncomeTaxExpenseBenefit"],
+    "income_common": ["NetIncomeLossAvailableToCommonStockholdersDiluted", "NetIncomeLossAvailableToCommonStockholdersBasic", "NetIncomeLoss"],
+    "diluted_shares": ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"],
     "depreciation_only": ["Depreciation"],
     "intangible_amortization": ["AdjustmentForAmortization", "AmortizationOfIntangibleAssets"],
     "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
     "capex": ["PaymentsToAcquirePropertyPlantAndEquipment"],
 }
+DEBT_TYPES = {
+    "convertible": ["ConvertibleDebt", "ConvertibleNotesPayable", "ConvertibleDebtNoncurrent", "ConvertibleLongTermNotesPayable"],
+    "convertible_current": ["ConvertibleNotesPayableCurrent", "ConvertibleDebtCurrent"],
+    "senior": ["SeniorNotes", "SeniorLongTermNotes"],
+    "unsecured": ["UnsecuredDebt", "UnsecuredLongTermDebt"],
+    "secured": ["SecuredDebt", "SecuredLongTermDebt"],
+    "credit_line": ["LongTermLineOfCredit", "LineOfCredit", "LinesOfCreditCurrent"],
+    "loans": ["LoansPayable", "LongTermLoansPayable"],
+    "other": ["OtherLongTermDebtNoncurrent", "OtherBorrowings", "OtherLoansPayable"],
+    "short": ["ShortTermBorrowings", "CommercialPaper"],
+    "current": ["LongTermDebtCurrent", "DebtCurrent"],
+}
+_DEBT_BALANCE = (r"^(?!.*(?:AvailableForSale|DebtSecurities|HeldToMaturity|Receivable|Capacity|Unamortized|IssuanceC|FairValue|Collateral|DeferredTax|Covenant))"
+                 r".*(?:LongTermDebt|DebtCurrent|DebtInstrumentCarrying|DebtInstrumentFace|Borrowings|NotesPayable|SeniorNotes|SecuredDebt|ConvertibleDebt|LineOfCredit|LoansPayable|CommercialPaper|DebtAndCapital)")
+_DEBT_FLOW = (r"^(?:RepaymentsOf|ProceedsFrom(?:Issuance|Repayments|Notes|Loans|Convertible|Bank|Other|Secured|Lines|Long|Short|Debt))\w*"
+              r"(?:Debt|Borrow|NotesPayable|SeniorNotes|LinesOfCredit|CommercialPaper)(?!.*Securities)")
 INSTANT = {
     "cash": ["CashAndCashEquivalentsAtCarryingValue",
              "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash"],
@@ -68,13 +89,14 @@ INSTANT = {
     # One figure for current + non-current long-term debt, and one for all borrowings.
     "debt_long_total": ["LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities", "LongTermDebt"],
     "debt_all": ["DebtLongtermAndShorttermCombinedAmount"],
+    "debt_and_leases": ["DebtAndCapitalLeaseObligations"],
     "notes_payable": ["NotesPayable"],
     "debt_principal": ["DebtInstrumentCarryingAmount"],
     "commercial_paper": ["CommercialPaper", "ShortTermBorrowings"],
     "total_assets": ["Assets"],
     "equity": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
 }
-UNIT = {"eps_diluted": "USD/shares"}
+UNIT = {"eps_diluted": "USD/shares", "diluted_shares": "shares"}
 
 
 def _day(as_of) -> pd.Timestamp:
@@ -159,7 +181,25 @@ class FactStore:
                 return None
             return Fact(name, a.value + b.value, a.end, "NetInterestIncome+NoninterestIncome", a.accession, a.form,
                         max(a.filed, b.filed), derived="net interest income + noninterest income")
-        return self._quarter(name, concepts, unit, end, as_of)
+        f = self._quarter(name, concepts, unit, end, as_of)
+        if name == "revenue" and f is not None and f.concept.startswith("RevenueFromContract"):
+            # A landlord's contract revenue is its service fees; the rents are tagged apart.
+            rent = self._quarter("lease_income", DURATION["lease_income"], unit, end, as_of)
+            if rent is not None and rent.value > f.value:
+                return Fact(name, rent.value, rent.end, rent.concept, rent.accession, rent.form, rent.filed, rent.derived)
+        return f
+
+    def eps_ties(self, end, as_of=None) -> bool | None:
+        """Does the EPS equal the income left to common shares over the diluted share count? None
+        when it cannot be told. Preferred dividends or a new share count then explain an EPS that
+        moves apart from net income."""
+        eps = self.quarter("eps_diluted", end, as_of)
+        shares = self.quarter("diluted_shares", end, as_of)
+        if eps is None or shares is None or not shares.value or eps.derived or shares.derived:
+            return None
+        seen = [f.value / shares.value for f in (self._quarter("income_common", [c], "USD", pd.Timestamp(end), as_of)
+                                                 for c in DURATION["income_common"]) if f is not None]
+        return any(abs(v - eps.value) <= max(0.011, 0.05 * abs(eps.value)) for v in seen) if seen else None
 
     def _quarter(self, name, concepts, unit, end, as_of) -> Fact | None:
         for concept in concepts:
@@ -228,6 +268,53 @@ class FactStore:
             return None
         return float(sum(v for _, v in vals))
 
+    def ttm_flexible(self, name: str, end, as_of=None, annual: bool = False) -> float | None:
+        """ttm(), or for a line not tagged every quarter: last year + this year to date - the same
+        months a year before. `annual`: failing that, the last fiscal year (a slow-moving line)."""
+        v = self.ttm(name, end, as_of)
+        if v is not None:
+            return v
+        end, week = pd.Timestamp(end), pd.Timedelta(days=7)
+        for concept in DURATION[name]:
+            d = self._rows(concept, UNIT.get(name, "USD"), as_of)
+            d = d[d["start"].notna() & (d["end"] <= end + week)]
+            year = d[d["days"].between(350, 380)].sort_values("end")
+            if year.empty:
+                continue
+            fy = year.iloc[-1]
+            if abs(fy["end"] - end) <= week:
+                return float(fy["val"])
+            now = d[((d["end"] - end).abs() <= week) & ((d["start"] - fy["end"]).abs() <= week)]
+            if len(now):
+                before = d[((d["start"] - fy["start"]).abs() <= week) & ((d["days"] - now.iloc[0]["days"]).abs() <= 8)]
+                if len(before):
+                    return float(fy["val"] + now.iloc[0]["val"] - before.iloc[0]["val"])
+            if annual and (end - fy["end"]).days <= 300:
+                return float(fy["val"])
+        return None
+
+    def debt_by_type(self, end, as_of=None) -> dict:
+        """Borrowings tagged by kind only (notes, credit line, convertibles), one figure per kind."""
+        out = {}
+        for kind, concepts in DEBT_TYPES.items():
+            for concept in concepts:
+                d = self._rows(concept, "USD", as_of)
+                d = d[d["start"].isna() & ((d["end"] - pd.Timestamp(end)).abs() <= pd.Timedelta(days=7))]
+                if len(d) and d.iloc[0]["val"] > 0:
+                    out[kind] = float(d.iloc[0]["val"])
+                    break
+        return out
+
+    def borrows(self, end, as_of=None) -> bool:
+        """Any sign of borrowing over the last year: a debt balance, or cash raised or repaid."""
+        end = pd.Timestamp(end)
+        d = self._df[(self._df["unit"] == "USD") & (self._df["end"] <= end + pd.Timedelta(days=7)) & (self._df["val"] != 0)]
+        if as_of is not None:
+            d = d[d["filed"] < _day(as_of)]
+        balance = d[d["start"].isna() & (d["end"] >= end - pd.Timedelta(days=7))]["concept"]
+        flows = d[d["start"].notna() & (d["end"] >= end - pd.Timedelta(days=370))]["concept"]
+        return bool(balance.str.contains(_DEBT_BALANCE).any() or flows.str.contains(_DEBT_FLOW).any())
+
 
 def eps_series(store: FactStore) -> pd.DataFrame:
     """Diluted EPS by quarter end, as first reported."""
@@ -250,8 +337,16 @@ IMPAIRMENTS = ["AssetImpairmentCharges", "GoodwillAndIntangibleAssetImpairment",
 # investment, not a cost of the year.
 ACQUIRED_RESEARCH = ["ResearchAndDevelopmentAssetAcquiredOtherThanThroughBusinessCombinationWrittenOff",
                      "ResearchAndDevelopmentInProcess"]
-for _name in IMPAIRMENTS + ACQUIRED_RESEARCH:
+# Buildings, licences or a business sold: a profit of the day, not of the business.
+SALE_GAINS = ["GainLossOnSaleOfProperties", "GainLossOnDispositionOfAssets1", "GainLossOnDispositionOfAssets", "GainLossOnSaleOfProperty",
+              "GainLossOnSaleOfBusiness", "GainsLossesOnSalesOfInvestmentRealEstate", "GainLossOnDispositionOfIntangibleAssets"]
+for _name in IMPAIRMENTS + ACQUIRED_RESEARCH + SALE_GAINS:
     DURATION[_name] = [_name]
+
+
+def sale_gains_ttm(store: FactStore, end, as_of=None) -> float:
+    """Gains on sales over the last twelve months: the largest tag, as they repeat each other."""
+    return max([0.0] + [v for v in (store.ttm_flexible(n, end, as_of) for n in SALE_GAINS) if v is not None])
 
 
 def impairment_ttm(store: FactStore, end, as_of=None, tags=IMPAIRMENTS) -> float:

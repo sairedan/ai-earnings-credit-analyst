@@ -76,9 +76,11 @@ def pct_move(car: float) -> float:
     return 100 * math.expm1(car)
 
 
-def check_revenue(figures: list, m: dict, financial: bool, quarter_end=None) -> list:
+def check_revenue(figures: list, m: dict, financial: bool, quarter_end=None, verified: bool = False) -> list:
     """Compare the revenue read from XBRL with Yahoo's own figure for the same quarter. A clear gap
     means one of the two is not total revenue: the line is withheld instead of shown."""
+    if verified:  # someone has read the release: XBRL is right, Yahoo is not
+        return figures
     quarters = m.get("quarters") or []
     lo, hi = (0.75, 1.3) if financial else (0.85, 1.18)
     out = []
@@ -105,6 +107,7 @@ _own = pd.read_csv("universe/not_financial.csv").dropna(subset=["sector"])
 # Unusual debt ratios a person has checked against the accounts (code leverage, key = quarter end).
 _rev = pd.read_csv("universe/reviewed.csv", dtype=str)
 LEVERAGE_OK = set(zip(_rev[_rev["code"] == "leverage"]["ticker"], _rev[_rev["code"] == "leverage"]["key"]))
+REVENUE_OK = set(zip(_rev[_rev["code"] == "revenue_mismatch"]["ticker"], _rev[_rev["code"] == "revenue_mismatch"]["key"]))
 OWN_SECTOR = dict(zip(_own["ticker"], _own["sector"]))
 U = site_universe(ev)
 UNIV = dict(zip(U.ticker, U.universe))
@@ -148,7 +151,8 @@ for t in U.ticker:
     nt = notes.get(t, {})
     financial = nt.get("credit_status") == "financial"
     figures = check_revenue(nt.get("figures", []), m, financial,
-                            last.quarter_end if pd.notna(last.quarter_end) else (nt.get("credit") or {}).get("period_end"))
+                            last.quarter_end if pd.notna(last.quarter_end) else (nt.get("credit") or {}).get("period_end"),
+                            verified=(t, str(last.accession)) in REVENUE_OK)
     cred = dict(nt.get("credit") or {}) or None
     if cred and atypical(cred.get("leverage"), cred.get("leverage_yoy")) and (t, str(cred.get("period_end"))[:10]) not in LEVERAGE_OK:
         cred.update(leverage_doubt=cred["leverage"], leverage=None, net_leverage=None)
@@ -177,7 +181,7 @@ for t in U.ticker:
         "latest": {"filed": f"{last.filed:%Y-%m-%d %H:%M}", "url": last.url, "quarter_end": last.quarter_end,
                    "figures": figures, "credit": cred, "credit_status": nt.get("credit_status"), "tone": last.lex_tone,
                    "guidance": last.lex_guidance, "guidance_status": nt.get("guidance_status"), "sue": last.sue, "bot": bot,
-                   "guidance_evidence": nt.get("guidance_evidence") or [], "accession": last.accession},
+                   "guidance_evidence": nt.get("guidance_evidence") or [], "forecasts": nt.get("forecasts") or [], "accession": last.accession},
         "quarters": quarters, "surprises": m["surprises"], "analysts": a,
         "industry": m.get("industry"), "market_cap": m.get("market_cap"), "multiples": m.get("multiples") or {},
         "sic": m.get("sic"), "financial": financial,

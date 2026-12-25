@@ -168,9 +168,39 @@ def multiples(info: dict) -> dict:
             "roe": pick("returnOnEquity", -5, 5), "roa": pick("returnOnAssets", -2, 2)}
 
 
+def debt_history(y) -> dict:
+    """Borrowings on Yahoo's quarterly balance sheets, leases apart: {quarter end: {total, leases,
+    long, current}}. A quarter with no borrowing is kept, with empty values."""
+    try:
+        b = y.quarterly_balance_sheet
+    except Exception:  # noqa: BLE001
+        return {}
+    if b is None or b.empty or "Total Assets" not in b.index:
+        return {}
+    names = {"total": "Total Debt", "leases": "Capital Lease Obligations", "long": "Long Term Debt", "current": "Current Debt"}
+    return {f"{pd.Timestamp(c):%Y-%m-%d}": {k: float(b.at[n, c]) if n in b.index and pd.notna(b.at[n, c]) else None for k, n in names.items()}
+            for c in b.columns if pd.notna(b.at["Total Assets", c])}
+
+
+def income_ttm(y) -> dict:
+    """Yahoo's EBITDA, EBIT and interest expense over the last twelve months, with the quarter they
+    end on: they stand in for lines a company does not tag in XBRL."""
+    try:
+        q = y.ttm_income_stmt
+    except Exception:  # noqa: BLE001
+        return {}
+    if q is None or q.empty:
+        return {}
+    c = max(q.columns)
+    get = lambda n: float(q.at[n, c]) if n in q.index and pd.notna(q.at[n, c]) else None  # noqa: E731
+    out = {"end": f"{pd.Timestamp(c):%Y-%m-%d}", "ebitda": get("Normalized EBITDA") or get("EBITDA"), "ebit": get("EBIT"),
+           "interest": get("Interest Expense") or get("Interest Expense Non Operating")}
+    return out if out["ebitda"] is not None or out["ebit"] is not None else {}
+
+
 def profile(y) -> dict:
-    """Industry, size, valuation ratios and Yahoo's own quarterly revenue (an independent check of
-    the revenue read from XBRL). Missing values stay missing."""
+    """Industry, size, valuation ratios and Yahoo's own quarterly revenue and debt (independent
+    checks of the figures read from XBRL). Missing values stay missing."""
     try:
         info = y.info or {}
     except Exception:  # noqa: BLE001
@@ -183,4 +213,4 @@ def profile(y) -> dict:
     except Exception:  # noqa: BLE001
         pass
     return {"industry": info.get("industry"), "market_cap": _num(info.get("marketCap")),
-            "multiples": multiples(info), "y_revenue": revenue, "profile_ok": bool(info.get("quoteType"))}
+            "multiples": multiples(info), "y_revenue": revenue, "y_debt": debt_history(y), "y_ttm": income_ttm(y), "profile_ok": bool(info.get("quoteType"))}

@@ -117,17 +117,25 @@ def render(r: Report) -> str:
         guid.append(f"<tr><td>{escape(g.metric)} · {escape(g.period)}</td><td><b>{escape(g.direction)}</b></td>"
                     f"<td class='num'>{rng}</td></tr><tr><td colspan=3 class='q'>“{escape(g.quote[:160])}”</td></tr>")
     if not ex and r.guidance_rule is not None:
-        word = {1: "raised", -1: "lowered or withdrawn", 0: "no change detected (ranges given only in tables are not read)"}[r.guidance_rule]
+        word = {1: "raised", -1: "lowered or withdrawn", 0: "no change stated in a sentence"}[r.guidance_rule]
         guid.append(f"<tr><td>Rule-based reading of the release</td><td><b>{word}</b></td><td></td></tr>")
+    for f in r.forecasts:
+        names = {"revenue": "Revenue", "ebitda_adjusted": "Adjusted EBITDA", "eps": "EPS", "eps_adjusted": "Adjusted EPS"}
+        show = lambda v: f"{v:.1%}" if f["metric"].startswith("growth") else money(v, f["metric"] not in ("revenue", "ebitda_adjusted"))  # noqa: B023, E731
+        rng = show(f["low"]) + (f" – {show(f['high'])}" if f["high"] != f["low"] else "")
+        if f["status"] in ("raised", "lowered"):
+            rng += f"<div class='q'>was {show(f['old_low'])} – {show(f['old_high'])}</div>"
+        word = {"new": "forecast", "kept": "unchanged"}.get(f["status"], f["status"])
+        guid.append(f"<tr><td>{names.get(f['metric'], f['metric'].replace('_', ' ').capitalize())} · {f['period']}</td><td><b>{word}</b></td><td class='num'>{rng}</td></tr>"
+                    f"<tr><td colspan=3 class='q'>“{escape(f['sentence'][:240])}”</td></tr>")
     guidance = "".join(guid) or "<tr><td colspan=3>No guidance in the release.</td></tr>"
 
     cm = r.credit
     credit_rows = ""
     if cm:
         credit_rows = "".join(f"<tr><td>{k}</td><td class='num'>{v}</td></tr>" for k, v in [
-            ("Total debt", money(cm.debt)), (f"Total debt at {cm.debt_prior_end:%d %b %Y}" if cm.debt_prior_end else "Total debt a year earlier", money(cm.debt_prior)),
-            *([("Debt principal (notes to the accounts; no total tagged)", money(cm.principal))] if cm.principal else []), ("Cash + short-term investments", money(cm.cash)),
-            ("Net debt", money(cm.net_debt)), ("EBITDA, last 12 months", money(cm.ebitda_ttm)),
+            ("Total debt" + {"principal": " (principal, notes to the accounts)", "parts": " (sum of the borrowings tagged)", "yahoo": " (Yahoo Finance: XBRL tags only part of it)"}.get(cm.debt_basis, ""), "none tagged" if cm.debt_basis == "none" else money(cm.debt)), (f"Total debt at {cm.debt_prior_end:%d %b %Y}" if cm.debt_prior_end else "Total debt a year earlier", money(cm.debt_prior)),
+            ("Net debt", money(cm.net_debt)), ("EBITDA, last 12 months" + (" (Yahoo Finance)" if cm.ebitda_source else ""), money(cm.ebitda_ttm)),
             ("Debt / EBITDA", f"{ratio(cm.leverage)} ({ratio(cm.leverage_yoy, 'x', True)} y/y)"),
             ("Net debt / EBITDA", ratio(cm.net_leverage)),
             ("Interest coverage (EBIT / interest)", f"{ratio(cm.coverage)} ({ratio(cm.coverage_yoy, 'x', True)} y/y)"),
@@ -148,7 +156,7 @@ def render(r: Report) -> str:
                f"but XBRL says {money(c.xbrl_value, _ps(c))}</li>"
                for c in fig_checks if c.status == "mismatch"]
     # "None" would read as a clean bill of health when nothing could be computed.
-    empty = {"financial": "Credit ratios do not apply to financial companies: borrowing is part of their business.",
+    empty = {"no_debt": "No borrowing on the balance sheet: nothing to flag.", "financial": "Credit ratios do not apply to financial companies: borrowing is part of their business.",
              "incomplete": "Not assessed: debt, earnings or interest cost is missing from XBRL, so some ratios cannot be computed."}
     alerts_html = "".join(alerts) or f"<li>{empty.get(r.credit_status, 'None.')}</li>"
 

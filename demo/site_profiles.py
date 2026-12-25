@@ -3,7 +3,7 @@ slowly and on their own so that they never crowd out the daily data (analysts, d
 
     python demo/site_profiles.py site_data/raw [minutes]
 
-A company is asked again after 14 days. What is not reached today is reached at the next update.
+A company is asked again after 14 days, or 3 when Yahoo lacks its latest quarter. What is not reached today is reached at the next update.
 """
 import json
 import sys
@@ -27,7 +27,13 @@ def due(f: Path) -> bool:
     if d.get("kind") == "world":
         return False
     stamp = d.get("profile_date")
-    return not d.get("profile_ok") or not stamp or (date.today() - date.fromisoformat(stamp)).days >= 14
+    if not d.get("profile_ok") or not stamp or "y_debt" not in d or "y_ttm" not in d:
+        return True
+    age = (date.today() - date.fromisoformat(stamp)).days
+    # Yahoo adds a new quarter some days after the release: ask more often until it is there.
+    shown, known = (d.get("quarters") or [{}])[-1].get("quarter"), max(d["y_debt"], default="")
+    late = shown and (date.fromisoformat(shown) - date.fromisoformat(known or "2000-01-01")).days > 20
+    return age >= 14 or (late and age >= 3)
 
 
 todo = [f for f in sorted(RAW.glob("*.json")) if not f.name.startswith("_") and due(f)]

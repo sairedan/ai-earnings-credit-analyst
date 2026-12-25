@@ -21,8 +21,8 @@ end = pd.Timestamp.today().strftime("%Y-%m-%d")
 # plus any S&P 500 or mid-cap member that has been quiet for a while.
 u = pd.concat([site_universe(old)[["ticker", "cik"]],
                pd.read_csv("universe/sp500.csv").query("end != end")[["ticker", "cik"]],
-               pd.read_csv("universe/midcaps.csv")[["ticker", "cik"]],
-               pd.read_csv("universe/us_large.csv")[["ticker", "cik"]]]).drop_duplicates("ticker")
+               pd.read_csv("universe/midcaps.csv").query("end != end")[["ticker", "cik"]],
+               pd.read_csv("universe/us_large.csv").query("end != end")[["ticker", "cik"]]]).drop_duplicates("ticker")
 current = u.assign(cik=u["cik"].astype(int))
 # Only firms that matter today: those due to report (last release over 70 days ago, or none)
 # and those that reported in the last 30 days (their returns are still filling in).
@@ -39,8 +39,15 @@ ev = pd.concat([old, new]).drop_duplicates(["ticker", "accession"], keep="last")
 # Two share classes, one release (GOOG and GOOGL): each class keeps the whole history, with the
 # reaction of its own share price.
 copies = []
+gone = set()
 for cik, g in current.groupby("cik")["ticker"]:
-    for t in g if len(g) > 1 else []:
+    g = set(g)
+    # A ticker that replaces another one (a class more traded, a new name) takes over its history.
+    before = set(ev[ev["cik"] == cik]["ticker"]) - g if not ev["ticker"].isin(g).any() or len(g) > 1 else set()
+    if before and not ev["ticker"].isin(g).any():
+        gone |= before
+        g |= before
+    for t in sorted(g - gone) if len(g) > 1 else []:
         known = set(ev[ev["ticker"] == t]["accession"])
         other = ev[ev["ticker"].isin(set(g) - {t}) & ~ev["accession"].isin(known)].drop_duplicates("accession")
         if len(other):
@@ -49,7 +56,7 @@ for cik, g in current.groupby("cik")["ticker"]:
             copies.append(add_returns(other.reset_index(drop=True), "2015-01-01", end))
             print(t, len(other), "releases taken from its other share class")
 if copies:
-    ev = pd.concat([ev, *copies], ignore_index=True)
+    ev = pd.concat([ev[~ev["ticker"].isin(gone)], *copies], ignore_index=True)
     ev["filed"] = ev["filed"].astype(str)
 ev = one_release_per_quarter(ev.reset_index(drop=True))
 ev["_t"] = pd.to_datetime(ev["filed"], utc=True)
