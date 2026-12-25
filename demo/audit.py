@@ -161,7 +161,8 @@ for t, n in notes.items():
 
     # The sentences say one thing and the ranges, compared with the last release, the opposite.
     moves = {f["status"] for f in n.get("forecasts") or [] if f["period"].startswith("FY") and f["metric"] in ("revenue", "eps_adjusted", "eps")} - {"new", "kept"}
-    if n.get("guidance") in (1, -1) and moves == ({"lowered"} if n["guidance"] == 1 else {"raised"}):
+    # A reading corrected by hand (universe/overrides.csv) has been settled.
+    if n.get("accession") not in overridden and n.get("guidance") in (1, -1) and moves == ({"lowered"} if n["guidance"] == 1 else {"raised"}):
         flag(t, n.get("accession", ""), "check", "guidance_numbers", "Guidance lue dans les phrases contraire aux fourchettes chiffrées du communiqué")
 
 # Completeness. The checks above test what a page shows; these test what it should show and does not.
@@ -198,7 +199,7 @@ for c in idx["companies"]:
     ind = d.get("industry")
     # 6099 and 6199 are catch-all codes: each company under them is checked by hand, never assumed.
     catch_all = d.get("sic") in (6099, 6199) and c["ticker"] not in ("AXP", "SOFI", "SYF", "DAVE")
-    if d.get("financial") and (catch_all or (ind and not ind.startswith(LENDERS))):
+    if d.get("financial") and (catch_all or (ind and c["ticker"] != "DAVE" and not ind.startswith(LENDERS))):  # Dave lends through an app
         flag(c["ticker"], "financial", "check", "debt_hidden", f"Classée société financière (ratios de dette masqués) alors que son secteur est « {ind} »")
 prev = {}
 if (STATE / "audit.json").exists():

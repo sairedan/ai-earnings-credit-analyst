@@ -275,6 +275,21 @@ def metrics(store: FactStore, period_end, as_of=None, outside: dict | None = Non
     return m
 
 
+def from_yahoo(outside: dict | None, income: dict | None) -> CreditMetrics | None:
+    """Ratios from Yahoo alone, for a company whose accounts are not in the SEC's XBRL database (JBS)."""
+    if not outside or not income or income.get("ebitda") is None:
+        return None
+    end = max(outside)
+    loans = sum(outside[end].get(k) or 0.0 for k in ("long", "current"))
+    if not loans or abs((pd.Timestamp(income["end"]) - pd.Timestamp(end)).days) > 12:
+        return None
+    m = CreditMetrics(period_end=pd.Timestamp(end), debt=loans, cash=None, net_debt=None, ebitda_ttm=None, leverage=None,
+                      net_leverage=None, coverage=None, debt_basis="yahoo", debt_checked=True)
+    fill_from(m, income)
+    m.alerts = alerts(m)
+    return m
+
+
 def atypical(leverage, leverage_yoy) -> bool:
     """A ratio this far from normal says EBITDA was hit by something one-off, or misread: it is
     withheld from the site until someone has looked at it."""

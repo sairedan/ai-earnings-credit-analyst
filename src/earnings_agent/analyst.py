@@ -123,6 +123,9 @@ def analyse(ticker: str, accession: str | None = None, use_llm: bool = True,
         if q_end is None or abs((cm.period_end - q_end).days) > 7:
             warnings.append(f"Credit ratios use an earlier quarter ({cm.period_end:%Y-%m-%d}).")
 
+    if cm is None and not financial and not avail:
+        cm = credit.from_yahoo(outside_debt, outside_income)
+
     credit_status = ("financial" if financial else
                      "no_debt" if cm is not None and cm.debt_basis == "none" else
                      "ok" if cm is not None and cm.leverage is not None and cm.coverage is not None else "incomplete")
