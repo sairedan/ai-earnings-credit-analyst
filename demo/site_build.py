@@ -46,6 +46,16 @@ val = validate(ev)
 val_by = {"S&P 500": validate(ev, only=set(pd.read_csv("universe/sp500.csv")["ticker"])),
           "Moyennes capitalisations": validate(ev, only=set(pd.read_csv("universe/midcaps.csv")["ticker"]) - set(pd.read_csv("universe/sp500.csv")["ticker"]))}
 
+
+
+def price_now(m: dict, closes: pd.Series) -> float | None:
+    """The latest price known. A company's own file is refreshed every few days, the closes on
+    every run: the price in the file counts only when it is more recent than the last close."""
+    if len(closes) and (not m.get("spot") or f"{closes.index[-1]:%Y-%m-%d}" >= str(m.get("fetched"))[:10]):
+        return float(closes.iloc[-1])
+    return m.get("spot")
+
+
 px = pd.read_json(RAW / "_prices.json", orient="split")
 px.index = pd.to_datetime(px.index)
 notes = {r["ticker"]: r for r in json.loads(NOTES.read_text())}
@@ -127,7 +137,7 @@ for t in U.ticker:
     bot = scorer.score(last)
     bot["steps"] = decompose(scorer, last)["steps"]
     s = px[t].dropna() if t in px else pd.Series(dtype=float)
-    spot = m.get("spot") or (float(s.iloc[-1]) if len(s) else None)
+    spot = price_now(m, s)
 
     # Earnings-move context: history of 2-day abnormal moves, ordinary daily volatility, options.
     moves = e.dropna(subset=["car_reaction"]).tail(12)
@@ -242,7 +252,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         cur_ = m.get("currency") or "USD"
         div = 100 if cur_ in ("ZAc", "GBp", "ILA") else 1
         s = s / div
-        spot = (m.get("spot") or (float(s.iloc[-1]) * div if len(s) else None))
+        spot = price_now(m, s * div)
         spot = None if spot is None else spot / div
         cur_ = {"ZAc": "ZAR", "GBp": "GBP", "ILA": "ILS"}.get(cur_, cur_)
         moves = e.dropna(subset=["car"]).tail(12)
