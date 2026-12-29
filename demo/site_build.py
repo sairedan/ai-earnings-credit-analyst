@@ -56,6 +56,23 @@ def price_now(m: dict, closes: pd.Series) -> float | None:
     return m.get("spot")
 
 
+def after_split(m: dict, closes: pd.Series) -> dict:
+    """A share split since the company's file was read: the closes are restated at once, the targets
+    and per-share figures in the file are not. Restate them by the gap on the day of the file."""
+    then = closes[closes.index <= pd.Timestamp(str(m.get("fetched"))[:10])] if m.get("fetched") else closes[:0]
+    if not m.get("spot") or not len(then):
+        return m
+    k = float(then.iloc[-1]) / m["spot"]
+    if 0.67 < k < 1.45:
+        return m
+    x = lambda d, names: {n: (v * k if n in names and isinstance(v, (int, float)) else v) for n, v in d.items()}  # noqa: E731
+    a = m.get("analysts") or {}
+    a = {**a, "target": x(a.get("target") or {}, ("current", "low", "mean", "median", "high")),
+         "actions": [x(i, ("target", "prior_target")) for i in a.get("actions") or []]}
+    return {**m, "spot": m["spot"] * k, "analysts": a,
+            "surprises": [x(i, ("actual", "estimate")) for i in m.get("surprises") or []]}
+
+
 px = pd.read_json(RAW / "_prices.json", orient="split")
 px.index = pd.to_datetime(px.index)
 notes = {r["ticker"]: r for r in json.loads(NOTES.read_text())}
@@ -137,6 +154,7 @@ for t in U.ticker:
     bot = scorer.score(last)
     bot["steps"] = decompose(scorer, last)["steps"]
     s = px[t].dropna() if t in px else pd.Series(dtype=float)
+    m = after_split(m, s)
     spot = price_now(m, s)
 
     # Earnings-move context: history of 2-day abnormal moves, ordinary daily volatility, options.
@@ -252,6 +270,7 @@ if WEV.exists() and (RAW / "_prices_world.json").exists():
         cur_ = m.get("currency") or "USD"
         div = 100 if cur_ in ("ZAc", "GBp", "ILA") else 1
         s = s / div
+        m = after_split(m, s * div)
         spot = price_now(m, s * div)
         spot = None if spot is None else spot / div
         cur_ = {"ZAc": "ZAR", "GBp": "GBP", "ILA": "ILS"}.get(cur_, cur_)
