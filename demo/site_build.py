@@ -51,6 +51,8 @@ val_by = {"S&P 500": validate(ev, only=set(pd.read_csv("universe/sp500.csv")["ti
 def price_now(m: dict, closes: pd.Series) -> float | None:
     """The latest price known. A company's own file is refreshed every few days, the closes on
     every run: the price in the file counts only when it is more recent than the last close."""
+    if m.get("spot") and len(closes) >= 8 and closes.iloc[-8:].nunique() == 1:
+        return m["spot"]  # Yahoo repeats an old close (share back from a suspension)
     if len(closes) and (not m.get("spot") or f"{closes.index[-1]:%Y-%m-%d}" >= str(m.get("fetched"))[:10]):
         return float(closes.iloc[-1])
     return m.get("spot")

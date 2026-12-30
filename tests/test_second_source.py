@@ -66,3 +66,16 @@ def test_four_quarters_needs_a_full_year_in_a_row():
     q = pd.DataFrame([[10.0] * 4, [2.0] * 4], index=["Operating Income", "Reconciled Depreciation"], columns=ends)
     assert four_quarters(q)["ebitda"] == 48 and four_quarters(q)["interest"] is None
     assert four_quarters(q.drop(columns=ends[1])) == {}
+
+
+def test_a_missing_target_is_carried_over_for_two_weeks():
+    import sys
+    from datetime import date, timedelta
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).parent.parent / "demo"))
+    from yahoo_keep import keep
+    new = {"analysts": {"n": 17, "target": {"mean": None}}}
+    old = lambda days: {"fetched": str(date.today() - timedelta(days=days)), "analysts": {"n": 17, "target": {"mean": 68.0}}}  # noqa: E731
+    assert keep(dict(new), old(2))["analysts"]["target"]["mean"] == 68.0
+    assert keep(dict(new), old(20))["analysts"]["target"]["mean"] is None
